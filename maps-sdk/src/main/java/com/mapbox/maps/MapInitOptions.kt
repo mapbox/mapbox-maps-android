@@ -15,7 +15,7 @@ import com.mapbox.maps.plugin.*
  *
  * @property context The context of the MapView.
  * @property mapOptions Describes the map options value when using a MapView.
- * @property plugins The plugins, a list of strings representing class names, that will be loaded as part of MapView initialization.
+ * @property plugins The list of [Plugin]s that will be loaded as part of MapView initialization.
  * @property cameraOptions The initial camera options when creating a MapView.
  * @property textureView Flag indicating to use a TextureView as render surface for the MapView. Default is false.
  * @property styleUri The styleUri will be applied to the MapView in the onStart lifecycle event if no style is set. Default is [Style.STANDARD]. If set to null, no default style will be loaded.

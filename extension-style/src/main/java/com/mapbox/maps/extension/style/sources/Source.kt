@@ -163,7 +163,7 @@ abstract class Source(
    * @return String
    */
   override fun toString(): String {
-    return "[sourceId = $sourceId, ${sourceProperties.values.joinToString { propertyValue -> "${propertyValue.propertyName} = ${propertyValue.value}" }}}]"
+    return "[sourceId = $sourceId, ${sourceProperties.values.joinToString { propertyValue -> "${propertyValue.propertyName} = ${propertyValue.value}" }}]"
   }
 
   /**

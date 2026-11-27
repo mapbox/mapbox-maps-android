@@ -1237,10 +1237,10 @@ open class MapboxStyleManager @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
    * Adds an image to be used in the style. This API can also be used for updating
    * an image. If the image for a given [imageId] was already added, it gets replaced by the new image.
    *
-   * The image can be used in [`icon-image`](https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-icon-image),
-   * [`fill-pattern`](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-fill-fill-pattern),
-   * [`line-pattern`](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-line-line-pattern) and
-   * [`text-field`](https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-text-field) properties.
+   * The image can be used in [`icon-image`](https://docs.mapbox.com/style-spec/reference/layers/#layout-symbol-icon-image),
+   * [`fill-pattern`](https://docs.mapbox.com/style-spec/reference/layers/#paint-fill-fill-pattern),
+   * [`line-pattern`](https://docs.mapbox.com/style-spec/reference/layers/#paint-line-line-pattern) and
+   * [`text-field`](https://docs.mapbox.com/style-spec/reference/layers/#layout-symbol-text-field) properties.
    *
    * @param imageId An identifier of the image.
    * @param scale The pixel density of the provided image. The image's pixel dimensions are divided
@@ -1566,9 +1566,9 @@ open class MapboxStyleManager @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
    *
    * The image can be used in `icon-image`, `fill-pattern`, and `line-pattern`.
    *
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-icon-image](https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-icon-image)
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-line-line-pattern](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-line-line-pattern)
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-fill-fill-pattern](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-fill-fill-pattern)
+   * See [icon-image](https://docs.mapbox.com/style-spec/reference/layers/#layout-symbol-icon-image)
+   * See [line-pattern](https://docs.mapbox.com/style-spec/reference/layers/#paint-line-line-pattern)
+   * See [fill-pattern](https://docs.mapbox.com/style-spec/reference/layers/#paint-fill-fill-pattern)
    *
    * The image's pixel dimensions are assumed to match the device's screen density. They are divided
    * by the screen density to determine the display size in density-independent pixels. To add an
@@ -1595,9 +1595,9 @@ open class MapboxStyleManager @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
    *
    * The image can be used in `icon-image`, `fill-pattern`, and `line-pattern`.
    *
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-icon-image](https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-icon-image)
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-line-line-pattern](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-line-line-pattern)
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-fill-fill-pattern](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-fill-fill-pattern)
+   * See [icon-image](https://docs.mapbox.com/style-spec/reference/layers/#layout-symbol-icon-image)
+   * See [line-pattern](https://docs.mapbox.com/style-spec/reference/layers/#paint-line-line-pattern)
+   * See [fill-pattern](https://docs.mapbox.com/style-spec/reference/layers/#paint-fill-fill-pattern)
    *
    * The image's pixel dimensions are assumed to match the device's screen density. They are divided
    * by the screen density to determine the display size in density-independent pixels. To add an
@@ -1621,9 +1621,9 @@ open class MapboxStyleManager @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
    *
    * The image can be used in `icon-image`, `fill-pattern`, and `line-pattern`.
    *
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-icon-image](https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-icon-image)
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-line-line-pattern](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-line-line-pattern)
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-fill-fill-pattern](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-fill-fill-pattern)
+   * See [icon-image](https://docs.mapbox.com/style-spec/reference/layers/#layout-symbol-icon-image)
+   * See [line-pattern](https://docs.mapbox.com/style-spec/reference/layers/#paint-line-line-pattern)
+   * See [fill-pattern](https://docs.mapbox.com/style-spec/reference/layers/#paint-fill-fill-pattern)
    *
    * The bitmap's pixel dimensions are assumed to match the device's screen density. They are divided
    * by the screen density to determine the display size in density-independent pixels. To add an
@@ -1656,9 +1656,9 @@ open class MapboxStyleManager @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
    *
    * The image can be used in `icon-image`, `fill-pattern`, and `line-pattern`.
    *
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-icon-image](https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-icon-image)
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-line-line-pattern](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-line-line-pattern)
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-fill-fill-pattern](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-fill-fill-pattern)
+   * See [icon-image](https://docs.mapbox.com/style-spec/reference/layers/#layout-symbol-icon-image)
+   * See [line-pattern](https://docs.mapbox.com/style-spec/reference/layers/#paint-line-line-pattern)
+   * See [fill-pattern](https://docs.mapbox.com/style-spec/reference/layers/#paint-fill-fill-pattern)
    *
    * The bitmap's pixel dimensions are assumed to match the device's screen density. They are divided
    * by the screen density to determine the display size in density-independent pixels. To add an

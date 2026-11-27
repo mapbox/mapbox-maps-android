@@ -99,7 +99,7 @@ abstract class Light internal constructor() {
    * @return the string representation
    */
   override fun toString(): String {
-    return "[${internalLightProperties.map { "${it.key} = ${it.value}" }.joinToString(", ")}, ${lightProperties.values.joinToString { propertyValue -> "${propertyValue.propertyName} = ${propertyValue.value}" }}}]"
+    return "[${internalLightProperties.map { "${it.key} = ${it.value}" }.joinToString(", ")}, ${lightProperties.values.joinToString { propertyValue -> "${propertyValue.propertyName} = ${propertyValue.value}" }}]"
   }
 
   /**

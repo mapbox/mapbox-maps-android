@@ -6,7 +6,7 @@ import com.mapbox.bindgen.Value
 /**
  * Options to show and configure symbol clustering using `PointAnnotationManager` or `CircleAnnotationManager`.
  *
- * It exposes a minimal set of configuration options, a more advanced setup can be created manually
+ * It exposes a minimal set of configuration options. A more advanced setup can be created manually
  * using CircleLayer and SymbolLayer directly.
  */
 data class ClusterOptions @JvmOverloads constructor(

@@ -58,7 +58,7 @@ internal class AnnotationPluginImpl : AnnotationPlugin {
 
   /**
    * Removes an annotation manager along with its underlying layer and source from the style.
-   * A removed annotation manager can't be reused, create a new annotation manager to add annotations.
+   * A removed annotation manager can't be reused. Create a new annotation manager to add annotations.
    */
   override fun removeAnnotationManager(annotationManager: AnnotationManager<*, *, *, *, *, *, *>) {
     val index = managerList.indexOfFirst { it.get() == annotationManager }

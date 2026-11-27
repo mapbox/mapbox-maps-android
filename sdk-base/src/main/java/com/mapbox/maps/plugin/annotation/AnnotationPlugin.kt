@@ -22,7 +22,7 @@ interface AnnotationPlugin : MapPlugin, MapSizePlugin, MapStyleObserverPlugin {
 
   /**
    * Removes an annotation manager along with its underlying layer and source from the style.
-   * A removed annotation manager can't be reused, create a new annotation manager to add annotations.
+   * A removed annotation manager can't be reused. Create a new annotation manager to add annotations.
    */
   fun removeAnnotationManager(annotationManager: AnnotationManager<*, *, *, *, *, *, *>)
 }

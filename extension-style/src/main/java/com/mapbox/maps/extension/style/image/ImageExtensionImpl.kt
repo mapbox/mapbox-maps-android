@@ -12,9 +12,9 @@ import com.mapbox.maps.extension.style.utils.check
  *
  * The image can be used in `icon-image`, `fill-pattern`, and `line-pattern`.
  *
- * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-icon-image](https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-icon-image)
- * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-line-line-pattern](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-line-line-pattern)
- * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-fill-fill-pattern](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-fill-fill-pattern)
+ * See [icon-image](https://docs.mapbox.com/style-spec/reference/layers/#layout-symbol-icon-image)
+ * See [line-pattern](https://docs.mapbox.com/style-spec/reference/layers/#paint-line-line-pattern)
+ * See [fill-pattern](https://docs.mapbox.com/style-spec/reference/layers/#paint-fill-fill-pattern)
  */
 class ImageExtensionImpl(private val builder: Builder) : StyleContract.StyleImageExtension {
   /**
