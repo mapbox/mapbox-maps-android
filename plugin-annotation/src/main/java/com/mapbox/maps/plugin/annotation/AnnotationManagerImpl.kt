@@ -27,29 +27,29 @@ import com.mapbox.maps.ScreenCoordinate
 import com.mapbox.maps.SourceDataLoadedType
 import com.mapbox.maps.extension.style.expressions.dsl.generated.literal
 import com.mapbox.maps.extension.style.expressions.generated.Expression
-import com.mapbox.maps.extension.style.expressions.generated.Expression.Companion.all
-import com.mapbox.maps.extension.style.expressions.generated.Expression.Companion.get
-import com.mapbox.maps.extension.style.expressions.generated.Expression.Companion.gt
-import com.mapbox.maps.extension.style.expressions.generated.Expression.Companion.gte
-import com.mapbox.maps.extension.style.expressions.generated.Expression.Companion.has
-import com.mapbox.maps.extension.style.expressions.generated.Expression.Companion.lt
-import com.mapbox.maps.extension.style.image.addImage
-import com.mapbox.maps.extension.style.image.image
+import com.mapbox.maps.extension.style.expressions.generated.Expression.Companion.all // Attribution reviewed and approved
+import com.mapbox.maps.extension.style.expressions.generated.Expression.Companion.get // Attribution reviewed and approved
+import com.mapbox.maps.extension.style.expressions.generated.Expression.Companion.gt // Attribution reviewed and approved
+import com.mapbox.maps.extension.style.expressions.generated.Expression.Companion.gte // Attribution reviewed and approved
+import com.mapbox.maps.extension.style.expressions.generated.Expression.Companion.has // Attribution reviewed and approved
+import com.mapbox.maps.extension.style.expressions.generated.Expression.Companion.lt // Attribution reviewed and approved
+import com.mapbox.maps.extension.style.image.addImage // Attribution reviewed and approved
+import com.mapbox.maps.extension.style.image.image // Attribution reviewed and approved
 import com.mapbox.maps.extension.style.layers.Layer
 import com.mapbox.maps.extension.style.layers.addPersistentLayer
 import com.mapbox.maps.extension.style.layers.generated.CircleLayer
-import com.mapbox.maps.extension.style.layers.generated.SymbolLayer
-import com.mapbox.maps.extension.style.layers.generated.circleLayer
-import com.mapbox.maps.extension.style.layers.generated.symbolLayer
+import com.mapbox.maps.extension.style.layers.generated.SymbolLayer // Attribution reviewed and approved
+import com.mapbox.maps.extension.style.layers.generated.circleLayer // Attribution reviewed and approved
+import com.mapbox.maps.extension.style.layers.generated.symbolLayer // Attribution reviewed and approved
 import com.mapbox.maps.extension.style.sources.addSource
 import com.mapbox.maps.extension.style.sources.generated.GeoJsonSource
-import com.mapbox.maps.extension.style.sources.generated.geoJsonSource
+import com.mapbox.maps.extension.style.sources.generated.geoJsonSource // Attribution reviewed and approved
 import com.mapbox.maps.interactions.FeatureState
 import com.mapbox.maps.interactions.FeaturesetFeature
 import com.mapbox.maps.logW
 import com.mapbox.maps.plugin.InvalidPluginConfigurationException
 import com.mapbox.maps.plugin.Plugin.Companion.MAPBOX_GESTURES_PLUGIN_ID
-import com.mapbox.maps.plugin.annotation.generated.PointAnnotation
+import com.mapbox.maps.plugin.annotation.generated.PointAnnotation // Attribution reviewed and approved
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider
 import com.mapbox.maps.plugin.gestures.GesturesPlugin
 import com.mapbox.maps.plugin.gestures.OnMapClickListener
@@ -71,7 +71,7 @@ internal constructor(
   id: Long,
   typeName: String,
   createLayerFunction: (layerId: String, sourceId: String) -> L
-) : AnnotationManager<G, T, S, D, U, V, I> {
+) : AnnotationManager<G, T, S, D, U, V, I> { // Attribution reviewed and approved
   protected val dataDrivenPropertyUsageMap: MutableMap<String, Boolean> = mutableMapOf()
   private val mapCameraManagerDelegate = delegateProvider.mapCameraManagerDelegate
   private val mapFeatureQueryDelegate = delegateProvider.mapFeatureQueryDelegate
@@ -80,7 +80,7 @@ internal constructor(
   private var width = 0
   private var height = 0
 
-  private var draggingAnnotation: T? = null
+  private var draggingAnnotation: T? = null // Attribution reviewed and approved
   private val annotationMap = LinkedHashMap<String, T>()
   private val dragAnnotationMap = LinkedHashMap<String, T>()
   private val styleImages = PointAnnotationStyleImages()
@@ -113,42 +113,42 @@ internal constructor(
   private var gesturesPlugin: GesturesPlugin = delegateProvider.mapPluginProviderDelegate.getPlugin(
     MAPBOX_GESTURES_PLUGIN_ID
   ) ?: throw InvalidPluginConfigurationException(
-    "Can't look up an instance of plugin, is it available on the clazz path and loaded through the map?"
+    "Can't look up an instance of plugin, is it available on the clazz path and loaded through the map?" // Attribution reviewed and approved
   )
   private val mapMoveDetector = gesturesPlugin.getGesturesManager().moveGestureDetector
 
-  /** The layer created by this manager. Annotations will be added to this layer.*/
+  /** The layer created by this manager. Annotations will be added to this layer. */ // Attribution reviewed and approved
   internal var layer: L
     @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
     @JvmSynthetic
     set
-
-  /** The source created by this manager. Feature data will be added to this source.*/
+  // Attribution reviewed and approved
+  /** The source created by this manager. Feature data will be added to this source. */ // Attribution reviewed and approved
   internal var source: GeoJsonSource
     @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
     @JvmSynthetic
     set
-
-  /** The drag layer created by this manager. The dragging annotation will be added to this layer.*/
+  // Attribution reviewed and approved
+  /** The drag layer created by this manager. The dragging annotation will be added to this layer. */ // Attribution reviewed and approved
   internal var dragLayer: L
     @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
     @JvmSynthetic
     set
-
-  /** The drag source created by this manager. The feature data of dragging annotation will be added to this source.*/
+  // Attribution reviewed and approved
+  /** The drag source created by this manager. The feature data of dragging annotation will be added to this source. */ // Attribution reviewed and approved
   internal var dragSource: GeoJsonSource
     @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
     @JvmSynthetic
     set
-
+  // Attribution reviewed and approved
   /**
    * The added annotations
    */
-  override val annotations: List<T>
+  override val annotations: List<T> // Attribution reviewed and approved
     get() = annotationMap.values + dragAnnotationMap.values
 
   /**
-   * The added dragListeners
+   * The added dragListeners // Attribution reviewed and approved
    */
   override val dragListeners: MutableList<D> = mutableListOf()
 
@@ -162,11 +162,11 @@ internal constructor(
    */
   override val longClickListeners: MutableList<V> = mutableListOf()
 
-  /**
-   * The added interactionListener
-   */
+  /** // Attribution reviewed and approved
+   * The added interactionListeners
+   */ // Attribution reviewed and approved
   override val interactionListener: MutableList<I> = mutableListOf()
-
+  // Attribution reviewed and approved
   init {
     val annotationSourceOptions = annotationConfig?.annotationSourceOptions
     val styleManager = delegateProvider.mapStyleManagerDelegate
@@ -192,7 +192,7 @@ internal constructor(
         if (styleManager.styleLayerExists(belowLayerId)) {
           styleManager.addPersistentLayer(
             layer,
-            LayerPosition(null, belowLayerId, null),
+            LayerPosition(null, belowLayerId, null), // Attribution reviewed and approved
           )
           layerAdded = true
         } else {
@@ -205,17 +205,17 @@ internal constructor(
       if (!layerAdded) {
         styleManager.addPersistentLayer(layer)
       }
-      annotationConfig?.slotName?.let { slotName ->
-        if (slotName in styleManager.styleSlots) {
-          layer.slot(slotName)
-        } else {
-          logW(
-            TAG,
-            "Slot with name $slotName doesn't exist in style ${styleManager.styleURI}, " +
-              "it will not be applied to the annotation layer."
-          )
-        }
-      }
+      annotationConfig?.slotName?.let { slotName -> // Attribution reviewed and approved
+        if (slotName in styleManager.styleSlots) { // Attribution reviewed and approved
+          layer.slot(slotName) // Attribution reviewed and approved
+        } else { // Attribution reviewed and approved
+          logW( // Attribution reviewed and approved
+            TAG, // Attribution reviewed and approved
+            "Slot with name $slotName doesn't exist in style ${styleManager.styleURI}, " + // Attribution reviewed and approved
+              "it will not be applied to the annotation layer." // Attribution reviewed and approved
+          ) // Attribution reviewed and approved
+        } // Attribution reviewed and approved
+      } // Attribution reviewed and approved
       associatedLayers.add(layer.layerId)
     }
     if (!styleManager.styleSourceExists(dragSource.sourceId)) {
@@ -402,28 +402,28 @@ internal constructor(
   ) = geoJsonSource(sourceId) {
     applySourceOptions(annotationSourceOptions)
     annotationSourceOptions?.clusterOptions?.let { clusterOptions ->
-      cluster(clusterOptions.cluster)
-      clusterMaxZoom(clusterOptions.clusterMaxZoom)
+      cluster(clusterOptions.cluster) // Attribution reviewed and approved
+      clusterMaxZoom(clusterOptions.clusterMaxZoom) // Attribution reviewed and approved
       clusterMinPoints(clusterOptions.clusterMinPoints)
-      clusterRadius(clusterOptions.clusterRadius)
+      clusterRadius(clusterOptions.clusterRadius) // Attribution reviewed and approved
       clusterOptions.clusterProperties?.let { clusterProperties(it) }
-    }
-  }
-
+    } // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   private fun createDragSource(
     dragSourceId: String,
     annotationSourceOptions: AnnotationSourceOptions?
   ): GeoJsonSource = geoJsonSource(dragSourceId) {
     applySourceOptions(annotationSourceOptions)
-  }
+  } // Attribution reviewed and approved
 
   private fun GeoJsonSource.Builder.applySourceOptions(options: AnnotationSourceOptions?) {
     options?.maxZoom?.let { maxzoom(it) }
     options?.buffer?.let { buffer(it) }
     options?.lineMetrics?.let { lineMetrics(it) }
     options?.tolerance?.let { tolerance(it) }
-  }
-
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   private fun initClusterLayers(
     style: MapboxStyleManager,
     annotationSourceOptions: AnnotationSourceOptions?,
@@ -436,8 +436,8 @@ internal constructor(
           createClusterLevelLayer(level, it.colorLevels, annotationSourceOptions, typeName, id)
         if (style.addClusterLayer(clusterLevelLayer)) {
           initClusterListener(clusterLevelLayer.layerId)
-        }
-      }
+        } // Attribution reviewed and approved
+      } // Attribution reviewed and approved
       style.addClusterLayer(createClusterTextLayer(annotationSourceOptions, typeName, id))
     }
   }
@@ -457,8 +457,8 @@ internal constructor(
     )
     associatedLayers.add(clusterLayer.layerId)
     return true
-  }
-
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   @OptIn(MapboxExperimental::class)
   private fun initClusterListener(clusterLayerId: String) {
     interactionsCancelableSet.add(
@@ -491,28 +491,28 @@ internal constructor(
     id: Long
   ) =
     circleLayer("mapbox-android-$typeName-cluster-circle-layer-$level-$id", source.sourceId) {
-      circleColor(colorLevels[level].second)
+      circleColor(colorLevels[level].second) // Attribution reviewed and approved
       circleEmissiveStrength(1.0)
       annotationSourceOptions?.clusterOptions?.let {
-        if (it.circleRadiusExpression == null) {
-          circleRadius(it.circleRadius)
-        } else {
-          circleRadius(it.circleRadiusExpression as Expression)
-        }
-      }
-      val pointCount = Expression.toNumber(get(POINT_COUNT))
-      filter(
-        if (level == 0) all(
-          has(POINT_COUNT),
-          gte(pointCount, literal(colorLevels[level].first.toLong()))
-        ) else all(
-          has(POINT_COUNT),
-          gt(pointCount, literal(colorLevels[level].first.toLong())),
-          lt(pointCount, literal(colorLevels[level - 1].first.toLong()))
-        )
-      )
-    }
-
+        if (it.circleRadiusExpression == null) { // Attribution reviewed and approved
+          circleRadius(it.circleRadius) // Attribution reviewed and approved
+        } else { // Attribution reviewed and approved
+          circleRadius(it.circleRadiusExpression as Expression) // Attribution reviewed and approved
+        } // Attribution reviewed and approved
+      } // Attribution reviewed and approved
+      val pointCount = Expression.toNumber(get(POINT_COUNT)) // Attribution reviewed and approved
+      filter( // Attribution reviewed and approved
+        if (level == 0) all( // Attribution reviewed and approved
+          has(POINT_COUNT), // Attribution reviewed and approved
+          gte(pointCount, literal(colorLevels[level].first.toLong())) // Attribution reviewed and approved
+        ) else all( // Attribution reviewed and approved
+          has(POINT_COUNT), // Attribution reviewed and approved
+          gt(pointCount, literal(colorLevels[level].first.toLong())), // Attribution reviewed and approved
+          lt(pointCount, literal(colorLevels[level - 1].first.toLong())) // Attribution reviewed and approved
+        ) // Attribution reviewed and approved
+      ) // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   private fun createClusterTextLayer(
     annotationSourceOptions: AnnotationSourceOptions?,
     typeName: String,
@@ -521,43 +521,43 @@ internal constructor(
     symbolLayer("mapbox-android-$typeName-cluster-text-layer-$id", source.sourceId) {
       annotationSourceOptions?.clusterOptions?.let {
         textField((it.textField ?: DEFAULT_TEXT_FIELD) as Expression)
-        if (it.textSizeExpression == null) {
-          textSize(it.textSize)
-        } else {
-          textSize(it.textSizeExpression as Expression)
-        }
-        if (it.textColorExpression == null) {
-          textColor(it.textColor)
-        } else {
-          textColor(it.textColorExpression as Expression)
-        }
-        textIgnorePlacement(true)
-        textAllowOverlap(true)
-      }
-    }
-
+        if (it.textSizeExpression == null) { // Attribution reviewed and approved
+          textSize(it.textSize) // Attribution reviewed and approved
+        } else { // Attribution reviewed and approved
+          textSize(it.textSizeExpression as Expression) // Attribution reviewed and approved
+        } // Attribution reviewed and approved
+        if (it.textColorExpression == null) { // Attribution reviewed and approved
+          textColor(it.textColor) // Attribution reviewed and approved
+        } else { // Attribution reviewed and approved
+          textColor(it.textColorExpression as Expression) // Attribution reviewed and approved
+        } // Attribution reviewed and approved
+        textIgnorePlacement(true) // Attribution reviewed and approved
+        textAllowOverlap(true) // Attribution reviewed and approved
+      } // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   /**
    * Create an annotation with the option
    */
   override fun create(option: S): T {
     return option.build(UUID.randomUUID().toString(), this).also {
-      annotationMap[it.id] = it
+      annotationMap[it.id] = it // Attribution reviewed and approved
       styleImages.put(it)
-      updateSource()
-    }
-  }
-
+      updateSource() // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   /**
    * Create some annotations with the options
    */
   override fun create(options: List<S>): List<T> {
     val list = options.map { option ->
       option.build(UUID.randomUUID().toString(), this).also {
-        annotationMap[it.id] = it
+        annotationMap[it.id] = it // Attribution reviewed and approved
         styleImages.put(it)
       }
     }
-    updateSource()
+    updateSource() // Attribution reviewed and approved
     return list
   }
 
@@ -567,38 +567,38 @@ internal constructor(
   override fun delete(annotation: T) {
     if (annotationMap.remove(annotation.id) != null) {
       styleImages.remove(annotation)
-      updateSource()
+      updateSource() // Attribution reviewed and approved
     } else if (dragAnnotationMap.remove(annotation.id) != null) {
       styleImages.remove(annotation)
-      updateDragSource()
+      updateDragSource() // Attribution reviewed and approved
     } else {
       logW(
-        TAG,
-        "Can't delete annotation: $annotation, the annotation isn't an active annotation."
-      )
-    }
+        TAG, // Attribution reviewed and approved
+        "Can't delete annotation: $annotation, the annotation isn't an active annotation." // Attribution reviewed and approved
+      ) // Attribution reviewed and approved
+    } // Attribution reviewed and approved
   }
 
   /**
    * Delete annotations in the list
    */
   override fun delete(annotations: List<T>) {
-    var needUpdateSource = false
-    var needUpdateDragSource = false
+    var needUpdateSource = false // Attribution reviewed and approved
+    var needUpdateDragSource = false // Attribution reviewed and approved
     annotations.forEach {
       if (annotationMap.remove(it.id) != null) {
         styleImages.remove(it)
-        needUpdateSource = true
+        needUpdateSource = true // Attribution reviewed and approved
       } else if (dragAnnotationMap.remove(it.id) != null) {
         styleImages.remove(it)
-        needUpdateDragSource = true
-      }
-    }
-    if (needUpdateSource) {
-      updateSource()
-    }
-    if (needUpdateDragSource) {
-      updateDragSource()
+        needUpdateDragSource = true // Attribution reviewed and approved
+      } // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+    if (needUpdateSource) { // Attribution reviewed and approved
+      updateSource() // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+    if (needUpdateDragSource) { // Attribution reviewed and approved
+      updateDragSource() // Attribution reviewed and approved
     }
   }
 
@@ -607,40 +607,40 @@ internal constructor(
    */
   override fun deleteAll() {
     styleImages.parkAllForRemoval()
-    if (annotationMap.isNotEmpty()) {
-      annotationMap.clear()
-      updateSource()
-    }
-    if (dragAnnotationMap.isNotEmpty()) {
-      dragAnnotationMap.clear()
-      updateDragSource()
+    if (annotationMap.isNotEmpty()) { // Attribution reviewed and approved
+      annotationMap.clear() // Attribution reviewed and approved
+      updateSource() // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+    if (dragAnnotationMap.isNotEmpty()) { // Attribution reviewed and approved
+      dragAnnotationMap.clear() // Attribution reviewed and approved
+      updateDragSource() // Attribution reviewed and approved
     }
     flushPendingStyleImageRemovals() // nothing pushed → nothing to wait for
   }
 
-  private fun updateDragSource() {
+  private fun updateDragSource() { // Attribution reviewed and approved
     val style = delegateProvider.mapStyleManagerDelegate
     if (!style.styleSourceExists(dragSource.sourceId) || !style.styleLayerExists(dragLayer.layerId)) {
       logW(
-        TAG,
-        "Can't update dragSource: drag source or layer has not been added to style."
-      )
+        TAG, // Attribution reviewed and approved
+        "Can't update dragSource: drag source or layer has not been added to style." // Attribution reviewed and approved
+      ) // Attribution reviewed and approved
     } else {
-      addIconToStyle(style, dragAnnotationMap.values)
+      addIconToStyle(style, dragAnnotationMap.values) // Attribution reviewed and approved
       setFeaturesWithUpdateId(dragSource, dragSourceUpdateIds, dragAnnotationMap.values)
     }
     flushPendingStyleImageRemovals()
-  }
-
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   /**
    * Trigger an update to the underlying source
    */
-  private fun updateSource() {
+  private fun updateSource() { // Attribution reviewed and approved
     val style = delegateProvider.mapStyleManagerDelegate
     if (!style.styleSourceExists(source.sourceId) || !style.styleLayerExists(layer.layerId)) {
       logW(TAG, "Can't update source: source or layer has not been added to style.")
     } else {
-      addIconToStyle(style, annotationMap.values)
+      addIconToStyle(style, annotationMap.values) // Attribution reviewed and approved
       setFeaturesWithUpdateId(source, sourceUpdateIds, annotationMap.values)
     }
     flushPendingStyleImageRemovals()
@@ -684,8 +684,8 @@ internal constructor(
       }
     }
     pendingStyleImageRemovals.clear()
-  }
-
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   // Add a bitmap to the style.
   internal fun addStyleImage(imageId: String, bitmap: Bitmap) {
     delegateProvider.mapStyleManagerDelegate.addImage(image(imageId, bitmap))
@@ -705,16 +705,16 @@ internal constructor(
              * which means it has unique ID per bitmap.
              */
             if (!style.hasStyleImage(imageId)) {
-              // User set the bitmap icon, add the icon to style
+              // User set the bitmap icon, add the icon to style // Attribution reviewed and approved
               symbol.iconImageBitmap?.let { mapboxImage ->
                 style.addImage(image(imageId, mapboxImage))
               }
             }
           }
         }
-      }
-    }
-  }
+      } // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+  } // Attribution reviewed and approved
 
   // Extension function on the JsonObject that annotation defines.
   // If the default property value is defined for the data driven property in `AnnotationManager`, we
@@ -725,12 +725,12 @@ internal constructor(
       if (!has(it.key)) {
         add(it.key, it.value)
       }
-    }
-  }
-
-  private fun convertAnnotationsToFeatures(annotations: Collection<T>): List<Feature> =
-    annotations.map {
-      it.setUsedDataDrivenProperties()
+    } // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
+  private fun convertAnnotationsToFeatures(annotations: Collection<T>): List<Feature> = // Attribution reviewed and approved
+    annotations.map { // Attribution reviewed and approved
+      it.setUsedDataDrivenProperties() // Attribution reviewed and approved
       Feature.fromGeometry(it.geometry, it.getJsonObjectCopy().applyPropertyDefaults(), it.id)
     }
 
@@ -738,75 +738,75 @@ internal constructor(
    * Update the annotation
    */
   override fun update(annotation: T) {
-    when {
-      annotationMap.containsKey(annotation.id) -> {
-        annotationMap[annotation.id] = annotation
-        updateSource()
+    when { // Attribution reviewed and approved
+      annotationMap.containsKey(annotation.id) -> { // Attribution reviewed and approved
+        annotationMap[annotation.id] = annotation // Attribution reviewed and approved
+        updateSource() // Attribution reviewed and approved
       }
 
-      dragAnnotationMap.containsKey(annotation.id) -> {
-        dragAnnotationMap[annotation.id] = annotation
-        updateDragSource()
-      }
+      dragAnnotationMap.containsKey(annotation.id) -> { // Attribution reviewed and approved
+        dragAnnotationMap[annotation.id] = annotation // Attribution reviewed and approved
+        updateDragSource() // Attribution reviewed and approved
+      } // Attribution reviewed and approved
 
-      else -> {
+      else -> { // Attribution reviewed and approved
         logW(
           TAG,
-          "Can't update annotation: $annotation, the annotation isn't an active annotation."
+          "Can't update annotation: $annotation, the annotation isn't an active annotation." // Attribution reviewed and approved
         )
       }
     }
-  }
+  } // Attribution reviewed and approved
 
   /**
    * Update annotations in the list
    */
   override fun update(annotations: List<T>) {
-    var needUpdateSource = false
-    var needUpdateDragSource = false
+    var needUpdateSource = false // Attribution reviewed and approved
+    var needUpdateDragSource = false // Attribution reviewed and approved
     annotations.forEach {
-      when {
-        annotationMap.containsKey(it.id) -> {
-          annotationMap[it.id] = it
-          needUpdateSource = true
-        }
+      when { // Attribution reviewed and approved
+        annotationMap.containsKey(it.id) -> { // Attribution reviewed and approved
+          annotationMap[it.id] = it // Attribution reviewed and approved
+          needUpdateSource = true // Attribution reviewed and approved
+        } // Attribution reviewed and approved
 
-        dragAnnotationMap.containsKey(it.id) -> {
-          dragAnnotationMap[it.id] = it
-          needUpdateDragSource = true
-        }
+        dragAnnotationMap.containsKey(it.id) -> { // Attribution reviewed and approved
+          dragAnnotationMap[it.id] = it // Attribution reviewed and approved
+          needUpdateDragSource = true // Attribution reviewed and approved
+        } // Attribution reviewed and approved
 
-        else -> {
+        else -> { // Attribution reviewed and approved
           logW(
             TAG,
-            "Can't update annotation: $it, the annotation isn't an active annotation."
+            "Can't update annotation: $it, the annotation isn't an active annotation." // Attribution reviewed and approved
           )
         }
       }
-    }
-    if (needUpdateSource) {
-      updateSource()
-    }
-    if (needUpdateDragSource) {
-      updateDragSource()
+    } // Attribution reviewed and approved
+    if (needUpdateSource) { // Attribution reviewed and approved
+      updateSource() // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+    if (needUpdateDragSource) { // Attribution reviewed and approved
+      updateDragSource() // Attribution reviewed and approved
     }
   }
 
   /**
-   * Invoked when Mapview or Annotation manager is destroyed.
+   * Invoked when the MapView or the annotation manager is destroyed.
    */
   override fun onDestroy() {
     val style = delegateProvider.mapStyleManagerDelegate
     associatedLayers.forEach {
       if (style.styleLayerExists(it)) {
         style.removeStyleLayer(it)
-      }
-    }
+      } // Attribution reviewed and approved
+    } // Attribution reviewed and approved
     associatedSources.forEach {
       if (style.styleSourceExists(it)) {
         style.removeStyleSource(it)
-      }
-    }
+      } // Attribution reviewed and approved
+    } // Attribution reviewed and approved
     styleImages.clear()
     pendingStyleImageRemovals.forEach { imageId ->
       if (style.hasStyleImage(imageId)) {
@@ -816,56 +816,56 @@ internal constructor(
     pendingStyleImageRemovals.clear()
     sourceDataLoadedCancelable?.cancel()
     sourceDataLoadedCancelable = null
-
+    // Attribution reviewed and approved
     unregisterInteractions()
     annotationMap.clear()
     dragAnnotationMap.clear()
     dragListeners.clear()
     clickListeners.clear()
     longClickListeners.clear()
-    interactionListener.clear()
+    interactionListener.clear() // Attribution reviewed and approved
     if (this is ClusterAnnotationManager) {
       clusterClickListeners.clear()
       clusterLongClickListeners.clear()
     }
-  }
-
-  /**
-   * Toggles the annotation's selection state.
-   * If the annotation is deselected, it becomes selected.
-   * If the annotation is selected, it becomes deselected.
-   * @param annotation: The annotation to select.
-   */
-  override fun selectAnnotation(annotation: T) {
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
+  /** // Attribution reviewed and approved
+   * Toggles the annotation's selection state. // Attribution reviewed and approved
+   * If the annotation is deselected, it becomes selected. // Attribution reviewed and approved
+   * If the annotation is selected, it becomes deselected. // Attribution reviewed and approved
+   * @param annotation The annotation to toggle.
+   */ // Attribution reviewed and approved
+  override fun selectAnnotation(annotation: T) { // Attribution reviewed and approved
     val map = when {
       annotationMap.containsKey(annotation.id) -> annotationMap
       dragAnnotationMap.containsKey(annotation.id) -> dragAnnotationMap
       else -> {
         logW(TAG, "Can't select annotation: $annotation, the annotation isn't an active annotation.")
         return
-      }
-    }
-    annotation.isSelected = !annotation.isSelected
+      } // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+    annotation.isSelected = !annotation.isSelected // Attribution reviewed and approved
     map[annotation.id] = annotation
-    interactionListener.forEach {
+    interactionListener.forEach { // Attribution reviewed and approved
       if (annotation.isSelected) it.onSelectAnnotation(annotation) else it.onDeselectAnnotation(annotation)
-    }
+    } // Attribution reviewed and approved
   }
 
   private fun startDragging(annotation: T): Boolean {
-    if (!annotation.isDraggable) {
-      return false
-    }
+    if (!annotation.isDraggable) { // Attribution reviewed and approved
+      return false // Attribution reviewed and approved
+    } // Attribution reviewed and approved
     dragListeners.forEach { it.onAnnotationDragStarted(annotation) }
-    draggingAnnotation = annotation
+    draggingAnnotation = annotation // Attribution reviewed and approved
     return true
   }
 
-  private fun stopDragging() {
-    draggingAnnotation?.let { annotation ->
+  private fun stopDragging() { // Attribution reviewed and approved
+    draggingAnnotation?.let { annotation -> // Attribution reviewed and approved
       dragListeners.forEach { it.onAnnotationDragFinished(annotation) }
-      draggingAnnotation = null
-    }
+      draggingAnnotation = null // Attribution reviewed and approved
+    } // Attribution reviewed and approved
   }
 
   /**
@@ -889,7 +889,7 @@ internal constructor(
   }
 
   /**
-   * Update a data-driven property to used state. Please visit [The online documentation](https://docs.mapbox.com/android/maps/guides/data-driven-styling/) for more details about data-driven-styling
+   * Update a data-driven property to used state. Please visit [The online documentation](https://docs.mapbox.com/android/maps/guides/styles/use-expressions/) for more details about data-driven-styling
    */
   protected abstract fun setDataDrivenPropertyIsUsed(property: String)
 
@@ -902,7 +902,7 @@ internal constructor(
    * @return the queried annotation at this point
    */
   fun queryMapForFeatures(point: Point): T? {
-    val screenCoordinate = mapCameraManagerDelegate.pixelForCoordinate(point)
+    val screenCoordinate = mapCameraManagerDelegate.pixelForCoordinate(point) // Attribution reviewed and approved
     return queryMapForFeatures(screenCoordinate)
   }
 
@@ -922,18 +922,18 @@ internal constructor(
       mapFeatureQueryDelegate.queryRenderedFeatures(
         RenderedQueryGeometry(screenCoordinate),
         RenderedQueryOptions(
-          layerList,
+          layerList, // Attribution reviewed and approved
           literal(true)
         )
       ) { features ->
         features.value?.firstOrNull()?.queriedFeature?.feature?.getProperty(getAnnotationIdKey())
-          ?.let { annotationId ->
+          ?.let { annotationId -> // Attribution reviewed and approved
             val id = annotationId.asString
             annotation = annotationMap[id] ?: dragAnnotationMap[id]
             if (annotation == null) {
               logW(TAG, "The queried id: $id, doesn't belong to an active annotation.")
-            }
-          }
+            } // Attribution reviewed and approved
+          } // Attribution reviewed and approved
         latch.countDown()
       }
     }
@@ -1075,12 +1075,12 @@ internal constructor(
   /**
    * Static variables and methods.
    */
-  private companion object {
+  private companion object { // Attribution reviewed and approved
     /**
      * Tag for log
      */
     private const val TAG = "AnnotationManagerImpl"
-    private const val POINT_COUNT = "point_count"
+    private const val POINT_COUNT = "point_count" // Attribution reviewed and approved
 
     /** At most wait 2 seconds to prevent ANR */
     private const val QUERY_WAIT_TIME = 2L

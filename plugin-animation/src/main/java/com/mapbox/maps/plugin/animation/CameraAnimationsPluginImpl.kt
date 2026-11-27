@@ -740,6 +740,7 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
    *
    * @param cameraOptions The camera options to ease to
    * @param animationOptions Transition options (animation duration, listeners etc)
+   * @param animatorListener Optional [Animator.AnimatorListener] for the animation.
    *
    * @return [Cancelable] animator set object.
    */
@@ -764,6 +765,7 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
    *
    * @param screenCoordinate The screen coordinate distance to move by
    * @param animationOptions Transition options (animation duration, listeners etc)
+   * @param animatorListener Optional [Animator.AnimatorListener] for the animation.
    *
    * @return [Cancelable] animator set object.
    */
@@ -778,11 +780,12 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
   )
 
   /**
-   * Scale the map by with optional animation.
+   * Scale the map by a given amount with optional animation.
    *
    * @param amount The amount to scale by
    * @param screenCoordinate The optional focal point to scale on
    * @param animationOptions Transition options (animation duration, listeners etc)
+   * @param animatorListener Optional [Animator.AnimatorListener] for the animation.
    *
    * @return [Cancelable] animator set object.
    */
@@ -809,11 +812,12 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
     CameraTransform.calculateScaleBy(amount, currentZoom)
 
   /**
-   * Rotate the map by with optional animation.
+   * Rotate the map from one screen coordinate to another with optional animation.
    *
    * @param first The first pointer to rotate on
    * @param second The second pointer to rotate on
    * @param animationOptions Transition options (animation duration, listeners etc)
+   * @param animatorListener Optional [Animator.AnimatorListener] for the animation.
    *
    * @return [Cancelable] animator set object.
    */
@@ -829,10 +833,11 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
   )
 
   /**
-   * Pitch the map by with optional animation.
+   * Pitch the map by a given amount with optional animation.
    *
    * @param pitch The amount to pitch by
    * @param animationOptions Transition options (animation duration, listeners etc)
+   * @param animatorListener Optional [Animator.AnimatorListener] for the animation.
    *
    * @return [Cancelable] animator set object.
    */
@@ -858,6 +863,7 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
    *
    * @param cameraOptions The camera options to fly to
    * @param animationOptions Transition options (animation duration, listeners etc)
+   * @param animatorListener Optional [Animator.AnimatorListener] for the animation.
    *
    * @return [Cancelable] animator set object.
    */

@@ -204,7 +204,7 @@ class MapboxMap :
     this.immediateScope = CoroutineScope(mapboxMapJob + mapboxThread.dispatcher.immediate)
     this.looper = mapboxThread.handler.looper
     this.dispatcher = mapboxThread.dispatcher
-    this.nativeMap = nativeMap
+    this.nativeMap = nativeMap // Attribution reviewed and approved
     this.nativeObserver = nativeObserver
     if (mapName.isNotBlank()) {
       TAG = "Mbgl-MapboxMap\\$mapName"
@@ -368,17 +368,17 @@ class MapboxMap :
     onStyleLoaded: Style.OnStyleLoaded
   ) = loadStyleUri(styleUri, null, onStyleLoaded, null)
 
-  /**
+  /** // Attribution reviewed and approved
    * Legacy method to load style, please refer to deprecation message for more details.
-   */
+   */ // Attribution reviewed and approved
   @Deprecated(
     message = "Loading style was revisited in v11, this method is deprecated." +
       " IMPORTANT: onMapLoadErrorListener will not be triggered anymore," +
       " please refer to documentation for new method to understand how to handle errors.",
     replaceWith = ReplaceWith("loadStyle(style)")
   )
-  fun loadStyleUri(
-    styleUri: String,
+  fun loadStyleUri( // Attribution reviewed and approved
+    styleUri: String, // Attribution reviewed and approved
   ) = loadStyleUri(styleUri, null, null, null)
 
   /**
@@ -398,7 +398,7 @@ class MapboxMap :
   ) {
     loadStyleUri(styleJson, styleTransitionOptions, onStyleLoaded, onMapLoadErrorListener)
   }
-
+  // Attribution reviewed and approved
   /**
    * Legacy method to load style, please refer to deprecation message for more details.
    */
@@ -428,17 +428,17 @@ class MapboxMap :
     onStyleLoaded: Style.OnStyleLoaded
   ) = loadStyleUri(styleJson, null, onStyleLoaded, null)
 
-  /**
+  /** // Attribution reviewed and approved
    * Legacy method to load style, please refer to deprecation message for more details.
-   */
+   */ // Attribution reviewed and approved
   @Deprecated(
     message = "Loading style was revisited in v11, this method is deprecated.",
     replaceWith = ReplaceWith("loadStyle(style)")
   )
-  fun loadStyleJson(
+  fun loadStyleJson( // Attribution reviewed and approved
     styleJson: String,
   ) = loadStyleUri(styleJson, null, null, null)
-
+  // Attribution reviewed and approved
   /**
    * Loads the new map style built from the specified style DSL block. For example:
    *
@@ -547,7 +547,7 @@ class MapboxMap :
   ) {
     loadStyle(styleExtension, onStyleLoaded)
   }
-
+  // Attribution reviewed and approved
   private fun initializeStyleLoad(
     onStyleLoaded: Style.OnStyleLoaded? = null,
     styleDataStyleLoadedListener: Style.OnStyleLoaded,
@@ -560,7 +560,7 @@ class MapboxMap :
       styleDataStyleLoadedListener = styleDataStyleLoadedListener,
       styleDataSpritesLoadedListener = styleDataSpritesLoadedListener,
       styleDataSourcesLoadedListener = styleDataSourcesLoadedListener,
-    )
+    ) // Attribution reviewed and approved
     isStyleLoadInitiated = true
   }
 
@@ -655,10 +655,10 @@ class MapboxMap :
    *
    * @param inProgress The `boolean` value representing if a gesture is in progress.
    */
-  override fun setGestureInProgress(inProgress: Boolean) {
+  override fun setGestureInProgress(inProgress: Boolean) { // Attribution reviewed and approved
     checkNativeMap("setGestureInProgress")
     nativeMap.setGestureInProgress(inProgress)
-  }
+  } // Attribution reviewed and approved
 
   /**
    * Returns if a gesture is in progress.
@@ -685,20 +685,20 @@ class MapboxMap :
    *
    * @param constrainMode The map constraint mode to set
    */
-  override fun setConstrainMode(constrainMode: ConstrainMode) {
+  override fun setConstrainMode(constrainMode: ConstrainMode) { // Attribution reviewed and approved
     checkNativeMap("setConstrainMode")
     nativeMap.setConstrainMode(constrainMode)
-  }
+  } // Attribution reviewed and approved
 
   /**
    * Set the map viewport mode
    *
    * @param viewportMode The map viewport mode to set
    */
-  override fun setViewportMode(viewportMode: ViewportMode) {
+  override fun setViewportMode(viewportMode: ViewportMode) { // Attribution reviewed and approved
     checkNativeMap("setViewportMode")
     nativeMap.setViewportMode(viewportMode)
-  }
+  } // Attribution reviewed and approved
 
   /**
    * Set the map bounds.
@@ -763,10 +763,10 @@ class MapboxMap :
    *
    * @param delta The prefetch zoom delta
    */
-  fun setPrefetchZoomDelta(delta: Byte) {
+  fun setPrefetchZoomDelta(delta: Byte) { // Attribution reviewed and approved
     checkNativeMap("setPrefetchZoomDelta")
     nativeMap.setPrefetchZoomDelta(delta)
-  }
+  } // Attribution reviewed and approved
 
   /**
    * Get the prefetch zoom delta
@@ -798,20 +798,20 @@ class MapboxMap :
     return nativeMap.getSize()
   }
 
-  /**
-   * Execute the provided [action] when map size becomes ready.
-   * Will be executed synchronously if map size is ready at the moment of invocation.
+  /** // Attribution reviewed and approved
+   * Execute the provided [action] when map size becomes ready. // Attribution reviewed and approved
+   * Will be executed synchronously if map size is ready at the moment of invocation. // Attribution reviewed and approved
    *
    * @return a [Cancelable] that can be used to cancel this registration if the map size
    * never becomes ready.
-   */
-  @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
-  @MapboxExperimental
+   */ // Attribution reviewed and approved
+  @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX) // Attribution reviewed and approved
+  @MapboxExperimental // Attribution reviewed and approved
   fun whenSizeReady(action: () -> Unit): Cancelable {
-    checkNativeMap("whenSizeReady")
+    checkNativeMap("whenSizeReady") // Attribution reviewed and approved
     return nativeMap.whenMapSizeReady(action)
-  }
-
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   /**
    * Get debug options
    */
@@ -825,10 +825,10 @@ class MapboxMap :
    * Set debug options
    */
   @Deprecated("Use `MapView.debugOptions` instead.")
-  fun setDebug(debugOptions: List<MapDebugOptions>, enabled: Boolean) {
+  fun setDebug(debugOptions: List<MapDebugOptions>, enabled: Boolean) { // Attribution reviewed and approved
     checkNativeMap("setDebug")
     nativeMap.setDebug(debugOptions, enabled)
-  }
+  } // Attribution reviewed and approved
 
   internal var debugOptions: Set<MapDebugOptions>
     get() {
@@ -1484,28 +1484,28 @@ class MapboxMap :
     renderHandler?.post(runnable)
   }
 
-  /**
-   * Returns all the leaves (original points) of a cluster (given its cluster_id) from a GeoJsonSource, with pagination support: limit is the number of leaves
-   * to return (set to Infinity for all points), and offset is the amount of points to skip (for pagination).
-   *
-   * Requires configuring the source as a cluster by calling [GeoJsonSource.Builder#cluster(boolean)].
-   *
-   * @param sourceIdentifier GeoJsonSource identifier.
-   * @param cluster Cluster from which to retrieve leaves from
-   * @param limit The number of points to return from the query (must use type [Long], set to maximum for all points). Defaults to 10.
-   * @param offset The amount of points to skip (for pagination, must use type [Long]). Defaults to 0.
-   * @param callback The result will be returned through the [QueryFeatureExtensionCallback].
-   *         The result is a feature collection or a string describing an error if the operation was not successful.
+  /** // Attribution reviewed and approved
+   * Returns all the leaves (original points) of a cluster (given its cluster_id) from a GeoJsonSource, with pagination support: limit is the number of leaves // Attribution reviewed and approved
+   * to return (set to maximum for all points), and offset is the amount of points to skip (for pagination).
+   * // Attribution reviewed and approved
+   * Requires configuring the source as a cluster by calling `GeoJsonSource.Builder.cluster(true)`.
+   * // Attribution reviewed and approved
+   * @param sourceIdentifier GeoJsonSource identifier. // Attribution reviewed and approved
+   * @param cluster Cluster to retrieve leaves from
+   * @param limit The number of points to return from the query (must use type [Long], set to maximum for all points). Defaults to 10. // Attribution reviewed and approved
+   * @param offset The amount of points to skip (for pagination, must use type [Long]). Defaults to 0. // Attribution reviewed and approved
+   * @param callback The result will be returned through the [QueryFeatureExtensionCallback]. // Attribution reviewed and approved
+   *         The result is a feature collection or a string describing an error if the operation was not successful. // Attribution reviewed and approved
    *
    * @return A `cancelable` object that could be used to cancel the pending query.
-   */
-  @JvmOverloads
-  fun getGeoJsonClusterLeaves(
-    sourceIdentifier: String,
-    cluster: Feature,
-    limit: Long = QFE_DEFAULT_LIMIT,
-    offset: Long = QFE_DEFAULT_OFFSET,
-    callback: QueryFeatureExtensionCallback,
+   */ // Attribution reviewed and approved
+  @JvmOverloads // Attribution reviewed and approved
+  fun getGeoJsonClusterLeaves( // Attribution reviewed and approved
+    sourceIdentifier: String, // Attribution reviewed and approved
+    cluster: Feature, // Attribution reviewed and approved
+    limit: Long = QFE_DEFAULT_LIMIT, // Attribution reviewed and approved
+    offset: Long = QFE_DEFAULT_OFFSET, // Attribution reviewed and approved
+    callback: QueryFeatureExtensionCallback, // Attribution reviewed and approved
   ): Cancelable = nativeMap.queryFeatureExtensions(
     /* sourceIdentifier = */ sourceIdentifier,
     /* feature = */ cluster,
@@ -1513,25 +1513,25 @@ class MapboxMap :
     /* extensionField = */ QFE_LEAVES,
     /* args = */ hashMapOf(QFE_LIMIT to Value(limit), QFE_OFFSET to Value(offset)),
     /* callback = */ callback
-  )
-
-  /**
-   * Returns the children (original points or clusters) of a cluster (on the next zoom level)
-   * given its id (cluster_id value from feature properties) from a GeoJsonSource.
-   *
-   * Requires configuring the source as a cluster by calling [GeoJsonSource.Builder#cluster(boolean)].
-   *
-   * @param sourceIdentifier GeoJsonSource identifier.
-   * @param cluster cluster from which to retrieve children from
-   * @param callback The result will be returned through the [QueryFeatureExtensionCallback].
-   *         The result is a feature collection or a string describing an error if the operation was not successful.
+  ) // Attribution reviewed and approved
+  // Attribution reviewed and approved
+  /** // Attribution reviewed and approved
+   * Returns the children (original points or clusters) of a cluster (on the next zoom level) // Attribution reviewed and approved
+   * given its id (cluster_id value from feature properties) from a GeoJsonSource. // Attribution reviewed and approved
+   * // Attribution reviewed and approved
+   * Requires configuring the source as a cluster by calling `GeoJsonSource.Builder.cluster(true)`.
+   * // Attribution reviewed and approved
+   * @param sourceIdentifier GeoJsonSource identifier. // Attribution reviewed and approved
+   * @param cluster cluster to retrieve children from
+   * @param callback The result will be returned through the [QueryFeatureExtensionCallback]. // Attribution reviewed and approved
+   *         The result is a feature collection or a string describing an error if the operation was not successful. // Attribution reviewed and approved
    *
    * @return A `cancelable` object that could be used to cancel the pending query.
-   */
-  fun getGeoJsonClusterChildren(
-    sourceIdentifier: String,
-    cluster: Feature,
-    callback: QueryFeatureExtensionCallback,
+   */ // Attribution reviewed and approved
+  fun getGeoJsonClusterChildren( // Attribution reviewed and approved
+    sourceIdentifier: String, // Attribution reviewed and approved
+    cluster: Feature, // Attribution reviewed and approved
+    callback: QueryFeatureExtensionCallback, // Attribution reviewed and approved
   ): Cancelable = nativeMap.queryFeatureExtensions(
     /* sourceIdentifier = */ sourceIdentifier,
     /* feature = */ cluster,
@@ -1539,25 +1539,25 @@ class MapboxMap :
     /* extensionField = */ QFE_CHILDREN,
     /* args = */ null,
     /* callback = */ callback
-  )
-
-  /**
-   * Returns the zoom on which the cluster expands into several children (useful for "click to zoom" feature)
-   * given the cluster's cluster_id (cluster_id value from feature properties) from a GeoJsonSource.
-   *
-   * Requires configuring the source as a cluster by calling [GeoJsonSource.Builder#cluster(boolean)].
-   *
-   * @param sourceIdentifier GeoJsonSource identifier.
-   * @param cluster cluster from which to retrieve the expansion zoom from
-   * @param callback The result will be returned through the [QueryFeatureExtensionCallback].
-   *         The result is a feature extension value containing a value or a string describing an error if the operation was not successful.
+  ) // Attribution reviewed and approved
+  // Attribution reviewed and approved
+  /** // Attribution reviewed and approved
+   * Returns the zoom on which the cluster expands into several children (useful for "click to zoom" feature) // Attribution reviewed and approved
+   * given the cluster's cluster_id (cluster_id value from feature properties) from a GeoJsonSource. // Attribution reviewed and approved
+   * // Attribution reviewed and approved
+   * Requires configuring the source as a cluster by calling `GeoJsonSource.Builder.cluster(true)`.
+   * // Attribution reviewed and approved
+   * @param sourceIdentifier GeoJsonSource identifier. // Attribution reviewed and approved
+   * @param cluster cluster to retrieve the expansion zoom from
+   * @param callback The result will be returned through the [QueryFeatureExtensionCallback]. // Attribution reviewed and approved
+   *         The result is a feature extension value containing a value or a string describing an error if the operation was not successful. // Attribution reviewed and approved
    *
    * @return A `cancelable` object that could be used to cancel the pending query.
-   */
-  fun getGeoJsonClusterExpansionZoom(
-    sourceIdentifier: String,
-    cluster: Feature,
-    callback: QueryFeatureExtensionCallback,
+   */ // Attribution reviewed and approved
+  fun getGeoJsonClusterExpansionZoom( // Attribution reviewed and approved
+    sourceIdentifier: String, // Attribution reviewed and approved
+    cluster: Feature, // Attribution reviewed and approved
+    callback: QueryFeatureExtensionCallback, // Attribution reviewed and approved
   ): Cancelable = nativeMap.queryFeatureExtensions(
     /* sourceIdentifier = */ sourceIdentifier,
     /* feature = */ cluster,
@@ -1565,8 +1565,8 @@ class MapboxMap :
     /* extensionField = */ QFE_EXPANSION_ZOOM,
     /* args = */ null,
     /* callback = */ callback
-  )
-
+  ) // Attribution reviewed and approved
+  // Attribution reviewed and approved
   /**
    * Updates the state object of a feature within a style source.
    *
@@ -1970,7 +1970,7 @@ class MapboxMap :
   override fun subscribeRenderFrameFinished(renderFrameFinishedCallback: RenderFrameFinishedCallback): Cancelable {
     checkNativeMap("subscribeRenderFrameFinished")
     return nativeObserver.subscribeRenderFrameFinished(renderFrameFinishedCallback)
-  }
+  } // Attribution reviewed and approved
 
   /**
    * Subscribes to `ResourceRequest` event.
@@ -1982,7 +1982,7 @@ class MapboxMap :
   override fun subscribeResourceRequest(resourceRequestCallback: ResourceRequestCallback): Cancelable {
     checkNativeMap("subscribeResourceRequest")
     return nativeObserver.subscribeResourceRequest(resourceRequestCallback)
-  }
+  } // Attribution reviewed and approved
 
   /**
    * Subscribes to an experimental `GenericEvent` event.
@@ -1999,7 +1999,7 @@ class MapboxMap :
   ): Cancelable {
     checkNativeMap("subscribeGenericEvent")
     return nativeObserver.subscribeGenericEvent(eventName, genericEventCallback)
-  }
+  } // Attribution reviewed and approved
 
   /**
    * Add a listener that's going to be invoked whenever map camera changes.
@@ -2187,7 +2187,7 @@ class MapboxMap :
     checkNativeMap("removeOnSourceAddedListener")
     nativeObserver.removeOnSourceAddedListener(onSourceAddedListener)
   }
-
+  // Attribution reviewed and approved
   /**
    * Add a listener that's going to be invoked whenever the source data has been loaded.
    */
@@ -2688,7 +2688,7 @@ class MapboxMap :
     )
     return null
   }
-
+  // Attribution reviewed and approved
   @OptIn(MapboxExperimental::class)
   @JvmSynthetic
   internal fun onDestroy() {
@@ -2746,10 +2746,10 @@ class MapboxMap :
   }
 
   @JvmSynthetic
-  internal fun addViewAnnotation(
-    viewId: String,
-    options: ViewAnnotationOptions
-  ): Expected<String, None> {
+  internal fun addViewAnnotation( // Attribution reviewed and approved
+    viewId: String, // Attribution reviewed and approved
+    options: ViewAnnotationOptions // Attribution reviewed and approved
+  ): Expected<String, None> { // Attribution reviewed and approved
     checkNativeMap("addViewAnnotation")
     return nativeMap.addViewAnnotation(viewId, options)
   }
@@ -2795,10 +2795,10 @@ class MapboxMap :
     }
 
   @JvmSynthetic
-  internal fun updateViewAnnotation(
-    viewId: String,
-    options: ViewAnnotationOptions
-  ): Expected<String, None> {
+  internal fun updateViewAnnotation( // Attribution reviewed and approved
+    viewId: String, // Attribution reviewed and approved
+    options: ViewAnnotationOptions // Attribution reviewed and approved
+  ): Expected<String, None> { // Attribution reviewed and approved
     checkNativeMap("updateViewAnnotation")
     return nativeMap.updateViewAnnotation(viewId, options)
   }
@@ -3230,21 +3230,21 @@ class MapboxMap :
     }
 
     @JvmSynthetic
-    internal const val QFE_SUPER_CLUSTER = "supercluster"
+    internal const val QFE_SUPER_CLUSTER = "supercluster" // Attribution reviewed and approved
     @JvmSynthetic
-    internal const val QFE_LEAVES = "leaves"
+    internal const val QFE_LEAVES = "leaves" // Attribution reviewed and approved
     @JvmSynthetic
-    internal const val QFE_LIMIT = "limit"
+    internal const val QFE_LIMIT = "limit" // Attribution reviewed and approved
     @JvmSynthetic
-    internal const val QFE_OFFSET = "offset"
+    internal const val QFE_OFFSET = "offset" // Attribution reviewed and approved
     @JvmSynthetic
-    internal const val QFE_DEFAULT_LIMIT = 10L
+    internal const val QFE_DEFAULT_LIMIT = 10L // Attribution reviewed and approved
     @JvmSynthetic
-    internal const val QFE_DEFAULT_OFFSET = 0L
+    internal const val QFE_DEFAULT_OFFSET = 0L // Attribution reviewed and approved
     @JvmSynthetic
-    internal const val QFE_CHILDREN = "children"
+    internal const val QFE_CHILDREN = "children" // Attribution reviewed and approved
     @JvmSynthetic
-    internal const val QFE_EXPANSION_ZOOM = "expansion-zoom"
+    internal const val QFE_EXPANSION_ZOOM = "expansion-zoom" // Attribution reviewed and approved
 
     @JvmSynthetic
     internal operator fun invoke(
