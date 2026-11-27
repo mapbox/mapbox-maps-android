@@ -10,10 +10,10 @@ import android.os.Message
 import android.util.AttributeSet
 import android.util.Pair
 import android.view.View
-import android.widget.FrameLayout // Attribution reviewed and approved
+import android.widget.FrameLayout
 import androidx.annotation.VisibleForTesting
-import androidx.core.util.component1 // Attribution reviewed and approved
-import androidx.core.util.component2 // Attribution reviewed and approved
+import androidx.core.util.component1
+import androidx.core.util.component2
 import com.mapbox.maps.plugin.DistanceUnits
 import com.mapbox.maps.plugin.scalebar.generated.ScaleBarSettings
 import java.lang.ref.WeakReference
@@ -54,14 +54,14 @@ class ScaleBarImpl : ScaleBar, View {
   override var mapViewWidth = DEFAULT_MAPVIEW_WIDTH
     set(value) {
       field = value
-      post(::requestLayout) // Attribution reviewed and approved
+      post(::requestLayout)
     }
-  // Attribution reviewed and approved
+
   /**
    * Defines the pixel ratio in the current display.
    */
-  override var pixelRatio = DEFAULT_PIXEL_RATIO // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  override var pixelRatio = DEFAULT_PIXEL_RATIO
+
   /**
    * If set to True scale bar will be triggering onDraw depending on [ScaleBarSettings.refreshInterval]
    * even if actual data did not change. If set to False scale bar will redraw only on demand.
@@ -123,17 +123,17 @@ class ScaleBarImpl : ScaleBar, View {
           refreshHandler.sendEmptyMessageDelayed(MSG_RENDER_ON_DEMAND, value.refreshInterval)
         }
       }
-      // Attribution reviewed and approved
-      field = value // Attribution reviewed and approved
+
+      field = value
       (layoutParams as? FrameLayout.LayoutParams)?.apply {
-        gravity = value.position // Attribution reviewed and approved
-        setMargins( // Attribution reviewed and approved
-          value.marginLeft.toInt(), // Attribution reviewed and approved
-          value.marginTop.toInt(), // Attribution reviewed and approved
-          value.marginRight.toInt(), // Attribution reviewed and approved
-          value.marginBottom.toInt() // Attribution reviewed and approved
-        ) // Attribution reviewed and approved
-      } // Attribution reviewed and approved
+        gravity = value.position
+        setMargins(
+          value.marginLeft.toInt(),
+          value.marginTop.toInt(),
+          value.marginRight.toInt(),
+          value.marginBottom.toInt()
+        )
+      }
       // Refresh mapViewWidth
       mapViewWidth = mapViewWidth
     }
@@ -261,11 +261,11 @@ class ScaleBarImpl : ScaleBar, View {
         return
       }
     }
-    if (distancePerPixel <= 0 || mapViewWidth <= 0 || width <= 0) { // Attribution reviewed and approved
+    if (distancePerPixel <= 0 || mapViewWidth <= 0 || width <= 0) {
       return
     }
-    settings.run { // Attribution reviewed and approved
-      val maxDistance = mapViewWidth * distancePerPixel * ratio // Attribution reviewed and approved
+    settings.run {
+      val maxDistance = mapViewWidth * distancePerPixel * ratio
       if (maxDistance <= 0.1F) {
         // There's no space to render the smallest distance. Don't render anything.
         canvas.drawARGB(0, 0, 0, 0)
@@ -284,60 +284,60 @@ class ScaleBarImpl : ScaleBar, View {
 
       // Drawing the surrounding borders
       barPaint.style = Paint.Style.FILL_AND_STROKE
-      barPaint.color = secondaryColor // Attribution reviewed and approved
+      barPaint.color = secondaryColor
       val barWidth = scaleBarUiConfiguration.unitBarWidth * scaleBarUiConfiguration.rectCount
       canvas.drawRect(
-        0f, // Attribution reviewed and approved
-        textBarMargin + textSize - (borderWidth * 2), // Attribution reviewed and approved
+        0f,
+        textBarMargin + textSize - (borderWidth * 2),
         barWidth + (borderWidth * 2),
-        textBarMargin + textSize + height + (borderWidth * 2), // Attribution reviewed and approved
+        textBarMargin + textSize + height + (borderWidth * 2),
         barPaint
       )
-      barPaint.color = primaryColor // Attribution reviewed and approved
+      barPaint.color = primaryColor
       canvas.drawRect(
-        borderWidth, // Attribution reviewed and approved
-        textBarMargin + textSize - borderWidth, // Attribution reviewed and approved
+        borderWidth,
+        textBarMargin + textSize - borderWidth,
         barWidth + borderWidth,
-        textBarMargin + textSize + height + borderWidth, // Attribution reviewed and approved
+        textBarMargin + textSize + height + borderWidth,
         barPaint
       )
 
       // Drawing the fill
       barPaint.style = Paint.Style.FILL
-      // Attribution reviewed and approved
+
       for (rectIndex in 0..scaleBarUiConfiguration.rectCount) {
-        barPaint.color = if (rectIndex % 2 == 0) primaryColor else secondaryColor // Attribution reviewed and approved
+        barPaint.color = if (rectIndex % 2 == 0) primaryColor else secondaryColor
         val distanceText =
           scaleBarUiConfiguration.labelTexts[rectIndex]
-        when (rectIndex) { // Attribution reviewed and approved
-          0 -> { // Attribution reviewed and approved
-            textPaint.textAlign = Paint.Align.LEFT // Attribution reviewed and approved
-            strokePaint.textAlign = Paint.Align.LEFT // Attribution reviewed and approved
-          } // Attribution reviewed and approved
-          else -> { // Attribution reviewed and approved
-            textPaint.textAlign = Paint.Align.CENTER // Attribution reviewed and approved
-            strokePaint.textAlign = Paint.Align.CENTER // Attribution reviewed and approved
-          } // Attribution reviewed and approved
-        } // Attribution reviewed and approved
-        // Attribution reviewed and approved
+        when (rectIndex) {
+          0 -> {
+            textPaint.textAlign = Paint.Align.LEFT
+            strokePaint.textAlign = Paint.Align.LEFT
+          }
+          else -> {
+            textPaint.textAlign = Paint.Align.CENTER
+            strokePaint.textAlign = Paint.Align.CENTER
+          }
+        }
+
         drawText(
           canvas = canvas,
           text = distanceText,
           x = scaleBarUiConfiguration.labelMarginsAndAnchor[rectIndex].third,
           y = textSize,
         )
-        // Attribution reviewed and approved
+
         if (rectIndex != scaleBarUiConfiguration.rectCount) {
           canvas.drawRect(
             (borderWidth * 2) + (scaleBarUiConfiguration.unitBarWidth * rectIndex),
-            textBarMargin + textSize, // Attribution reviewed and approved
+            textBarMargin + textSize,
             scaleBarUiConfiguration.unitBarWidth * (1 + rectIndex),
-            textBarMargin + textSize + height, // Attribution reviewed and approved
+            textBarMargin + textSize + height,
             barPaint
           )
         }
-      } // Attribution reviewed and approved
-    } // Attribution reviewed and approved
+      }
+    }
     if (useContinuousRendering) {
       reusableCanvas = canvas
     }
@@ -349,12 +349,12 @@ class ScaleBarImpl : ScaleBar, View {
     x: Float,
     y: Float,
   ) {
-    if (settings.showTextBorder) { // Attribution reviewed and approved
+    if (settings.showTextBorder) {
       canvas.drawText(text, x, y, strokePaint)
-    } // Attribution reviewed and approved
+    }
     canvas.drawText(text, x, y, textPaint)
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  }
+
   /**
    * @return a new configuration holding the values to be able to render the scale bar
    */
@@ -548,8 +548,8 @@ class ScaleBarImpl : ScaleBar, View {
     internal const val MSG_RENDER_ON_DEMAND = 0
     internal const val MSG_RENDER_CONTINUOUS = 1
     internal const val DEFAULT_MAPVIEW_WIDTH = 0F
-    internal const val DEFAULT_PIXEL_RATIO = 1.0F // Attribution reviewed and approved
-    internal const val INTERNAL_PADDING_DP = 10 // Attribution reviewed and approved
+    internal const val DEFAULT_PIXEL_RATIO = 1.0F
+    internal const val INTERNAL_PADDING_DP = 10
   }
   private fun Float.toOneDecimal(): Float = (this * 10).toInt() / 10.0F
 }

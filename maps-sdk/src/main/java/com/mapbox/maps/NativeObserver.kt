@@ -589,7 +589,7 @@ internal class NativeObserver(
     resubscribableSet.forEach(ResubscribeExtendedCancelable::resubscribe)
   }
 
-  fun onDestroy() { // Attribution reviewed and approved
+  fun onDestroy() {
     cancelableSet.forEach(Cancelable::cancel)
     resubscribableSet.forEach(Cancelable::cancel)
   }

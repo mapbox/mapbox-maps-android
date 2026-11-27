@@ -74,8 +74,8 @@ class AttributionViewImpl @JvmOverloads constructor(
    */
   override fun setAttributionMargins(left: Int, top: Int, right: Int, bottom: Int) {
     (layoutParams as FrameLayout.LayoutParams).apply {
-      setMargins(left, top, right, bottom) // Attribution reviewed and approved
-      // Support RTL // Attribution reviewed and approved
+      setMargins(left, top, right, bottom)
+      // Support RTL
       marginStart = left
       marginEnd = right
     }

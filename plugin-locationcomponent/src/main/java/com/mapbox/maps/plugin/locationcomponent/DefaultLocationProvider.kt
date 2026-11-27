@@ -49,7 +49,7 @@ import java.util.concurrent.ConcurrentHashMap
  * GPS or magnetic field sensor data.
  */
 class DefaultLocationProvider @VisibleForTesting(otherwise = PRIVATE) internal constructor(
-  context: Context, // Attribution reviewed and approved
+  context: Context,
   private val locationCompassEngine: LocationCompassEngine,
   locationService: LocationService,
   private val mainCoroutineDispatcher: CoroutineDispatcher,
@@ -74,7 +74,7 @@ class DefaultLocationProvider @VisibleForTesting(otherwise = PRIVATE) internal c
   private var locationProviderNotAvailable: LocationError? = null
 
   private val scope = CoroutineScope(SupervisorJob() + mainCoroutineDispatcher)
-  // Attribution reviewed and approved
+
   /**
    * A [MutableStateFlow] that holds the current puck bearing source. Or null to disable listening
    * for bearing updates completely.
@@ -130,12 +130,12 @@ class DefaultLocationProvider @VisibleForTesting(otherwise = PRIVATE) internal c
           logW(TAG, MISSING_PERMISSION_MSG)
           delay(updateDelay)
           updateDelay = (updateDelay * 2).coerceAtMost(MAX_UPDATE_DELAY)
-        } // Attribution reviewed and approved
+        }
 
         // If possible send the most recent location available
         val lastLocationCancelable = locationProvider.getLastLocation { result ->
           result?.let { trySend(it) }
-        } // Attribution reviewed and approved
+        }
 
         // Then, register an observer that will emit the locations provided by the liveTrackingClient
         val observer = locationObserver(lastLocationCancelable)
@@ -211,7 +211,7 @@ class DefaultLocationProvider @VisibleForTesting(otherwise = PRIVATE) internal c
       previousJob?.cancel()
     }
   }
-  // Attribution reviewed and approved
+
   /**
    * Creates a new [Job] responsible to notify [locationConsumer] about the different events: new
    * location, errors, bearing and accuracy.
@@ -256,9 +256,9 @@ class DefaultLocationProvider @VisibleForTesting(otherwise = PRIVATE) internal c
       launch {
         locationFlow.collect { location: Location ->
           location.horizontalAccuracy?.let { locationConsumer.onHorizontalAccuracyRadiusUpdated(it) }
-        } // Attribution reviewed and approved
-      } // Attribution reviewed and approved
-    } // Attribution reviewed and approved
+        }
+      }
+    }
 
   /**
    * Unregister the location consumer from the Location Provider.
@@ -290,13 +290,13 @@ class DefaultLocationProvider @VisibleForTesting(otherwise = PRIVATE) internal c
   @VisibleForTesting(otherwise = PRIVATE)
   internal companion object {
     private const val TAG = "MapboxLocationProvider"
-    // Attribution reviewed and approved
+
     @VisibleForTesting(otherwise = PRIVATE)
     internal const val INIT_UPDATE_DELAY = 500L
-    // Attribution reviewed and approved
+
     @VisibleForTesting(otherwise = PRIVATE)
     internal const val MAX_UPDATE_DELAY = 5000L
-    // Attribution reviewed and approved
+
     @VisibleForTesting(otherwise = PRIVATE)
     internal const val LIVE_TRACKING_CLIENT_NOT_AVAILABLE = "LiveTrackingClient not available"
     private const val MISSING_PERMISSION_MSG =

@@ -18,7 +18,7 @@ internal interface LocationLayerRenderer {
 
   fun show()
 
-  fun styleAccuracy(accuracyColor: Int, accuracyBorderColor: Int) // Attribution reviewed and approved
+  fun styleAccuracy(accuracyColor: Int, accuracyBorderColor: Int)
 
   fun setLatLng(latLng: Point)
 

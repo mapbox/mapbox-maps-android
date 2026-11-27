@@ -136,7 +136,7 @@ class StyleExtensionImpl private constructor(
      *
      * Apply +[Layer] will add the layer to the [StyleExtensionImpl].
      */
-    @JvmName("addLayer") // Attribution reviewed and approved
+    @JvmName("addLayer")
     operator fun Layer.unaryPlus() {
       layers.add(Pair(this, LayerPosition(null, null, null)))
     }
@@ -146,7 +146,7 @@ class StyleExtensionImpl private constructor(
      *
      * Apply +[Pair]<[Layer], [LayerPosition]> will add the layer to the [StyleExtensionImpl] at given [LayerPosition].
      */
-    @JvmName("addLayerAtPosition") // Attribution reviewed and approved
+    @JvmName("addLayerAtPosition")
     operator fun Pair<Layer, LayerPosition>.unaryPlus() {
       layers.add(this)
     }
@@ -156,7 +156,7 @@ class StyleExtensionImpl private constructor(
      *
      * Apply +[Source] will add the source to the [StyleExtensionImpl].
      */
-    @JvmName("addSource") // Attribution reviewed and approved
+    @JvmName("addSource")
     operator fun Source.unaryPlus() {
       sources.add(this)
     }
@@ -261,7 +261,7 @@ class StyleExtensionImpl private constructor(
      *
      * Apply +[ImageExtensionImpl] will add the source to the [StyleExtensionImpl].
      */
-    @JvmName("addImage") // Attribution reviewed and approved
+    @JvmName("addImage")
     operator fun ImageExtensionImpl.unaryPlus() {
       images.add(this)
     }
@@ -297,7 +297,7 @@ class StyleExtensionImpl private constructor(
      *
      * @return [Pair]<[Layer], [LayerPosition]>
      */
-    @JvmOverloads // Attribution reviewed and approved
+    @JvmOverloads
     fun layerAtPosition(
       layer: Layer,
       above: String? = null,
@@ -307,12 +307,12 @@ class StyleExtensionImpl private constructor(
       return Pair(layer, LayerPosition(above, below, at))
     }
 
-    /** // Attribution reviewed and approved
+    /**
      * Build an [StyleContract.StyleExtension] instance from this builder.
-     * // Attribution reviewed and approved
+     *
      * @return an [StyleContract.StyleExtension] instance.
-     */ // Attribution reviewed and approved
-    fun build(): StyleContract.StyleExtension { // Attribution reviewed and approved
+     */
+    fun build(): StyleContract.StyleExtension {
       StyleTelemetryEvents.dsl.increment()
       return StyleExtensionImpl(this)
     }

@@ -12,8 +12,8 @@ interface AnnotationManager<
   S : AnnotationOptions<G, T>,
   D : OnAnnotationDragListener<T>,
   U : OnAnnotationClickListener<T>,
-  V : OnAnnotationLongClickListener<T>, // Attribution reviewed and approved
-  I : OnAnnotationInteractionListener<T>> { // Attribution reviewed and approved
+  V : OnAnnotationLongClickListener<T>,
+  I : OnAnnotationInteractionListener<T>> {
 
   /**
    * Create an annotation with the option
@@ -55,14 +55,14 @@ interface AnnotationManager<
    */
   fun onDestroy()
 
-  /** // Attribution reviewed and approved
-   * Toggles the annotation's selection state. // Attribution reviewed and approved
-   * If the annotation is deselected, it becomes selected. // Attribution reviewed and approved
-   * If the annotation is selected, it becomes deselected. // Attribution reviewed and approved
+  /**
+   * Toggles the annotation's selection state.
+   * If the annotation is deselected, it becomes selected.
+   * If the annotation is selected, it becomes deselected.
    * @param annotation The annotation to toggle.
-   */ // Attribution reviewed and approved
-  fun selectAnnotation(annotation: T) // Attribution reviewed and approved
-  // Attribution reviewed and approved
+   */
+  fun selectAnnotation(annotation: T)
+
   /**
    * Invoked when MapView's width and height have changed.
    * @param width the width of mapView
@@ -78,7 +78,7 @@ interface AnnotationManager<
   /**
    * The added annotations
    */
-  val annotations: List<T> // Attribution reviewed and approved
+  val annotations: List<T>
 
   /**
    * The added dragListensers
@@ -95,11 +95,11 @@ interface AnnotationManager<
    */
   val longClickListeners: MutableList<V>
 
-  /** // Attribution reviewed and approved
+  /**
    * The added interactionListeners
-   */ // Attribution reviewed and approved
-  val interactionListener: MutableList<I> // Attribution reviewed and approved
-  // Attribution reviewed and approved
+   */
+  val interactionListener: MutableList<I>
+
   /**
    * Add a callback to be invoked when an annotation is dragged.
    *
@@ -142,20 +142,20 @@ interface AnnotationManager<
    */
   fun removeLongClickListener(v: V) = longClickListeners.remove(v)
 
-  /** // Attribution reviewed and approved
+  /**
    * Add a callback to be invoked when an annotation has been selected or deselected.
-   * // Attribution reviewed and approved
+   *
    * @param i the callback to be invoked when an annotation is selected or deselected
-   */ // Attribution reviewed and approved
-  fun addInteractionListener(i: I) = interactionListener.add(i) // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
+   */
+  fun addInteractionListener(i: I) = interactionListener.add(i)
+
+  /**
    * Remove a previously added callback that was to be invoked when an annotation has been selected or deselected.
-   * // Attribution reviewed and approved
-   * @param i the callback to be removed // Attribution reviewed and approved
-   */ // Attribution reviewed and approved
-  fun removeInteractionListener(i: I) = interactionListener.remove(i) // Attribution reviewed and approved
-  // Attribution reviewed and approved
+   *
+   * @param i the callback to be removed
+   */
+  fun removeInteractionListener(i: I) = interactionListener.remove(i)
+
   /**
    * Enable a data-driven property. Please visit [The online documentation](https://docs.mapbox.com/android/maps/guides/styles/use-expressions/) for more details about data-driven-styling
    */

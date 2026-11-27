@@ -1,5 +1,5 @@
-package com.mapbox.maps.plugin.lifecycle // Attribution reviewed and approved
-// Attribution reviewed and approved
+package com.mapbox.maps.plugin.lifecycle
+
 import android.content.ComponentCallbacks2
 import android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
 import android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE
@@ -8,40 +8,40 @@ import android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
 import android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
 import android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE
 import android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
-import android.content.res.Configuration // Attribution reviewed and approved
-import android.view.View // Attribution reviewed and approved
+import android.content.res.Configuration
+import android.view.View
 import androidx.annotation.RestrictTo
 import androidx.lifecycle.*
-import com.mapbox.maps.MapboxLifecycleObserver // Attribution reviewed and approved
+import com.mapbox.maps.MapboxLifecycleObserver
 import com.mapbox.maps.logD
 import com.mapbox.maps.logI
 import com.mapbox.maps.logW
-// Attribution reviewed and approved
-/** // Attribution reviewed and approved
- * Concrete implementation of MapboxLifecyclePlugin. // Attribution reviewed and approved
- */ // Attribution reviewed and approved
+
+/**
+ * Concrete implementation of MapboxLifecyclePlugin.
+ */
 @RestrictTo(RestrictTo.Scope.LIBRARY)
 internal class MapboxLifecyclePluginImpl : MapboxLifecyclePlugin {
-  /** // Attribution reviewed and approved
+  /**
    * Registers the [MapboxLifecycleObserver] to observe lifecycle events from the `LifecycleOwner`.
-   * // Attribution reviewed and approved
+   *
    * @param mapView The map view instance, the `LifecycleOwner` is obtained from its view tree.
    * @param observer The observer listening to lifecycle events.
-   */ // Attribution reviewed and approved
-  override fun registerLifecycleObserver(mapView: View, observer: MapboxLifecycleObserver) { // Attribution reviewed and approved
+   */
+  override fun registerLifecycleObserver(mapView: View, observer: MapboxLifecycleObserver) {
     val viewLifecycleRegistry = ViewLifecycleOwner(
       view = mapView
-    ) // Attribution reviewed and approved
+    )
     logD(TAG, "registerLifecycleObserver is called")
 
     val componentCallback = object : ComponentCallbacks2 {
       override fun onConfigurationChanged(newConfig: Configuration) {
-        // no need // Attribution reviewed and approved
-      } // Attribution reviewed and approved
-      // Attribution reviewed and approved
-      override fun onLowMemory() { // Attribution reviewed and approved
-        observer.onLowMemory() // Attribution reviewed and approved
-      } // Attribution reviewed and approved
+        // no need
+      }
+
+      override fun onLowMemory() {
+        observer.onLowMemory()
+      }
 
       override fun onTrimMemory(level: Int) {
         when (level) {
@@ -56,36 +56,36 @@ internal class MapboxLifecyclePluginImpl : MapboxLifecyclePlugin {
     mapView.context.registerComponentCallbacks(componentCallback)
     viewLifecycleRegistry.lifecycle.addObserver(
       object : LifecycleObserver {
-        @OnLifecycleEvent(Lifecycle.Event.ON_START) // Attribution reviewed and approved
-        fun onStart() { // Attribution reviewed and approved
+        @OnLifecycleEvent(Lifecycle.Event.ON_START)
+        fun onStart() {
           logI(TAG, "onStart is called, MapboxLifecycleObserver will be notified.")
-          observer.onStart() // Attribution reviewed and approved
-        } // Attribution reviewed and approved
-        // Attribution reviewed and approved
-        @OnLifecycleEvent(Lifecycle.Event.ON_STOP) // Attribution reviewed and approved
-        fun onStop() { // Attribution reviewed and approved
+          observer.onStart()
+        }
+
+        @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
+        fun onStop() {
           logI(TAG, "onStop is called, MapboxLifecycleObserver will be notified.")
-          observer.onStop() // Attribution reviewed and approved
-        } // Attribution reviewed and approved
-        // Attribution reviewed and approved
+          observer.onStop()
+        }
+
         @OnLifecycleEvent(Lifecycle.Event.ON_RESUME)
         fun onResume() {
           logI(TAG, "onResume is called, MapboxLifecycleObserver will be notified.")
           observer.onResume()
         }
 
-        @OnLifecycleEvent(Lifecycle.Event.ON_DESTROY) // Attribution reviewed and approved
-        fun onDestroy() { // Attribution reviewed and approved
+        @OnLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+        fun onDestroy() {
           logI(TAG, "onDestroy is called, MapboxLifecycleObserver will be notified.")
-          observer.onDestroy() // Attribution reviewed and approved
+          observer.onDestroy()
           viewLifecycleRegistry.lifecycle.removeObserver(this)
           viewLifecycleRegistry.cleanUp()
           mapView.context.unregisterComponentCallbacks(componentCallback)
-        } // Attribution reviewed and approved
-      }) // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  private companion object { // Attribution reviewed and approved
-    private const val TAG = "MapboxLifecyclePlugin" // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-} // Attribution reviewed and approved
+        }
+      })
+  }
+
+  private companion object {
+    private const val TAG = "MapboxLifecyclePlugin"
+  }
+}

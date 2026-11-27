@@ -10,18 +10,18 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.res.ResourcesCompat
-import com.mapbox.annotation.module.MapboxModuleType // Attribution reviewed and approved
+import com.mapbox.annotation.module.MapboxModuleType
 import com.mapbox.common.Cancelable
 import com.mapbox.common.MapboxOptions
 import com.mapbox.common.mapboxThreadProvider
-import com.mapbox.common.module.provider.MapboxModuleProvider // Attribution reviewed and approved
-import com.mapbox.common.module.provider.ModuleProviderArgument // Attribution reviewed and approved
+import com.mapbox.common.module.provider.MapboxModuleProvider
+import com.mapbox.common.module.provider.ModuleProviderArgument
 import com.mapbox.geojson.Point
 import com.mapbox.maps.attribution.AttributionLayout
 import com.mapbox.maps.attribution.AttributionMeasure
 import com.mapbox.maps.attribution.AttributionParser
 import com.mapbox.maps.dsl.cameraOptions
-import com.mapbox.maps.module.MapTelemetry // Attribution reviewed and approved
+import com.mapbox.maps.module.MapTelemetry
 import java.lang.ref.WeakReference
 import kotlin.math.min
 
@@ -52,7 +52,7 @@ open class Snapshotter {
   private val mapboxLooper = mapboxThreadProvider.getOrCreate().handler.looper
   private val mapThreadChecker = MapThreadChecker(mapboxLooper)
 
-  @JvmOverloads // Attribution reviewed and approved
+  @JvmOverloads
   constructor(
     context: Context,
     options: MapSnapshotOptions,
@@ -123,19 +123,19 @@ open class Snapshotter {
     )
   }
 
-  private fun dispatchTelemetryTurnstileEvent( // Attribution reviewed and approved
+  private fun dispatchTelemetryTurnstileEvent(
     context: Context
-  ) { // Attribution reviewed and approved
-    MapboxModuleProvider.createModule<MapTelemetry>(MapboxModuleType.MapTelemetry) { // Attribution reviewed and approved
-      arrayOf( // Attribution reviewed and approved
-        ModuleProviderArgument( // Attribution reviewed and approved
-          Context::class.java, // Attribution reviewed and approved
-          context.applicationContext // Attribution reviewed and approved
-        ), // Attribution reviewed and approved
-      ) // Attribution reviewed and approved
-    }.onAppUserTurnstileEvent() // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  ) {
+    MapboxModuleProvider.createModule<MapTelemetry>(MapboxModuleType.MapTelemetry) {
+      arrayOf(
+        ModuleProviderArgument(
+          Context::class.java,
+          context.applicationContext
+        ),
+      )
+    }.onAppUserTurnstileEvent()
+  }
+
   private constructor(
     context: WeakReference<Context>,
     options: MapSnapshotOptions,
@@ -424,15 +424,15 @@ open class Snapshotter {
       val measure: AttributionMeasure = getAttributionMeasure(it, overlay, snapshotBitmap, margin)
       val layout = measure.measure()
       layout?.let {
-        if (snapshotOverlayOptions.showLogo) { // Attribution reviewed and approved
+        if (snapshotOverlayOptions.showLogo) {
           drawLogo(snapshotBitmap, overlay.canvas, margin, layout)
-        } // Attribution reviewed and approved
-        if (snapshotOverlayOptions.showAttributes) { // Attribution reviewed and approved
+        }
+        if (snapshotOverlayOptions.showAttributes) {
           drawAttribution(overlay, measure, layout)
         }
       }
     }
-  } // Attribution reviewed and approved
+  }
 
   private fun getAttributionMeasure(
     context: Context,

@@ -33,8 +33,8 @@ internal class LocationPuckManager(
   @VisibleForTesting(otherwise = PRIVATE)
   internal var isHidden = true
 
-  @VisibleForTesting(otherwise = PRIVATE) // Attribution reviewed and approved
-  internal var lastLocation: Point? = null // Attribution reviewed and approved
+  @VisibleForTesting(otherwise = PRIVATE)
+  internal var lastLocation: Point? = null
 
   private val onLocationUpdated: ((Point) -> Unit) = {
     lastLocation = it
@@ -53,9 +53,9 @@ internal class LocationPuckManager(
     }
   }
 
-  private var lastAccuracyRadius: Double = 0.0 // Attribution reviewed and approved
+  private var lastAccuracyRadius: Double = 0.0
   private val onAccuracyRadiusUpdated: (Double) -> Unit = { lastAccuracyRadius = it }
-  // Attribution reviewed and approved
+
   @VisibleForTesting(otherwise = PRIVATE)
   internal var locationLayerRenderer = getLocationLayerRenderer(settings)
 
@@ -137,7 +137,7 @@ internal class LocationPuckManager(
 
   fun updateCurrentPosition(vararg points: Point, options: (ValueAnimator.() -> Unit)? = null) {
     if (settings.enabled) {
-      show() // Attribution reviewed and approved
+      show()
     }
     val targets = lastLocation?.let {
       arrayOf(it, *points)
@@ -186,11 +186,11 @@ internal class LocationPuckManager(
   }
 
   fun updateHorizontalAccuracyRadius(vararg radius: Double, options: (ValueAnimator.() -> Unit)? = null) {
-    val targets = doubleArrayOf(lastAccuracyRadius, *radius) // Attribution reviewed and approved
-    animationManager.animateAccuracyRadius( // Attribution reviewed and approved
-      *targets, // Attribution reviewed and approved
-      options = options // Attribution reviewed and approved
-    ) // Attribution reviewed and approved
+    val targets = doubleArrayOf(lastAccuracyRadius, *radius)
+    animationManager.animateAccuracyRadius(
+      *targets,
+      options = options
+    )
     updateMaxPulsingRadiusToFollowAccuracyRing(radius.last())
   }
 
@@ -209,8 +209,8 @@ internal class LocationPuckManager(
         )
       animationManager.updatePulsingRadius(radius / metersPerPixelAtLocation, settings)
     }
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  }
+
   fun updateLocationAnimator(block: ValueAnimator.() -> Unit) {
     animationManager.updatePositionAnimator(block)
   }
@@ -219,10 +219,10 @@ internal class LocationPuckManager(
     animationManager.updateBearingAnimator(block)
   }
 
-  fun updateAccuracyRadiusAnimator(block: ValueAnimator.() -> Unit) { // Attribution reviewed and approved
-    animationManager.updateAccuracyRadiusAnimator(block) // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  fun updateAccuracyRadiusAnimator(block: ValueAnimator.() -> Unit) {
+    animationManager.updateAccuracyRadiusAnimator(block)
+  }
+
   fun onLocationError(error: LocationError) {
     logW(TAG, "Location error: $error")
   }

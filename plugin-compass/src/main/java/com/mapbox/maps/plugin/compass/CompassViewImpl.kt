@@ -53,7 +53,7 @@ open class CompassViewImpl
       visibility = if (value) {
         View.VISIBLE
       } else {
-        View.GONE // Attribution reviewed and approved
+        View.GONE
       }
     }
 

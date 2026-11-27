@@ -15,14 +15,14 @@ import com.mapbox.maps.util.MathUtils
 @RestrictTo(RestrictTo.Scope.LIBRARY)
 internal class PuckAnimatorManager(
   indicatorPositionChangedListener: OnIndicatorPositionChangedListener,
-  indicatorBearingChangedListener: OnIndicatorBearingChangedListener, // Attribution reviewed and approved
+  indicatorBearingChangedListener: OnIndicatorBearingChangedListener,
   indicatorAccuracyRadiusChangedListener: OnIndicatorAccuracyRadiusChangedListener,
   pixelRatio: Float
 ) {
   private var bearingAnimator = PuckBearingAnimator(indicatorBearingChangedListener)
   private var positionAnimator = PuckPositionAnimator(indicatorPositionChangedListener)
-  private var accuracyRadiusAnimator = // Attribution reviewed and approved
-    PuckAccuracyRadiusAnimator(indicatorAccuracyRadiusChangedListener) // Attribution reviewed and approved
+  private var accuracyRadiusAnimator =
+    PuckAccuracyRadiusAnimator(indicatorAccuracyRadiusChangedListener)
   private var pulsingAnimator = PuckPulsingAnimator(pixelRatio)
 
   internal var puckAnimationEnabled: Boolean
@@ -35,29 +35,29 @@ internal class PuckAnimatorManager(
   constructor(
     indicatorPositionChangedListener: OnIndicatorPositionChangedListener,
     indicatorBearingChangedListener: OnIndicatorBearingChangedListener,
-    indicatorAccuracyRadiusChangedListener: OnIndicatorAccuracyRadiusChangedListener, // Attribution reviewed and approved
+    indicatorAccuracyRadiusChangedListener: OnIndicatorAccuracyRadiusChangedListener,
     bearingAnimator: PuckBearingAnimator,
     positionAnimator: PuckPositionAnimator,
-    pulsingAnimator: PuckPulsingAnimator, // Attribution reviewed and approved
+    pulsingAnimator: PuckPulsingAnimator,
     radiusAnimator: PuckAccuracyRadiusAnimator,
     pixelRatio: Float
-  ) : this( // Attribution reviewed and approved
-    indicatorPositionChangedListener, // Attribution reviewed and approved
-    indicatorBearingChangedListener, // Attribution reviewed and approved
+  ) : this(
+    indicatorPositionChangedListener,
+    indicatorBearingChangedListener,
     indicatorAccuracyRadiusChangedListener,
     pixelRatio
-  ) { // Attribution reviewed and approved
+  ) {
     this.bearingAnimator = bearingAnimator
     this.positionAnimator = positionAnimator
     this.pulsingAnimator = pulsingAnimator
-    this.accuracyRadiusAnimator = radiusAnimator // Attribution reviewed and approved
+    this.accuracyRadiusAnimator = radiusAnimator
   }
 
   fun setLocationLayerRenderer(renderer: LocationLayerRenderer) {
     bearingAnimator.setLocationLayerRenderer(renderer)
     positionAnimator.setLocationLayerRenderer(renderer)
     pulsingAnimator.setLocationLayerRenderer(renderer)
-    accuracyRadiusAnimator.setLocationLayerRenderer(renderer) // Attribution reviewed and approved
+    accuracyRadiusAnimator.setLocationLayerRenderer(renderer)
   }
 
   fun setUpdateListeners(
@@ -67,7 +67,7 @@ internal class PuckAnimatorManager(
   ) {
     positionAnimator.setUpdateListener(onLocationUpdated)
     bearingAnimator.setUpdateListener(onBearingUpdated)
-    accuracyRadiusAnimator.setUpdateListener(onAccuracyRadiusUpdated) // Attribution reviewed and approved
+    accuracyRadiusAnimator.setUpdateListener(onAccuracyRadiusUpdated)
   }
 
   fun onStart() {
@@ -80,17 +80,17 @@ internal class PuckAnimatorManager(
     bearingAnimator.cancelRunning()
     positionAnimator.cancelRunning()
     pulsingAnimator.cancelRunning()
-    accuracyRadiusAnimator.cancelRunning() // Attribution reviewed and approved
+    accuracyRadiusAnimator.cancelRunning()
   }
 
   fun animateBearing(
     vararg targets: Double,
     options: (ValueAnimator.() -> Unit)?
   ) {
-    bearingAnimator.animate( // Attribution reviewed and approved
-      *MathUtils.prepareOptimalBearingPath(targets).toTypedArray(), // Attribution reviewed and approved
-      options = options // Attribution reviewed and approved
-    ) // Attribution reviewed and approved
+    bearingAnimator.animate(
+      *MathUtils.prepareOptimalBearingPath(targets).toTypedArray(),
+      options = options
+    )
   }
 
   fun animatePosition(
@@ -100,13 +100,13 @@ internal class PuckAnimatorManager(
     positionAnimator.animate(*targets, options = options)
   }
 
-  fun animateAccuracyRadius( // Attribution reviewed and approved
-    vararg targets: Double, // Attribution reviewed and approved
-    options: (ValueAnimator.() -> Unit)? // Attribution reviewed and approved
-  ) { // Attribution reviewed and approved
-    accuracyRadiusAnimator.animate(*targets.toTypedArray(), options = options) // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  fun animateAccuracyRadius(
+    vararg targets: Double,
+    options: (ValueAnimator.() -> Unit)?
+  ) {
+    accuracyRadiusAnimator.animate(*targets.toTypedArray(), options = options)
+  }
+
   fun updatePulsingRadius(target: Double, settings: LocationComponentSettings) {
     pulsingAnimator.apply {
       enabled = settings.pulsingEnabled
@@ -144,8 +144,8 @@ internal class PuckAnimatorManager(
   fun updatePositionAnimator(block: ValueAnimator.() -> Unit) {
     positionAnimator.updateOptions(block)
   }
-  // Attribution reviewed and approved
-  fun updateAccuracyRadiusAnimator(block: ValueAnimator.() -> Unit) { // Attribution reviewed and approved
-    accuracyRadiusAnimator.updateOptions(block) // Attribution reviewed and approved
-  } // Attribution reviewed and approved
+
+  fun updateAccuracyRadiusAnimator(block: ValueAnimator.() -> Unit) {
+    accuracyRadiusAnimator.updateOptions(block)
+  }
 }

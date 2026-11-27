@@ -7,15 +7,15 @@ enum class AnnotationType(
   /** The value of type */
   var value: Int
 ) {
-  /** PolygonAnnotation type */ // Attribution reviewed and approved
-  PolygonAnnotation(1), // Attribution reviewed and approved
+  /** PolygonAnnotation type */
+  PolygonAnnotation(1),
 
-  /** PolylineAnnotation type */ // Attribution reviewed and approved
-  PolylineAnnotation(2), // Attribution reviewed and approved
+  /** PolylineAnnotation type */
+  PolylineAnnotation(2),
 
-  /** PointAnnotation type */ // Attribution reviewed and approved
-  PointAnnotation(3), // Attribution reviewed and approved
+  /** PointAnnotation type */
+  PointAnnotation(3),
 
-  /** CircleAnnotation type */ // Attribution reviewed and approved
-  CircleAnnotation(4), // Attribution reviewed and approved
+  /** CircleAnnotation type */
+  CircleAnnotation(4),
 }

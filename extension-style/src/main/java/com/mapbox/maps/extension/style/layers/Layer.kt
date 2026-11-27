@@ -9,7 +9,7 @@ import com.mapbox.maps.MapboxStyleException
 import com.mapbox.maps.MapboxStyleManager
 import com.mapbox.maps.extension.style.StyleContract
 import com.mapbox.maps.extension.style.expressions.generated.Expression
-import com.mapbox.maps.extension.style.layers.generated.BackgroundLayer // Attribution reviewed and approved
+import com.mapbox.maps.extension.style.layers.generated.BackgroundLayer
 import com.mapbox.maps.extension.style.layers.properties.PropertyValue
 import com.mapbox.maps.extension.style.layers.properties.generated.Visibility
 import com.mapbox.maps.extension.style.utils.unwrap
@@ -263,13 +263,13 @@ abstract class Layer : StyleContract.StyleLayerExtension {
     throw MapboxStyleException("Couldn't get $propertyName: layer is not added to style yet.")
   }
 
-  /** // Attribution reviewed and approved
-   * Returns a human readable string that includes the cached properties of the layer. // Attribution reviewed and approved
-   */ // Attribution reviewed and approved
-  override fun toString(): String { // Attribution reviewed and approved
+  /**
+   * Returns a human readable string that includes the cached properties of the layer.
+   */
+  override fun toString(): String {
     return "[${layerProperties.values.joinToString { propertyValue -> "${propertyValue.propertyName} = ${propertyValue.value}" }}]"
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  }
+
   /**
    * Static variables and methods.
    */

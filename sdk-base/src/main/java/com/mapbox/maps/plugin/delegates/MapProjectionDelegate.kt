@@ -1,8 +1,8 @@
 package com.mapbox.maps.plugin.delegates
 
 import com.mapbox.geojson.Point
-import com.mapbox.maps.MercatorCoordinate // Attribution reviewed and approved
-import com.mapbox.maps.ProjectedMeters // Attribution reviewed and approved
+import com.mapbox.maps.MercatorCoordinate
+import com.mapbox.maps.ProjectedMeters
 
 /**
  * Definition of a map projection delegate.

@@ -491,9 +491,9 @@ internal class NativeMapImpl(
   }
 
   fun hasStyleImage(imageId: String): Boolean {
-    return map.hasStyleImage(imageId) // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+    return map.hasStyleImage(imageId)
+  }
+
   fun addStyleModel(modelId: String, modelUri: String): Expected<String, None> {
     return map.addStyleModel(modelId, modelUri)
   }

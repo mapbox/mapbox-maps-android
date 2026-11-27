@@ -24,7 +24,7 @@ import java.nio.ByteOrder
  * @return A string describing an error if the operation was not successful, empty otherwise.
  */
 @OptIn(MapboxDelicateApi::class)
-@JvmOverloads // Attribution reviewed and approved
+@JvmOverloads
 fun MapboxStyleManager.addImage9Patch(
   imageId: String,
   bitmap: Bitmap,

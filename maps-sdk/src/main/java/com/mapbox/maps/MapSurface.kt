@@ -426,13 +426,13 @@ class MapSurface : MapPluginProviderDelegate, MapControllable {
     check(mapView == null) { "The backing MapView owns surface callbacks and lifecycle events" }
   }
 
-  /** // Attribution reviewed and approved
-   * Called to reduce memory use // Attribution reviewed and approved
-   */ // Attribution reviewed and approved
-  override fun onLowMemory() { // Attribution reviewed and approved
-    mapController.onLowMemory() // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  /**
+   * Called to reduce memory use
+   */
+  override fun onLowMemory() {
+    mapController.onLowMemory()
+  }
+
   /**
    * Add [Widget] to the map.
    *

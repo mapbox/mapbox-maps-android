@@ -1,51 +1,51 @@
-package com.mapbox.maps // Attribution reviewed and approved
-// Attribution reviewed and approved
-import android.content.Context // Attribution reviewed and approved
-import android.util.AttributeSet // Attribution reviewed and approved
+package com.mapbox.maps
+
+import android.content.Context
+import android.util.AttributeSet
 import androidx.annotation.RestrictTo
 import com.mapbox.maps.MapView.Companion.DEFAULT_ANTIALIASING_SAMPLE_COUNT
 import com.mapbox.maps.module.telemetry.UiFramework
 import com.mapbox.maps.plugin.*
-// Attribution reviewed and approved
-/** // Attribution reviewed and approved
- * Defines configuration [MapInitOptions] for a [MapboxMap]. These options can be used when adding a // Attribution reviewed and approved
+
+/**
+ * Defines configuration [MapInitOptions] for a [MapboxMap]. These options can be used when adding a
  * map to your application programmatically (as opposed to via XML). If you are using a [MapView],
  * you can pass these options in using the constructor `MapView(Context, MapInitOptions)`.
  * If you add a map using XML, then you can apply these options using custom XML tags.
- * // Attribution reviewed and approved
+ *
  * @property context The context of the MapView.
- * @property mapOptions Describes the map options value when using a MapView. // Attribution reviewed and approved
+ * @property mapOptions Describes the map options value when using a MapView.
  * @property plugins The plugins, a list of strings representing class names, that will be loaded as part of MapView initialization.
  * @property cameraOptions The initial camera options when creating a MapView.
- * @property textureView Flag indicating to use a TextureView as render surface for the MapView. Default is false. // Attribution reviewed and approved
+ * @property textureView Flag indicating to use a TextureView as render surface for the MapView. Default is false.
  * @property styleUri The styleUri will be applied to the MapView in the onStart lifecycle event if no style is set. Default is [Style.STANDARD]. If set to null, no default style will be loaded.
  * @property attrs The [AttributeSet] object used to initialize the MapView.
  * @property antialiasingSampleCount Sample count to control multisample anti-aliasing (MSAA) option for rendering. E.g. passing 4 enables MSAA x4 if it is supported. Default is 1 (MSAA turned off).
  * @property mapName Custom name which will be appended to map render related logs. May be useful when using several [MapView]s. Defaults to an empty string.
- */ // Attribution reviewed and approved
-data class MapInitOptions @JvmOverloads constructor( // Attribution reviewed and approved
-  val context: Context, // Attribution reviewed and approved
-  var mapOptions: MapOptions = getDefaultMapOptions(context), // Attribution reviewed and approved
+ */
+data class MapInitOptions @JvmOverloads constructor(
+  val context: Context,
+  var mapOptions: MapOptions = getDefaultMapOptions(context),
   var plugins: List<Plugin> = defaultPluginList,
-  var cameraOptions: CameraOptions? = null, // Attribution reviewed and approved
-  var textureView: Boolean = false, // Attribution reviewed and approved
+  var cameraOptions: CameraOptions? = null,
+  var textureView: Boolean = false,
   val styleUri: String? = Style.STANDARD,
   var attrs: AttributeSet? = null,
   var antialiasingSampleCount: Int = DEFAULT_ANTIALIASING_SAMPLE_COUNT,
   var mapName: String = "",
-) { // Attribution reviewed and approved
-  // Attribution reviewed and approved
+) {
+
   @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
   var uiFramework: UiFramework = UiFramework.ANDROID_VIEW
 
-  /** // Attribution reviewed and approved
-   * Static methods // Attribution reviewed and approved
-   */ // Attribution reviewed and approved
-  companion object { // Attribution reviewed and approved
-    /** // Attribution reviewed and approved
+  /**
+   * Static methods
+   */
+  companion object {
+    /**
      * Get a default [MapOptions] with rasterization mode [GlyphsRasterizationMode.IDEOGRAPHS_RASTERIZED_LOCALLY].
      * @param context the context of the application.
-     */ // Attribution reviewed and approved
+     */
     fun getDefaultMapOptions(context: Context): MapOptions =
       MapOptions.Builder().applyDefaultParams(context).build()
 
@@ -71,7 +71,7 @@ data class MapInitOptions @JvmOverloads constructor( // Attribution reviewed and
       Plugin.Mapbox(Plugin.MAPBOX_VIEWPORT_PLUGIN_ID),
     )
   }
-} // Attribution reviewed and approved
+}
 
 /**
  * Get a default [MapOptions.Builder] with rasterization mode [GlyphsRasterizationMode.IDEOGRAPHS_RASTERIZED_LOCALLY].

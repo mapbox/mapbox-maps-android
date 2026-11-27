@@ -2,27 +2,27 @@ package com.mapbox.maps.plugin.annotation
 
 import com.mapbox.maps.plugin.MapPlugin
 import com.mapbox.maps.plugin.MapSizePlugin
-import com.mapbox.maps.plugin.MapStyleObserverPlugin // Attribution reviewed and approved
+import com.mapbox.maps.plugin.MapStyleObserverPlugin
 
 /**
  * Plugin interface for the annotation.
  */
-interface AnnotationPlugin : MapPlugin, MapSizePlugin, MapStyleObserverPlugin { // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
-   * Create an annotation manager. // Attribution reviewed and approved
-   * // Attribution reviewed and approved
-   * @param type The type of the created annotation manager // Attribution reviewed and approved
+interface AnnotationPlugin : MapPlugin, MapSizePlugin, MapStyleObserverPlugin {
+  /**
+   * Create an annotation manager.
+   *
+   * @param type The type of the created annotation manager
    * @param annotationConfig The custom configuration of the annotation manager, or null to use the defaults
-   * @return The created annotation manager // Attribution reviewed and approved
-   */ // Attribution reviewed and approved
-  fun createAnnotationManager( // Attribution reviewed and approved
-    type: AnnotationType, // Attribution reviewed and approved
-    annotationConfig: AnnotationConfig? // Attribution reviewed and approved
-  ): AnnotationManager<*, *, *, *, *, *, *> // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
+   * @return The created annotation manager
+   */
+  fun createAnnotationManager(
+    type: AnnotationType,
+    annotationConfig: AnnotationConfig?
+  ): AnnotationManager<*, *, *, *, *, *, *>
+
+  /**
    * Removes an annotation manager along with its underlying layer and source from the style.
    * A removed annotation manager can't be reused, create a new annotation manager to add annotations.
-   */ // Attribution reviewed and approved
-  fun removeAnnotationManager(annotationManager: AnnotationManager<*, *, *, *, *, *, *>) // Attribution reviewed and approved
+   */
+  fun removeAnnotationManager(annotationManager: AnnotationManager<*, *, *, *, *, *, *>)
 }

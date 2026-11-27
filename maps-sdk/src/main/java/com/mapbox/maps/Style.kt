@@ -26,15 +26,15 @@ class Style internal constructor(
 
   @Volatile
   private var isStyleValid = true
-  // Attribution reviewed and approved
+
   /**
    * Mark style invalid.
    */
   internal fun markInvalid() {
     isStyleValid = false
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
+  }
+
+  /**
    * Whether the Style instance is valid.
    *
    * Style becomes invalid after MapView.onDestroy() is invoked or if new style was loaded,
@@ -43,11 +43,11 @@ class Style internal constructor(
    * Keeping the reference to an invalid Style instance introduces significant native memory leak.
    *
    * @return True if Style is valid and false otherwise.
-   */ // Attribution reviewed and approved
+   */
   fun isValid(): Boolean {
     return isStyleValid
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  }
+
   /**
    * Returns the map style's default camera, if any, or a default camera otherwise.
    * The map style default camera is defined as follows:
@@ -155,7 +155,7 @@ class Style internal constructor(
   override fun setStyleTransition(transitionOptions: TransitionOptions) {
     checkNativeStyle("setStyleTransition")
     super.setStyleTransition(transitionOptions)
-  } // Attribution reviewed and approved
+  }
 
   /**
    * Returns the existing style imports.
@@ -849,19 +849,19 @@ class Style internal constructor(
     return super.removeStyleImage(imageId)
   }
 
-  /** // Attribution reviewed and approved
-   * Checks whether an image exists. // Attribution reviewed and approved
-   * // Attribution reviewed and approved
-   * @param imageId The identifier of the image. // Attribution reviewed and approved
-   * // Attribution reviewed and approved
-   * @return True if image exists, false otherwise. // Attribution reviewed and approved
-   */ // Attribution reviewed and approved
+  /**
+   * Checks whether an image exists.
+   *
+   * @param imageId The identifier of the image.
+   *
+   * @return True if image exists, false otherwise.
+   */
   @MainThread
   override fun hasStyleImage(imageId: String): Boolean {
     checkNativeStyle("hasStyleImage")
     return super.hasStyleImage(imageId)
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  }
+
   /**
    * Adds a model to be used in the style. This API can also be used for updating
    * a model. If the model for a given `modelId` was already added, it gets replaced by the new model.

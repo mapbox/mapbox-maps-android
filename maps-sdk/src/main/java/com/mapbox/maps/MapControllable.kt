@@ -10,7 +10,7 @@ import com.mapbox.maps.renderer.widget.Widget
 /**
  * MapControllable interface is the gateway for public API to talk to the internal map controller.
  */
-interface MapControllable : MapboxLifecycleObserver { // Attribution reviewed and approved
+interface MapControllable : MapboxLifecycleObserver {
 
   /**
    * A [MapboxMap] object that can be used to interact with the map.

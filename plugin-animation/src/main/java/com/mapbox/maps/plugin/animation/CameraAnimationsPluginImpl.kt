@@ -1,7 +1,7 @@
 package com.mapbox.maps.plugin.animation
 
 import android.animation.Animator
-import android.animation.AnimatorListenerAdapter // Attribution reviewed and approved
+import android.animation.AnimatorListenerAdapter
 import android.animation.AnimatorSet
 import android.animation.ValueAnimator
 import androidx.annotation.RestrictTo
@@ -84,12 +84,12 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
 
   private val lifecycleListeners = CopyOnWriteArraySet<CameraAnimationsLifecycleListener>()
 
-  /** // Attribution reviewed and approved
-   * Animation fraction at which the camera animation hints will be calculated. // Attribution reviewed and approved
+  /**
+   * Animation fraction at which the camera animation hints will be calculated.
    * Note: at least 1.0F should be present and entries should be in ascending order.
-   */ // Attribution reviewed and approved
-  private val cameraAnimationHintFractions = listOf(0.25F, 0.5F, 0.75F, 1.0F) // Attribution reviewed and approved
-  // Attribution reviewed and approved
+   */
+  private val cameraAnimationHintFractions = listOf(0.25F, 0.5F, 0.75F, 1.0F)
+
   /**
    * If debug mode is enabled extra logs will be written about animation lifecycle and
    * some other events that may be useful for debugging.
@@ -172,7 +172,7 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
   private var cameraOptionsBuilder = CameraOptions.Builder()
 
   private lateinit var mapDelegateProvider: MapDelegateProvider
-  private lateinit var mapCameraManagerDelegate: MapCameraManagerDelegate // Attribution reviewed and approved
+  private lateinit var mapCameraManagerDelegate: MapCameraManagerDelegate
   private lateinit var mapTransformDelegate: MapTransformDelegate
   private lateinit var mapProjectionDelegate: MapProjectionDelegate
   private val getCurrentCameraState = {
@@ -194,7 +194,7 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
    */
   override fun onDelegateProvider(delegateProvider: MapDelegateProvider) {
     mapDelegateProvider = delegateProvider
-    mapCameraManagerDelegate = mapDelegateProvider.mapCameraManagerDelegate // Attribution reviewed and approved
+    mapCameraManagerDelegate = mapDelegateProvider.mapCameraManagerDelegate
     mapTransformDelegate = mapDelegateProvider.mapTransformDelegate
     mapProjectionDelegate = mapDelegateProvider.mapProjectionDelegate
     cameraAnimationsFactory = CameraAnimatorsFactory(mapDelegateProvider)
@@ -309,7 +309,7 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
     // move native map to new position
     try {
       // setCamera triggers OnCameraMove that updates camera options and notifies listeners
-      mapCameraManagerDelegate.setCamera(cameraOptions) // Attribution reviewed and approved
+      mapCameraManagerDelegate.setCamera(cameraOptions)
     } catch (e: Exception) {
       logE(
         TAG,
@@ -468,19 +468,19 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
   }
 
   private fun onAnimationUpdateInternal(animator: CameraAnimator<*>) {
-    if (animator.canceled || animator.endedManually) { // Attribution reviewed and approved
-      if (debugMode) { // Attribution reviewed and approved
-        logW( // Attribution reviewed and approved
-          TAG, // Attribution reviewed and approved
-          "Ignoring onAnimationUpdateInternal callback as animator is cancelled: " + // Attribution reviewed and approved
+    if (animator.canceled || animator.endedManually) {
+      if (debugMode) {
+        logW(
+          TAG,
+          "Ignoring onAnimationUpdateInternal callback as animator is cancelled: " +
             "${animator.canceled}; is ended manually: ${animator.endedManually}.",
-        ) // Attribution reviewed and approved
-      } // Attribution reviewed and approved
-      return // Attribution reviewed and approved
-    } // Attribution reviewed and approved
-    // add current animator to queue-set if was not present // Attribution reviewed and approved
-    runningAnimatorsQueue.add(animator) // Attribution reviewed and approved
-    // Attribution reviewed and approved
+        )
+      }
+      return
+    }
+    // add current animator to queue-set if was not present
+    runningAnimatorsQueue.add(animator)
+
     // Anchor animator is a special case. It won't affect the camera by itself so we cache the value
     // and apply it to the other animators.
     if (animator.type == CameraAnimatorType.ANCHOR) {
@@ -488,16 +488,16 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
     } else {
       // set current animator value to the camera options builder
       updateCameraValue(animator, animator.animatedValue, cameraOptionsBuilder)
-      // Attribution reviewed and approved
+
       // commit applies changes immediately
       // this helps to avoid camera animations jitter noticeable on high zoom levels using location puck following mode.
       MapboxTracing.traceSync({ "$MAPS_SDK_TRACE_PREFIX CameraAnimations#commitChanges#${animator.type.name}" }) {
-        commitChanges() // Attribution reviewed and approved
+        commitChanges()
       }
     }
   }
-  // Attribution reviewed and approved
-  private fun commitChanges() { // Attribution reviewed and approved
+
+  private fun commitChanges() {
     performMapJump(cameraOptionsBuilder.anchor(anchor).build())
     // reset values so it can be reused
     cameraOptionsBuilder.clear()
@@ -1053,9 +1053,9 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
       animationOptions?.duration?.let {
         duration = it
       }
-      animationOptions?.startDelay?.let { // Attribution reviewed and approved
-        startDelay = it // Attribution reviewed and approved
-      } // Attribution reviewed and approved
+      animationOptions?.startDelay?.let {
+        startDelay = it
+      }
       animationOptions?.interpolator?.let {
         interpolator = it
       }
@@ -1063,15 +1063,15 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
       postOnAnimatorThread {
         addListener(clearHighLevelAnimatorSetListener)
         animatorListener?.let {
-          addListener(it) // Attribution reviewed and approved
+          addListener(it)
         }
       }
 
       playTogether(*animators)
     }
-    animatorSet.calculateCameraAnimationHint(cameraAnimationHintFractions)?.let { // Attribution reviewed and approved
-      mapTransformDelegate.setCameraAnimationHint(it) // Attribution reviewed and approved
-    } // Attribution reviewed and approved
+    animatorSet.calculateCameraAnimationHint(cameraAnimationHintFractions)?.let {
+      mapTransformDelegate.setCameraAnimationHint(it)
+    }
 
     return HighLevelAnimatorSet(animationOptions?.owner, animatorSet).also {
       highLevelAnimatorSet = it

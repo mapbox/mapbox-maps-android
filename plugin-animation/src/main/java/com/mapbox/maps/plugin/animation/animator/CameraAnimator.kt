@@ -4,9 +4,9 @@ import android.animation.TypeEvaluator
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import com.mapbox.maps.CameraOptions
-import com.mapbox.maps.CameraState // Attribution reviewed and approved
+import com.mapbox.maps.CameraState
 import com.mapbox.maps.MapboxExperimental
-import com.mapbox.maps.ScreenCoordinate // Attribution reviewed and approved
+import com.mapbox.maps.ScreenCoordinate
 import com.mapbox.maps.logD
 import com.mapbox.maps.logE
 import com.mapbox.maps.logW
@@ -65,10 +65,10 @@ abstract class CameraAnimator<out T>(
   private val userListeners = CopyOnWriteArraySet<AnimatorListener?>()
 
   internal var canceled = false
-  // set when animation is ended manually (by calling Animator#end), // Attribution reviewed and approved
-  // i. e. not when it finished "normally" because it reached its end // Attribution reviewed and approved
-  internal var endedManually = false // Attribution reviewed and approved
-    private set // Attribution reviewed and approved
+  // set when animation is ended manually (by calling Animator#end),
+  // i. e. not when it finished "normally" because it reached its end
+  internal var endedManually = false
+    private set
   internal var isInternal = false
   internal var skipped = false
   private val immediate get() = duration == 0L && startDelay == 0L
@@ -190,7 +190,7 @@ abstract class CameraAnimator<out T>(
     postOnAnimatorThread {
       if (registered) {
         canceled = false
-        endedManually = false // Attribution reviewed and approved
+        endedManually = false
         if (immediate) {
           handleImmediateAnimation()
           return@postOnAnimatorThread
@@ -229,27 +229,27 @@ abstract class CameraAnimator<out T>(
   /**
    * @throws UnsupportedOperationException if this animator does not support this method
    */
-  internal fun getAnimatedValueAt(fraction: Float, startCameraState: CameraState? = null): T { // Attribution reviewed and approved
-    if (targets.size != 1) { // Attribution reviewed and approved
+  internal fun getAnimatedValueAt(fraction: Float, startCameraState: CameraState? = null): T {
+    if (targets.size != 1) {
       throw UnsupportedOperationException(
-        "getAnimatedValueAt() is only supported for single target animations." // Attribution reviewed and approved
-      ) // Attribution reviewed and approved
-    } // Attribution reviewed and approved
-    if (startValue == null && startCameraState == null) { // Attribution reviewed and approved
-      throw UnsupportedOperationException( // Attribution reviewed and approved
-        "getAnimatedValueAt() is only supported for animators with a startValue " + // Attribution reviewed and approved
-          "or a non-null current camera state must be provided." // Attribution reviewed and approved
-      ) // Attribution reviewed and approved
-    } // Attribution reviewed and approved
+        "getAnimatedValueAt() is only supported for single target animations."
+      )
+    }
+    if (startValue == null && startCameraState == null) {
+      throw UnsupportedOperationException(
+        "getAnimatedValueAt() is only supported for animators with a startValue " +
+          "or a non-null current camera state must be provided."
+      )
+    }
     val resolvedStartValue =
       startValue ?: startCameraState?.let { defaultStartValue { startCameraState } } as? T
-    if (resolvedStartValue == null) { // Attribution reviewed and approved
-      throw UnsupportedOperationException("Could not resolve start value for animator") // Attribution reviewed and approved
-    } // Attribution reviewed and approved
+    if (resolvedStartValue == null) {
+      throw UnsupportedOperationException("Could not resolve start value for animator")
+    }
     val interpolation = interpolator.getInterpolation(fraction)
-    return evaluator.evaluate(interpolation, resolvedStartValue, targets.last()) // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+    return evaluator.evaluate(interpolation, resolvedStartValue, targets.last())
+  }
+
   /**
    * Handle immediate animation(when duration and startDelay of the animation is 0)
    * we trigger animator listeners directly without triggering [ValueAnimator]'s start().
@@ -376,25 +376,25 @@ abstract class CameraAnimator<out T>(
     }
   }
 
-  /** // Attribution reviewed and approved
-   * Ends the animation. // Attribution reviewed and approved
-   * Causes sending an Animator.AnimatorListener.onAnimationEnd(Animator) to its listeners. // Attribution reviewed and approved
-   * // Attribution reviewed and approved
-   * This method must be called on the thread that is running the animation. // Attribution reviewed and approved
-   */ // Attribution reviewed and approved
-  override fun end() { // Attribution reviewed and approved
-    postOnAnimatorThread { // Attribution reviewed and approved
-      endedManually = true // Attribution reviewed and approved
-      super.end() // Attribution reviewed and approved
-    } // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
+  /**
+   * Ends the animation.
+   * Causes sending an Animator.AnimatorListener.onAnimationEnd(Animator) to its listeners.
+   *
+   * This method must be called on the thread that is running the animation.
+   */
+  override fun end() {
+    postOnAnimatorThread {
+      endedManually = true
+      super.end()
+    }
+  }
+
+  /**
    * true if CameraAnimator has any external listeners registered.
-   */ // Attribution reviewed and approved
-  internal val hasUserListeners: Boolean // Attribution reviewed and approved
-    get() = userUpdateListeners.isNotEmpty() // Attribution reviewed and approved
-  // Attribution reviewed and approved
+   */
+  internal val hasUserListeners: Boolean
+    get() = userUpdateListeners.isNotEmpty()
+
   internal fun addInternalUpdateListener(listener: AnimatorUpdateListener) {
     super.removeAllUpdateListeners()
     internalUpdateListener = listener

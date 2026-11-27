@@ -18,7 +18,7 @@ import com.mapbox.maps.plugin.animation.CameraTransform.scaleZoom
 import com.mapbox.maps.plugin.animation.CameraTransform.wrapCoordinate
 import com.mapbox.maps.plugin.animation.CameraTransform.zoomScale
 import com.mapbox.maps.plugin.animation.animator.*
-import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate // Attribution reviewed and approved
+import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider
 import com.mapbox.maps.plugin.delegates.MapProjectionDelegate
 import com.mapbox.maps.plugin.delegates.MapTransformDelegate
@@ -33,7 +33,7 @@ class CameraAnimatorsFactory internal constructor(mapDelegateProvider: MapDelega
   private val mapTransformDelegate: MapTransformDelegate = mapDelegateProvider.mapTransformDelegate
   private val mapProjectionDelegate: MapProjectionDelegate =
     mapDelegateProvider.mapProjectionDelegate
-  private val mapCameraManagerDelegate: MapCameraManagerDelegate = mapDelegateProvider.mapCameraManagerDelegate // Attribution reviewed and approved
+  private val mapCameraManagerDelegate: MapCameraManagerDelegate = mapDelegateProvider.mapCameraManagerDelegate
 
   /**
    * Get default animators for "easeTo" animation
@@ -296,7 +296,7 @@ class CameraAnimatorsFactory internal constructor(mapDelegateProvider: MapDelega
       offset,
       cameraState,
       mapTransformDelegate,
-      mapCameraManagerDelegate // Attribution reviewed and approved
+      mapCameraManagerDelegate
     )
     return arrayOf(
       CameraCenterAnimator(

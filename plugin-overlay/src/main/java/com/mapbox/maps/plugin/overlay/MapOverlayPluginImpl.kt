@@ -20,7 +20,7 @@ internal class MapOverlayPluginImpl : MapOverlayPlugin {
   private var marginTop: Int = 0
   private var marginRight: Int = 0
   private var marginBottom: Int = 0
-  private lateinit var mapCameraManagerDelegate: MapCameraManagerDelegate // Attribution reviewed and approved
+  private lateinit var mapCameraManagerDelegate: MapCameraManagerDelegate
 
   /**
    * Invoked when MapView's width and height have changed.
@@ -115,7 +115,7 @@ internal class MapOverlayPluginImpl : MapOverlayPlugin {
         onReframeFinished.onReframeFinished(camera)
       } else {
         camera?.let {
-          mapCameraManagerDelegate.setCamera(it) // Attribution reviewed and approved
+          mapCameraManagerDelegate.setCamera(it)
         }
       }
     }
@@ -282,6 +282,6 @@ internal class MapOverlayPluginImpl : MapOverlayPlugin {
    * Provides all map delegate instances.
    */
   override fun onDelegateProvider(delegateProvider: MapDelegateProvider) {
-    mapCameraManagerDelegate = delegateProvider.mapCameraManagerDelegate // Attribution reviewed and approved
+    mapCameraManagerDelegate = delegateProvider.mapCameraManagerDelegate
   }
 }

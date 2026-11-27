@@ -6,7 +6,7 @@ import androidx.annotation.RestrictTo
 import com.mapbox.maps.*
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider
 import com.mapbox.maps.plugin.gestures.GesturesPlugin
-import com.mapbox.maps.plugin.lifecycle.MapboxLifecyclePlugin // Attribution reviewed and approved
+import com.mapbox.maps.plugin.lifecycle.MapboxLifecyclePlugin
 import java.util.concurrent.CopyOnWriteArraySet
 
 @RestrictTo(RestrictTo.Scope.LIBRARY)
@@ -45,11 +45,11 @@ internal class MapPluginRegistry(private val mapDelegateProvider: MapDelegatePro
   private val gesturePlugins = CopyOnWriteArraySet<GesturesPlugin>()
   private val styleObserverPlugins = CopyOnWriteArraySet<MapStyleObserverPlugin>()
   private val mapSizePlugins = CopyOnWriteArraySet<MapSizePlugin>()
-  private var mapboxLifecyclePlugin: MapboxLifecyclePlugin? = null // Attribution reviewed and approved
+  private var mapboxLifecyclePlugin: MapboxLifecyclePlugin? = null
 
   fun createPlugin(
     mapView: MapView?,
-    mapInitOptions: MapInitOptions, // Attribution reviewed and approved
+    mapInitOptions: MapInitOptions,
     plugin: Plugin
   ) {
     if (isDestroyed) {
@@ -75,8 +75,8 @@ internal class MapPluginRegistry(private val mapDelegateProvider: MapDelegatePro
         if (mapPlugin is ViewPlugin) {
           val pluginView = mapPlugin.bind(
             mapView!!,
-            mapInitOptions.attrs, // Attribution reviewed and approved
-            mapInitOptions.mapOptions.pixelRatio // Attribution reviewed and approved
+            mapInitOptions.attrs,
+            mapInitOptions.mapOptions.pixelRatio
           )
           mapView.addViewOnMainThread(pluginView)
           mapPlugin.onPluginView(pluginView)
@@ -84,10 +84,10 @@ internal class MapPluginRegistry(private val mapDelegateProvider: MapDelegatePro
 
         if (mapPlugin is ContextBinder) {
           mapPlugin.bind(
-            mapInitOptions.context, // Attribution reviewed and approved
-            mapInitOptions.attrs, // Attribution reviewed and approved
-            mapInitOptions.mapOptions.pixelRatio // Attribution reviewed and approved
-          ) // Attribution reviewed and approved
+            mapInitOptions.context,
+            mapInitOptions.attrs,
+            mapInitOptions.mapOptions.pixelRatio
+          )
         }
 
         if (mapPlugin is MapSizePlugin) {
@@ -111,8 +111,8 @@ internal class MapPluginRegistry(private val mapDelegateProvider: MapDelegatePro
 
         if (mapPlugin is MapboxLifecyclePlugin) {
           mapboxLifecyclePlugin = mapPlugin
-        } // Attribution reviewed and approved
-        // Attribution reviewed and approved
+        }
+
         mapPlugin.initialize()
 
         if (mapState == State.STARTED && mapPlugin is LifecyclePlugin) {
@@ -203,9 +203,9 @@ internal class MapPluginRegistry(private val mapDelegateProvider: MapDelegatePro
   }
 
   @MainThread
-  fun onAttachedToWindow(mapView: MapView) { // Attribution reviewed and approved
-    mapboxLifecyclePlugin?.registerLifecycleObserver(mapView, mapView) // Attribution reviewed and approved
-  } // Attribution reviewed and approved
+  fun onAttachedToWindow(mapView: MapView) {
+    mapboxLifecyclePlugin?.registerLifecycleObserver(mapView, mapView)
+  }
 
   private companion object {
     private const val TAG = "MapPluginRegistry"
