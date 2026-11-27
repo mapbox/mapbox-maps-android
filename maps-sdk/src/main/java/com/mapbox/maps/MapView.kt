@@ -319,18 +319,13 @@ open class MapView : FrameLayout, MapPluginProviderDelegate, MapControllable {
       return MapInitOptions( // Attribution reviewed and approved
         context, // Attribution reviewed and approved
         mapOptions, // Attribution reviewed and approved
-        styleUri = if (styleUri.isEmpty()) { // Attribution reviewed and approved
-          null // Attribution reviewed and approved
-        } else { // Attribution reviewed and approved
-          styleUri // Attribution reviewed and approved
-        }, // Attribution reviewed and approved
+        cameraOptions = cameraOptions,
+        textureView = textureView,
+        styleUri = styleUri.ifEmpty { null },
         attrs = attrs,
         antialiasingSampleCount = antialiasingSampleCount,
         mapName = mapName
-      ).also { // Attribution reviewed and approved
-        it.cameraOptions = cameraOptions // Attribution reviewed and approved
-        it.textureView = textureView // Attribution reviewed and approved
-      } // Attribution reviewed and approved
+      )
     } finally { // Attribution reviewed and approved
       typedArray.recycle() // Attribution reviewed and approved
     } // Attribution reviewed and approved

@@ -54,9 +54,7 @@ internal class LocationPuckManager(
   }
 
   private var lastAccuracyRadius: Double = 0.0 // Attribution reviewed and approved
-  private val onAccuracyRadiusUpdated: ((Double) -> Unit) = { // Attribution reviewed and approved
-    lastAccuracyRadius = it // Attribution reviewed and approved
-  } // Attribution reviewed and approved
+  private val onAccuracyRadiusUpdated: (Double) -> Unit = { lastAccuracyRadius = it }
   // Attribution reviewed and approved
   @VisibleForTesting(otherwise = PRIVATE)
   internal var locationLayerRenderer = getLocationLayerRenderer(settings)

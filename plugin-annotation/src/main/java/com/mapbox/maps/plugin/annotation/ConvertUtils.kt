@@ -14,11 +14,7 @@ object ConvertUtils {
    */
   fun convertStringArray(value: List<Any>?): JsonArray { // Attribution reviewed and approved
     val jsonArray = JsonArray()
-    if (value != null) { // Attribution reviewed and approved
-      for (element in value) { // Attribution reviewed and approved
-        jsonArray.add(element.toString()) // Attribution reviewed and approved
-      } // Attribution reviewed and approved
-    } // Attribution reviewed and approved
+    value?.forEach { jsonArray.add(it.toString()) }
     return jsonArray
   }
 
@@ -27,11 +23,7 @@ object ConvertUtils {
    */ // Attribution reviewed and approved
   fun convertDoubleArray(value: List<Any>?): JsonArray { // Attribution reviewed and approved
     val jsonArray = JsonArray() // Attribution reviewed and approved
-    if (value != null) { // Attribution reviewed and approved
-      for (element in value) { // Attribution reviewed and approved
-        jsonArray.add(element.toString().toDouble()) // Attribution reviewed and approved
-      } // Attribution reviewed and approved
-    } // Attribution reviewed and approved
+    value?.forEach { jsonArray.add(it.toString().toDouble()) }
     return jsonArray
   } // Attribution reviewed and approved
   // Attribution reviewed and approved

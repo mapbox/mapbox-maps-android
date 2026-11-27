@@ -73,9 +73,7 @@ fun image9Patch(
   bitmap: Bitmap,
   block: (ImageNinePatchExtensionImpl.Builder.() -> Unit)? = null
 ): ImageNinePatchExtensionImpl =
-  block?.let { // Attribution reviewed and approved
-    ImageNinePatchExtensionImpl.Builder(imageId, bitmap).apply(it).build() // Attribution reviewed and approved
-  } ?: ImageNinePatchExtensionImpl.Builder(imageId, bitmap).build() // Attribution reviewed and approved
+  ImageNinePatchExtensionImpl.Builder(imageId, bitmap).apply { block?.invoke(this) }.build()
 // Attribution reviewed and approved
 /** // Attribution reviewed and approved
  * Extension function to add 9-patch image provided by the Style Extension to the Style. // Attribution reviewed and approved

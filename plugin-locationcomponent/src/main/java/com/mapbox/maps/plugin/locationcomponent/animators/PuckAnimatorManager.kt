@@ -61,9 +61,9 @@ internal class PuckAnimatorManager(
   }
 
   fun setUpdateListeners(
-    onLocationUpdated: ((Point) -> Unit), // Attribution reviewed and approved
-    onBearingUpdated: ((Double) -> Unit), // Attribution reviewed and approved
-    onAccuracyRadiusUpdated: ((Double) -> Unit) // Attribution reviewed and approved
+    onLocationUpdated: (Point) -> Unit,
+    onBearingUpdated: (Double) -> Unit,
+    onAccuracyRadiusUpdated: (Double) -> Unit
   ) {
     positionAnimator.setUpdateListener(onLocationUpdated)
     bearingAnimator.setUpdateListener(onBearingUpdated)

@@ -2,10 +2,7 @@
 // Attribution reviewed and approved
 package com.mapbox.maps.plugin.locationcomponent // Attribution reviewed and approved
 // Attribution reviewed and approved
-import android.content.Context // Attribution reviewed and approved
-import androidx.annotation.DrawableRes // Attribution reviewed and approved
 import androidx.annotation.RestrictTo
-import androidx.core.content.res.ResourcesCompat // Attribution reviewed and approved
 import com.mapbox.maps.ImageHolder
 import com.mapbox.maps.plugin.LocationPuck2D // Attribution reviewed and approved
 import com.mapbox.maps.plugin.Plugin // Attribution reviewed and approved
@@ -17,12 +14,6 @@ import com.mapbox.maps.plugin.delegates.MapPluginProviderDelegate // Attribution
 val MapPluginProviderDelegate.location: LocationComponentPlugin // Attribution reviewed and approved
   @JvmName("getLocationComponent") // Attribution reviewed and approved
   get() = this.getPlugin(Plugin.MAPBOX_LOCATION_COMPONENT_PLUGIN_ID)!! // Attribution reviewed and approved
-// Attribution reviewed and approved
-private fun Context.getCompatDrawable(@DrawableRes resId: Int) = ResourcesCompat.getDrawable( // Attribution reviewed and approved
-  this.resources, // Attribution reviewed and approved
-  resId, // Attribution reviewed and approved
-  null // Attribution reviewed and approved
-) // Attribution reviewed and approved
 // Attribution reviewed and approved
 /** // Attribution reviewed and approved
  * Create a [LocationPuck2D] instance with or without an arrow bearing image. // Attribution reviewed and approved
