@@ -145,9 +145,7 @@ internal constructor(
    * The added annotations
    */
   override val annotations: List<T>
-    get() {
-      return annotationMap.values.plus(dragAnnotationMap.values)
-    }
+    get() = annotationMap.values + dragAnnotationMap.values
 
   /**
    * The added dragListeners
@@ -402,28 +400,13 @@ internal constructor(
     sourceId: String,
     annotationSourceOptions: AnnotationSourceOptions?
   ) = geoJsonSource(sourceId) {
-    annotationSourceOptions?.let { options ->
-      options.maxZoom?.let {
-        maxzoom(it)
-      }
-      options.buffer?.let {
-        buffer(it)
-      }
-      options.lineMetrics?.let {
-        lineMetrics(it)
-      }
-      options.tolerance?.let {
-        tolerance(it)
-      }
-      options.clusterOptions?.let { clusterOptions ->
-        cluster(clusterOptions.cluster)
-        clusterMaxZoom(clusterOptions.clusterMaxZoom)
-        clusterMinPoints(clusterOptions.clusterMinPoints)
-        clusterRadius(clusterOptions.clusterRadius)
-        clusterOptions.clusterProperties?.let {
-          clusterProperties(it)
-        }
-      }
+    applySourceOptions(annotationSourceOptions)
+    annotationSourceOptions?.clusterOptions?.let { clusterOptions ->
+      cluster(clusterOptions.cluster)
+      clusterMaxZoom(clusterOptions.clusterMaxZoom)
+      clusterMinPoints(clusterOptions.clusterMinPoints)
+      clusterRadius(clusterOptions.clusterRadius)
+      clusterOptions.clusterProperties?.let { clusterProperties(it) }
     }
   }
 
@@ -431,20 +414,14 @@ internal constructor(
     dragSourceId: String,
     annotationSourceOptions: AnnotationSourceOptions?
   ): GeoJsonSource = geoJsonSource(dragSourceId) {
-    annotationSourceOptions?.let { options ->
-      options.maxZoom?.let {
-        maxzoom(it)
-      }
-      options.buffer?.let {
-        buffer(it)
-      }
-      options.lineMetrics?.let {
-        lineMetrics(it)
-      }
-      options.tolerance?.let {
-        tolerance(it)
-      }
-    }
+    applySourceOptions(annotationSourceOptions)
+  }
+
+  private fun GeoJsonSource.Builder.applySourceOptions(options: AnnotationSourceOptions?) {
+    options?.maxZoom?.let { maxzoom(it) }
+    options?.buffer?.let { buffer(it) }
+    options?.lineMetrics?.let { lineMetrics(it) }
+    options?.tolerance?.let { tolerance(it) }
   }
 
   private fun initClusterLayers(
@@ -454,35 +431,32 @@ internal constructor(
     id: Long
   ) {
     annotationSourceOptions?.clusterOptions?.let {
-      it.colorLevels.forEachIndexed { level, _ ->
+      it.colorLevels.indices.forEach { level ->
         val clusterLevelLayer =
           createClusterLevelLayer(level, it.colorLevels, annotationSourceOptions, typeName, id)
-        if (!style.styleLayerExists(clusterLevelLayer.layerId)) {
-          style.addPersistentLayer(
-            clusterLevelLayer,
-            LayerPosition(
-              /* above = */ associatedLayers.lastOrNull(),
-              /* below = */ null,
-              /* at = */ null
-            )
-          )
-          associatedLayers.add(clusterLevelLayer.layerId)
+        if (style.addClusterLayer(clusterLevelLayer)) {
           initClusterListener(clusterLevelLayer.layerId)
         }
       }
-      val clusterTextLayer = createClusterTextLayer(annotationSourceOptions, typeName, id)
-      if (!style.styleLayerExists(clusterTextLayer.layerId)) {
-        style.addPersistentLayer(
-          clusterTextLayer,
-          LayerPosition(
-            /* above = */ associatedLayers.lastOrNull(),
-            /* below = */ null,
-            /* at = */ null
-          )
-        )
-        associatedLayers.add(clusterTextLayer.layerId)
-      }
+      style.addClusterLayer(createClusterTextLayer(annotationSourceOptions, typeName, id))
     }
+  }
+
+  /** Adds [clusterLayer] above the manager's layers unless it already exists. Returns true if it was added. */
+  private fun MapboxStyleManager.addClusterLayer(clusterLayer: Layer): Boolean {
+    if (styleLayerExists(clusterLayer.layerId)) {
+      return false
+    }
+    addPersistentLayer(
+      clusterLayer,
+      LayerPosition(
+        /* above = */ associatedLayers.lastOrNull(),
+        /* below = */ null,
+        /* at = */ null
+      )
+    )
+    associatedLayers.add(clusterLayer.layerId)
+    return true
   }
 
   @OptIn(MapboxExperimental::class)
@@ -546,7 +520,7 @@ internal constructor(
   ) =
     symbolLayer("mapbox-android-$typeName-cluster-text-layer-$id", source.sourceId) {
       annotationSourceOptions?.clusterOptions?.let {
-        textField(if (it.textField == null) DEFAULT_TEXT_FIELD else it.textField as Expression)
+        textField((it.textField ?: DEFAULT_TEXT_FIELD) as Expression)
         if (it.textSizeExpression == null) {
           textSize(it.textSize)
         } else {
@@ -863,37 +837,18 @@ internal constructor(
    * @param annotation: The annotation to select.
    */
   override fun selectAnnotation(annotation: T) {
-    when {
-      annotationMap.containsKey(annotation.id) -> {
-        annotation.isSelected = !annotation.isSelected
-        annotationMap[annotation.id] = annotation
-        interactionListener.forEach {
-          if (annotation.isSelected) {
-            it.onSelectAnnotation(annotation)
-          } else {
-            it.onDeselectAnnotation(annotation)
-          }
-        }
-      }
-
-      dragAnnotationMap.containsKey(annotation.id) -> {
-        annotation.isSelected = !annotation.isSelected
-        dragAnnotationMap[annotation.id] = annotation
-        interactionListener.forEach {
-          if (annotation.isSelected) {
-            it.onSelectAnnotation(annotation)
-          } else {
-            it.onDeselectAnnotation(annotation)
-          }
-        }
-      }
-
+    val map = when {
+      annotationMap.containsKey(annotation.id) -> annotationMap
+      dragAnnotationMap.containsKey(annotation.id) -> dragAnnotationMap
       else -> {
-        logW(
-          TAG,
-          "Can't select annotation: $annotation, the annotation isn't an active annotation."
-        )
+        logW(TAG, "Can't select annotation: $annotation, the annotation isn't an active annotation.")
+        return
       }
+    }
+    annotation.isSelected = !annotation.isSelected
+    map[annotation.id] = annotation
+    interactionListener.forEach {
+      if (annotation.isSelected) it.onSelectAnnotation(annotation) else it.onDeselectAnnotation(annotation)
     }
   }
 
@@ -961,9 +916,7 @@ internal constructor(
    */
   fun queryMapForFeatures(screenCoordinate: ScreenCoordinate): T? {
     var annotation: T? = null
-    val layerList = mutableListOf<String>()
-    layerList.add(layer.layerId)
-    layerList.add(dragLayer.layerId)
+    val layerList = listOf(layer.layerId, dragLayer.layerId)
     val latch = CountDownLatch(1)
     mapFeatureQueryDelegate.executeOnRenderThread {
       mapFeatureQueryDelegate.queryRenderedFeatures(
@@ -976,21 +929,9 @@ internal constructor(
         features.value?.firstOrNull()?.queriedFeature?.feature?.getProperty(getAnnotationIdKey())
           ?.let { annotationId ->
             val id = annotationId.asString
-            when {
-              annotationMap.containsKey(id) -> {
-                annotation = annotationMap[id]
-              }
-
-              dragAnnotationMap.containsKey(id) -> {
-                annotation = dragAnnotationMap[id]
-              }
-
-              else -> {
-                logW(
-                  TAG,
-                  "The queried id: $id, doesn't belong to an active annotation."
-                )
-              }
+            annotation = annotationMap[id] ?: dragAnnotationMap[id]
+            if (annotation == null) {
+              logW(TAG, "The queried id: $id, doesn't belong to an active annotation.")
             }
           }
         latch.countDown()
@@ -1143,6 +1084,6 @@ internal constructor(
 
     /** At most wait 2 seconds to prevent ANR */
     private const val QUERY_WAIT_TIME = 2L
-    private val DEFAULT_TEXT_FIELD = get("point_count")
+    private val DEFAULT_TEXT_FIELD = get(POINT_COUNT)
   }
 }

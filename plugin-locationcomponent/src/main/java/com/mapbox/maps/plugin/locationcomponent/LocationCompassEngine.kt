@@ -5,6 +5,12 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.hardware.SensorManager.AXIS_MINUS_X
+import android.hardware.SensorManager.AXIS_MINUS_Y
+import android.hardware.SensorManager.AXIS_MINUS_Z
+import android.hardware.SensorManager.AXIS_X
+import android.hardware.SensorManager.AXIS_Y
+import android.hardware.SensorManager.AXIS_Z
 import android.os.SystemClock
 import android.view.Surface
 import android.view.WindowManager
@@ -31,8 +37,8 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener {
   private val rotationMatrix = FloatArray(9)
   private var rotationVectorValue: FloatArray? = null
   private var compassUpdateNextTimestamp: Long = 0
-  private var gravityValues = FloatArray(3)
-  private var magneticValues = FloatArray(3)
+  private val gravityValues = FloatArray(3)
+  private val magneticValues = FloatArray(3)
   private val orientation = FloatArray(3)
 
   init {
@@ -79,15 +85,9 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener {
 
   override fun onSensorChanged(event: SensorEvent) {
     when (event.sensor.type) {
-      Sensor.TYPE_ROTATION_VECTOR -> {
-        rotationVectorValue = event.values
-      }
-      Sensor.TYPE_ACCELEROMETER -> {
-        gravityValues = lowPassFilter(event.values, gravityValues)
-      }
-      Sensor.TYPE_MAGNETIC_FIELD -> {
-        magneticValues = lowPassFilter(event.values, magneticValues)
-      }
+      Sensor.TYPE_ROTATION_VECTOR -> rotationVectorValue = event.values
+      Sensor.TYPE_ACCELEROMETER -> lowPassFilter(event.values, gravityValues)
+      Sensor.TYPE_MAGNETIC_FIELD -> lowPassFilter(event.values, magneticValues)
     }
     updateOrientation()
   }
@@ -138,103 +138,46 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener {
     orientation: FloatArray,
     worldAxisForDeviceAxisX: Int,
     worldAxisForDeviceAxisY: Int
-  ): Pair<Int, Int> {
-    var worldAxisForDeviceAxisX1 = worldAxisForDeviceAxisX
-    var worldAxisForDeviceAxisY1 = worldAxisForDeviceAxisY
-    when {
-      orientation[1] < -Math.PI / 4 -> {
-        // The pitch is less than -45 degrees.
-        // Remap the axes as if the device screen was the instrument panel.
-        when (windowManager.defaultDisplay.rotation) {
-          Surface.ROTATION_90 -> {
-            worldAxisForDeviceAxisX1 = SensorManager.AXIS_Z
-            worldAxisForDeviceAxisY1 = SensorManager.AXIS_MINUS_X
-          }
-          Surface.ROTATION_180 -> {
-            worldAxisForDeviceAxisX1 = SensorManager.AXIS_MINUS_X
-            worldAxisForDeviceAxisY1 = SensorManager.AXIS_MINUS_Z
-          }
-          Surface.ROTATION_270 -> {
-            worldAxisForDeviceAxisX1 = SensorManager.AXIS_MINUS_Z
-            worldAxisForDeviceAxisY1 = SensorManager.AXIS_X
-          }
-          else -> {
-            worldAxisForDeviceAxisX1 = SensorManager.AXIS_X
-            worldAxisForDeviceAxisY1 = SensorManager.AXIS_Z
-          }
-        }
-      }
-      orientation[1] > Math.PI / 4 -> {
-        // The pitch is larger than 45 degrees.
-        // Remap the axes as if the device screen was upside down and facing back.
-        when (windowManager.defaultDisplay.rotation) {
-          Surface.ROTATION_90 -> {
-            worldAxisForDeviceAxisX1 = SensorManager.AXIS_MINUS_Z
-            worldAxisForDeviceAxisY1 = SensorManager.AXIS_MINUS_X
-          }
-          Surface.ROTATION_180 -> {
-            worldAxisForDeviceAxisX1 = SensorManager.AXIS_MINUS_X
-            worldAxisForDeviceAxisY1 = SensorManager.AXIS_Z
-          }
-          Surface.ROTATION_270 -> {
-            worldAxisForDeviceAxisX1 = SensorManager.AXIS_Z
-            worldAxisForDeviceAxisY1 = SensorManager.AXIS_X
-          }
-          else -> {
-            worldAxisForDeviceAxisX1 = SensorManager.AXIS_X
-            worldAxisForDeviceAxisY1 = SensorManager.AXIS_MINUS_Z
-          }
-        }
-      }
-      Math.abs(orientation[2]) > Math.PI / 2 -> {
-        // The roll is less than -90 degrees, or is larger than 90 degrees.
-        // Remap the axes as if the device screen was face down.
-        when (windowManager.defaultDisplay.rotation) {
-          Surface.ROTATION_90 -> {
-            worldAxisForDeviceAxisX1 = SensorManager.AXIS_MINUS_Y
-            worldAxisForDeviceAxisY1 = SensorManager.AXIS_MINUS_X
-          }
-          Surface.ROTATION_180 -> {
-            worldAxisForDeviceAxisX1 = SensorManager.AXIS_MINUS_X
-            worldAxisForDeviceAxisY1 = SensorManager.AXIS_Y
-          }
-          Surface.ROTATION_270 -> {
-            worldAxisForDeviceAxisX1 = SensorManager.AXIS_Y
-            worldAxisForDeviceAxisY1 = SensorManager.AXIS_X
-          }
-          else -> {
-            worldAxisForDeviceAxisX1 = SensorManager.AXIS_X
-            worldAxisForDeviceAxisY1 = SensorManager.AXIS_MINUS_Y
-          }
-        }
+  ): Pair<Int, Int> = when {
+    orientation[1] < -Math.PI / 4 -> {
+      // The pitch is less than -45 degrees.
+      // Remap the axes as if the device screen was the instrument panel.
+      when (windowManager.defaultDisplay.rotation) {
+        Surface.ROTATION_90 -> AXIS_Z to AXIS_MINUS_X
+        Surface.ROTATION_180 -> AXIS_MINUS_X to AXIS_MINUS_Z
+        Surface.ROTATION_270 -> AXIS_MINUS_Z to AXIS_X
+        else -> AXIS_X to AXIS_Z
       }
     }
-    return worldAxisForDeviceAxisX1 to worldAxisForDeviceAxisY1
+    orientation[1] > Math.PI / 4 -> {
+      // The pitch is larger than 45 degrees.
+      // Remap the axes as if the device screen was upside down and facing back.
+      when (windowManager.defaultDisplay.rotation) {
+        Surface.ROTATION_90 -> AXIS_MINUS_Z to AXIS_MINUS_X
+        Surface.ROTATION_180 -> AXIS_MINUS_X to AXIS_Z
+        Surface.ROTATION_270 -> AXIS_Z to AXIS_X
+        else -> AXIS_X to AXIS_MINUS_Z
+      }
+    }
+    Math.abs(orientation[2]) > Math.PI / 2 -> {
+      // The roll is less than -90 degrees, or is larger than 90 degrees.
+      // Remap the axes as if the device screen was face down.
+      when (windowManager.defaultDisplay.rotation) {
+        Surface.ROTATION_90 -> AXIS_MINUS_Y to AXIS_MINUS_X
+        Surface.ROTATION_180 -> AXIS_MINUS_X to AXIS_Y
+        Surface.ROTATION_270 -> AXIS_Y to AXIS_X
+        else -> AXIS_X to AXIS_MINUS_Y
+      }
+    }
+    else -> worldAxisForDeviceAxisX to worldAxisForDeviceAxisY
   }
 
-  private fun getWorldAxisFromRotation(): Pair<Int, Int> {
-    val worldAxisForDeviceAxisX: Int
-    val worldAxisForDeviceAxisY: Int
-    @Suppress("DEPRECATION")
-    when (windowManager.defaultDisplay.rotation) {
-      Surface.ROTATION_90 -> {
-        worldAxisForDeviceAxisX = SensorManager.AXIS_Y
-        worldAxisForDeviceAxisY = SensorManager.AXIS_MINUS_X
-      }
-      Surface.ROTATION_180 -> {
-        worldAxisForDeviceAxisX = SensorManager.AXIS_MINUS_X
-        worldAxisForDeviceAxisY = SensorManager.AXIS_MINUS_Y
-      }
-      Surface.ROTATION_270 -> {
-        worldAxisForDeviceAxisX = SensorManager.AXIS_MINUS_Y
-        worldAxisForDeviceAxisY = SensorManager.AXIS_X
-      }
-      else -> {
-        worldAxisForDeviceAxisX = SensorManager.AXIS_X
-        worldAxisForDeviceAxisY = SensorManager.AXIS_Y
-      }
-    }
-    return worldAxisForDeviceAxisX to worldAxisForDeviceAxisY
+  @Suppress("DEPRECATION")
+  private fun getWorldAxisFromRotation(): Pair<Int, Int> = when (windowManager.defaultDisplay.rotation) {
+    Surface.ROTATION_90 -> AXIS_Y to AXIS_MINUS_X
+    Surface.ROTATION_180 -> AXIS_MINUS_X to AXIS_MINUS_Y
+    Surface.ROTATION_270 -> AXIS_MINUS_Y to AXIS_X
+    else -> AXIS_X to AXIS_Y
   }
 
   private fun notifyCompassChangeListeners(heading: Float) {
@@ -246,22 +189,10 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener {
   private fun registerSensorListeners() {
     if (isCompassSensorAvailable()) {
       // Does nothing if the sensors already registered.
-      sensorManager.registerListener(
-        this,
-        compassSensor,
-        SENSOR_DELAY_MICROS
-      )
+      sensorManager.registerListener(this, compassSensor, SENSOR_DELAY_MICROS)
     } else {
-      sensorManager.registerListener(
-        this,
-        gravitySensor,
-        SENSOR_DELAY_MICROS
-      )
-      sensorManager.registerListener(
-        this,
-        magneticFieldSensor,
-        SENSOR_DELAY_MICROS
-      )
+      sensorManager.registerListener(this, gravitySensor, SENSOR_DELAY_MICROS)
+      sensorManager.registerListener(this, magneticFieldSensor, SENSOR_DELAY_MICROS)
     }
   }
 
@@ -277,20 +208,15 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener {
   private fun isCompassSensorAvailable() = compassSensor != null
 
   /**
-   * Helper function, that filters newValues, considering previous values
+   * Smooths [smoothedValues] in place towards [newValues] with a low-pass filter.
    *
-   * @param newValues      array of float, that contains new data
-   * @param smoothedValues array of float, that contains previous state
-   * @return float filtered array of float
+   * @param newValues the new sensor values
+   * @param smoothedValues the previous filtered values, updated in place
    */
-  private fun lowPassFilter(newValues: FloatArray, smoothedValues: FloatArray?): FloatArray {
-    if (smoothedValues == null) {
-      return newValues
-    }
+  private fun lowPassFilter(newValues: FloatArray, smoothedValues: FloatArray) {
     for (i in newValues.indices) {
       smoothedValues[i] += ALPHA * (newValues[i] - smoothedValues[i])
     }
-    return smoothedValues
   }
 
   /**

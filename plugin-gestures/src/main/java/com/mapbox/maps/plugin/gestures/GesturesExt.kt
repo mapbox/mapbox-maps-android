@@ -17,7 +17,7 @@ import com.mapbox.maps.plugin.gestures.generated.GesturesSettings
  */
 val MapPluginProviderDelegate.gestures: GesturesPlugin
   @JvmName("getGestures")
-  get() = this.getPlugin(Plugin.MAPBOX_GESTURES_PLUGIN_ID)!!
+  get() = getPlugin(Plugin.MAPBOX_GESTURES_PLUGIN_ID)!!
 
 /**
  * Add a callback that is invoked when the map is clicked.
@@ -150,9 +150,8 @@ fun MapPluginExtensionsDelegate.removeOnShoveListener(listener: OnShoveListener)
  * Gesture plugin with id = [Plugin.MAPBOX_GESTURES_PLUGIN_ID] must be added while constructing
  * `MapView` as part of `MapInitOptions.plugins`.
  */
-fun MapPluginExtensionsDelegate.getGesturesManager(): AndroidGesturesManager? {
-  return gesturesPlugin { getGesturesManager() } as AndroidGesturesManager?
-}
+fun MapPluginExtensionsDelegate.getGesturesManager(): AndroidGesturesManager? =
+  gesturesPlugin { getGesturesManager() } as AndroidGesturesManager?
 
 /**
  * Set the AndroidGesturesManager instance.
@@ -199,8 +198,8 @@ fun createGesturePlugin(
   context: Context,
   attributeSet: AttributeSet?,
   pixelRatio: Float,
-): GesturesPlugin {
-  return attributeSet?.let {
-    GesturesPluginImpl(context, it, pixelRatio)
-  } ?: GesturesPluginImpl(context, pixelRatio)
+): GesturesPlugin = if (attributeSet != null) {
+  GesturesPluginImpl(context, attributeSet, pixelRatio)
+} else {
+  GesturesPluginImpl(context, pixelRatio)
 }

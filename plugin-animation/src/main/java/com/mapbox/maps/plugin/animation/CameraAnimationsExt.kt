@@ -37,9 +37,12 @@ import com.mapbox.maps.plugin.delegates.MapPluginProviderDelegate
  */
 val MapPluginProviderDelegate.camera: CameraAnimationsPlugin
   @JvmName("getCamera")
-  get() = this.getPlugin(MAPBOX_CAMERA_PLUGIN_ID)!!
+  get() = getPlugin(MAPBOX_CAMERA_PLUGIN_ID)!!
 
 private val emptyCancelable = Cancelable { }
+
+private fun MapPluginExtensionsDelegate.cameraAnimation(animation: CameraAnimationsPlugin.() -> Cancelable): Cancelable =
+  (cameraAnimationsPlugin(animation) as? Cancelable) ?: emptyCancelable
 
 /**
  * Extension easeTo() for [MapPluginExtensionsDelegate]
@@ -58,7 +61,7 @@ fun MapPluginExtensionsDelegate.easeTo(
   cameraOptions: CameraOptions,
   animationOptions: MapAnimationOptions? = null,
   animatorListener: Animator.AnimatorListener? = null
-) = (cameraAnimationsPlugin { easeTo(cameraOptions, animationOptions, animatorListener) } as? Cancelable) ?: emptyCancelable
+): Cancelable = cameraAnimation { easeTo(cameraOptions, animationOptions, animatorListener) }
 
 /**
  * Extension flyTo() function for [MapPluginExtensionsDelegate]
@@ -77,7 +80,7 @@ fun MapPluginExtensionsDelegate.flyTo(
   cameraOptions: CameraOptions,
   animationOptions: MapAnimationOptions? = null,
   animatorListener: Animator.AnimatorListener? = null
-) = (cameraAnimationsPlugin { flyTo(cameraOptions, animationOptions, animatorListener) } as? Cancelable) ?: emptyCancelable
+): Cancelable = cameraAnimation { flyTo(cameraOptions, animationOptions, animatorListener) }
 
 /**
  * Extension pitchBy() function for [MapPluginExtensionsDelegate]
@@ -96,7 +99,7 @@ fun MapPluginExtensionsDelegate.pitchBy(
   pitch: Double,
   animationOptions: MapAnimationOptions? = null,
   animatorListener: Animator.AnimatorListener? = null
-) = (cameraAnimationsPlugin { pitchBy(pitch, animationOptions, animatorListener) } as? Cancelable) ?: emptyCancelable
+): Cancelable = cameraAnimation { pitchBy(pitch, animationOptions, animatorListener) }
 
 /**
  * Extension scaleBy() function for [MapPluginExtensionsDelegate]
@@ -117,7 +120,7 @@ fun MapPluginExtensionsDelegate.scaleBy(
   screenCoordinate: ScreenCoordinate?,
   animationOptions: MapAnimationOptions? = null,
   animatorListener: Animator.AnimatorListener? = null
-) = (cameraAnimationsPlugin { scaleBy(amount, screenCoordinate, animationOptions, animatorListener) } as? Cancelable) ?: emptyCancelable
+): Cancelable = cameraAnimation { scaleBy(amount, screenCoordinate, animationOptions, animatorListener) }
 
 /**
  * Extension moveBy() function for [MapPluginExtensionsDelegate]
@@ -136,7 +139,7 @@ fun MapPluginExtensionsDelegate.moveBy(
   screenCoordinate: ScreenCoordinate,
   animationOptions: MapAnimationOptions? = null,
   animatorListener: Animator.AnimatorListener? = null
-) = (cameraAnimationsPlugin { moveBy(screenCoordinate, animationOptions, animatorListener) } as? Cancelable) ?: emptyCancelable
+): Cancelable = cameraAnimation { moveBy(screenCoordinate, animationOptions, animatorListener) }
 
 /**
  * Extension rotateBy() function for [MapPluginExtensionsDelegate]
@@ -157,7 +160,7 @@ fun MapPluginExtensionsDelegate.rotateBy(
   second: ScreenCoordinate,
   animationOptions: MapAnimationOptions? = null,
   animatorListener: Animator.AnimatorListener? = null
-) = (cameraAnimationsPlugin { rotateBy(first, second, animationOptions, animatorListener) } as? Cancelable) ?: emptyCancelable
+): Cancelable = cameraAnimation { rotateBy(first, second, animationOptions, animatorListener) }
 
 /**
  * Static method to create instance of Mapbox camera animation plugin.
@@ -165,9 +168,7 @@ fun MapPluginExtensionsDelegate.rotateBy(
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
 @JvmSynthetic
-fun createCameraAnimationPlugin(): CameraAnimationsPlugin {
-  return CameraAnimationsPluginImpl()
-}
+fun createCameraAnimationPlugin(): CameraAnimationsPlugin = CameraAnimationsPluginImpl()
 
 /**
  * Static method to get [CameraAnimatorsFactory].
@@ -175,9 +176,8 @@ fun createCameraAnimationPlugin(): CameraAnimationsPlugin {
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
 @JvmSynthetic
-fun CameraAnimationsPlugin.getCameraAnimatorsFactory(): CameraAnimatorsFactory {
-  return (this as CameraAnimationsPluginImpl).cameraAnimationsFactory
-}
+fun CameraAnimationsPlugin.getCameraAnimatorsFactory(): CameraAnimatorsFactory =
+  (this as CameraAnimationsPluginImpl).cameraAnimationsFactory
 
 /**
  * Calculates camera animation hints for provided [AnimatorSet] at specified fractions.
@@ -221,11 +221,7 @@ fun AnimatorSet.calculateCameraAnimationHint(
     return null
   }
 
-  val totalDuration = if (duration >= 0) {
-    duration
-  } else {
-    cameraAnimators.maxOf { it.safeTotalDuration() }
-  }
+  val totalDuration = if (duration >= 0) duration else cameraAnimators.maxOf { it.safeTotalDuration() }
   return cameraAnimators.calculateCameraAnimationHint(fractions, totalDuration, startCameraState)
 }
 
@@ -257,13 +253,11 @@ fun <T : CameraAnimator<*>> List<T>.calculateCameraAnimationHint(
   return calculateCameraAnimationHint(fractions, totalDuration, startCameraState)
 }
 
-private fun Animator.safeTotalDuration(): Long {
-  return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-    totalDuration
-  } else {
-    // For pre-N devices, totalDuration is not available, so we use the duration of the animator.
-    duration + startDelay
-  }
+private fun Animator.safeTotalDuration(): Long = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+  totalDuration
+} else {
+  // For pre-N devices, totalDuration is not available, so we use the duration of the animator.
+  duration + startDelay
 }
 
 private fun <T : CameraAnimator<*>> List<T>.calculateCameraAnimationHint(
@@ -293,7 +287,7 @@ private fun <T : CameraAnimator<*>> List<T>.calculateCameraAnimationHint(
 
   val stages = fractions.map { totalFraction ->
     cameraOptionsBuilder.clear()
-    this.map { cameraAnimator ->
+    this.forEach { cameraAnimator ->
       try {
         val fraction = getRelativeFraction(cameraAnimator, totalDuration, totalFraction)
         val value = cameraAnimator.getAnimatedValueAt(fraction, startCameraState)

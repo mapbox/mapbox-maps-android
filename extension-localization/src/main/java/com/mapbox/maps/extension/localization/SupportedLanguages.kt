@@ -1,7 +1,7 @@
 package com.mapbox.maps.extension.localization
 
 import com.mapbox.maps.logW
-import java.util.*
+import java.util.Locale
 
 /**
  * The name (or names) used locally for the place.
@@ -128,11 +128,7 @@ internal fun getLanguageNameV7(locale: Locale): String {
     return if (locale == Locale.SIMPLIFIED_CHINESE || locale.script == "Hans") NAME_ZH_HANS
     else NAME_ZH
   }
-  return "name_${locale.language}".apply {
-    if (!supportedV7.contains(this)) {
-      logW(TAG, "Language ${locale.displayLanguage} is not supported in the current style")
-    }
-  }
+  return languageName(locale, supportedV7)
 }
 
 /**
@@ -143,13 +139,14 @@ internal fun getLanguageNameV8(locale: Locale): String {
     return if (locale == Locale.TAIWAN || locale.script == "Hant") NAME_ZH_HANT
     else NAME_ZH_HANS
   }
-  return "name_${locale.language}".apply {
-    if (!supportedV8.contains(this)) {
+  return languageName(locale, supportedV8)
+}
+
+internal fun isSupportedLanguage(locale: String): Boolean = locale in supportedV7 || locale in supportedV8
+
+private fun languageName(locale: Locale, supported: Array<String>): String =
+  "name_${locale.language}".also {
+    if (it !in supported) {
       logW(TAG, "Language ${locale.displayLanguage} is not supported in the current style")
     }
   }
-}
-
-internal fun isSupportedLanguage(locale: String): Boolean {
-  return supportedV7.contains(locale) || supportedV8.contains(locale)
-}
