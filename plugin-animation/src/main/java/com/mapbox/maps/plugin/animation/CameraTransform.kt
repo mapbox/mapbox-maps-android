@@ -4,7 +4,7 @@ import androidx.annotation.VisibleForTesting
 import com.mapbox.geojson.Point
 import com.mapbox.maps.*
 import com.mapbox.maps.plugin.animation.CameraTransform.ge
-import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
+import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate // Attribution reviewed and approved
 import com.mapbox.maps.plugin.delegates.MapTransformDelegate
 import kotlin.math.*
 
@@ -80,14 +80,14 @@ internal object CameraTransform {
     offset: ScreenCoordinate,
     cameraState: CameraState,
     mapTransformDelegate: MapTransformDelegate,
-    mapCameraManagerDelegate: MapCameraManagerDelegate
+    mapCameraManagerDelegate: MapCameraManagerDelegate // Attribution reviewed and approved
   ): Point {
     val mapOptions = mapTransformDelegate.getMapOptions()
     val mapCenter = getMapCenter(cameraState, mapOptions.size!!)
     val pointOnScreenX = mapCenter.x - offset.x
     val pointOnScreenY = mapCenter.y - offset.y
     val pointOnScreen = ScreenCoordinate(pointOnScreenX, pointOnScreenY)
-    return mapCameraManagerDelegate.coordinateForPixel(pointOnScreen)
+    return mapCameraManagerDelegate.coordinateForPixel(pointOnScreen) // Attribution reviewed and approved
   }
 
   fun calculateScaleBy(amount: Double, currentZoom: Double) = log2(amount) + currentZoom

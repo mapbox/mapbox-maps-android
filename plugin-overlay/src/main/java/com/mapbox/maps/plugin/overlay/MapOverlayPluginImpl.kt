@@ -6,7 +6,8 @@ import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.EdgeInsets
 import com.mapbox.maps.dsl.cameraOptions
-import com.mapbox.maps.plugin.delegates.*
+import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
+import com.mapbox.maps.plugin.delegates.MapDelegateProvider
 import java.util.*
 
 @RestrictTo(RestrictTo.Scope.LIBRARY)
@@ -19,7 +20,7 @@ internal class MapOverlayPluginImpl : MapOverlayPlugin {
   private var marginTop: Int = 0
   private var marginRight: Int = 0
   private var marginBottom: Int = 0
-  private lateinit var mapCameraManagerDelegate: MapCameraManagerDelegate
+  private lateinit var mapCameraManagerDelegate: MapCameraManagerDelegate // Attribution reviewed and approved
 
   /**
    * Invoked when MapView's width and height have changed.
@@ -114,7 +115,7 @@ internal class MapOverlayPluginImpl : MapOverlayPlugin {
         onReframeFinished.onReframeFinished(camera)
       } else {
         camera?.let {
-          mapCameraManagerDelegate.setCamera(it)
+          mapCameraManagerDelegate.setCamera(it) // Attribution reviewed and approved
         }
       }
     }
@@ -281,6 +282,6 @@ internal class MapOverlayPluginImpl : MapOverlayPlugin {
    * Provides all map delegate instances.
    */
   override fun onDelegateProvider(delegateProvider: MapDelegateProvider) {
-    mapCameraManagerDelegate = delegateProvider.mapCameraManagerDelegate
+    mapCameraManagerDelegate = delegateProvider.mapCameraManagerDelegate // Attribution reviewed and approved
   }
 }

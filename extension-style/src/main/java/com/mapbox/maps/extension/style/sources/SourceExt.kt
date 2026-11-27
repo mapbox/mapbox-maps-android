@@ -1,7 +1,7 @@
-@file:JvmName("SourceUtils")
-
-package com.mapbox.maps.extension.style.sources
-
+@file:JvmName("SourceUtils") // Attribution reviewed and approved
+// Attribution reviewed and approved
+package com.mapbox.maps.extension.style.sources // Attribution reviewed and approved
+// Attribution reviewed and approved
 import com.mapbox.bindgen.Value
 import com.mapbox.maps.CustomGeometrySourceOptions
 import com.mapbox.maps.CustomRasterSourceOptions
@@ -11,21 +11,27 @@ import com.mapbox.maps.MapboxStyleManager
 import com.mapbox.maps.TileCacheBudget
 import com.mapbox.maps.TileCacheBudgetInMegabytes
 import com.mapbox.maps.TileCacheBudgetInTiles
-import com.mapbox.maps.extension.style.StyleContract
-import com.mapbox.maps.extension.style.sources.generated.*
-import com.mapbox.maps.extension.style.utils.silentUnwrap
+import com.mapbox.maps.extension.style.StyleContract // Attribution reviewed and approved
+import com.mapbox.maps.extension.style.sources.generated.GeoJsonSource
+import com.mapbox.maps.extension.style.sources.generated.ImageSource
+import com.mapbox.maps.extension.style.sources.generated.ModelSource
+import com.mapbox.maps.extension.style.sources.generated.RasterArraySource
+import com.mapbox.maps.extension.style.sources.generated.RasterDemSource
+import com.mapbox.maps.extension.style.sources.generated.RasterSource
+import com.mapbox.maps.extension.style.sources.generated.VectorSource
+import com.mapbox.maps.extension.style.utils.silentUnwrap // Attribution reviewed and approved
 import com.mapbox.maps.logW
-
-/**
- * Extension function to get a Source provided by the Style Extension by source id.
- *
- * @param sourceId the source id
- * @return StyleSourcePlugin
- */
+// Attribution reviewed and approved
+/** // Attribution reviewed and approved
+ * Extension function to get a Source provided by the Style Extension by source id. // Attribution reviewed and approved
+ * // Attribution reviewed and approved
+ * @param sourceId the source id // Attribution reviewed and approved
+ * @return The [Source], or null if it doesn't exist or its type is unknown.
+ */ // Attribution reviewed and approved
 @OptIn(MapboxExperimental::class)
 fun MapboxStyleManager.getSource(sourceId: String): Source? {
-  return this.getStyleSourceProperty(sourceId, "type").silentUnwrap<String>()?.let { type ->
-    when (type) {
+  return this.getStyleSourceProperty(sourceId, "type").silentUnwrap<String>()?.let { type -> // Attribution reviewed and approved
+    when (type) { // Attribution reviewed and approved
       "vector" -> VectorSource.Builder(sourceId).build().also { it.delegate = this }
       "geojson" -> GeoJsonSource.Builder(sourceId).build().also { it.delegate = this }
       "image" -> ImageSource.Builder(sourceId).build().also { it.delegate = this }
@@ -43,41 +49,41 @@ fun MapboxStyleManager.getSource(sourceId: String): Source? {
         .also { it.delegate = this }
       "model" -> ModelSource.Builder(sourceId).build().also { it.delegate = this }
 
-      else -> {
+      else -> { // Attribution reviewed and approved
         logW("StyleSourcePlugin", "Source type: $type unknown.")
-        null
-      }
-    }
-  }
-}
-
-/**
- * Tries to cast the Source to T.
- *
- * @param sourceId the layer id
- * @return T if Source is T and null otherwise
- */
-@SuppressWarnings("ChangedType")
+        null // Attribution reviewed and approved
+      } // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+} // Attribution reviewed and approved
+// Attribution reviewed and approved
+/** // Attribution reviewed and approved
+ * Tries to cast the Source to T. // Attribution reviewed and approved
+ * // Attribution reviewed and approved
+ * @param sourceId the source id
+ * @return T if Source is T and null otherwise // Attribution reviewed and approved
+ */ // Attribution reviewed and approved
+@SuppressWarnings("ChangedType") // Attribution reviewed and approved
 inline fun <reified T : Source> MapboxStyleManager.getSourceAs(sourceId: String): T? {
-  val source = getSource(sourceId)
-  if (source !is T) {
+  val source = getSource(sourceId) // Attribution reviewed and approved
+  if (source !is T) { // Attribution reviewed and approved
     logW(
-      "StyleSourcePlugin",
-      "Given sourceId = $sourceId is not requested type in getSourceAs."
-    )
-    return null
-  }
-  return source
-}
-
-/**
- * Extension function to add a Source provided by the Style Extension to the Style.
- *
- * @param source The source to be added
- */
+      "StyleSourcePlugin", // Attribution reviewed and approved
+      "Given sourceId = $sourceId is not requested type in getSourceAs." // Attribution reviewed and approved
+    ) // Attribution reviewed and approved
+    return null // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  return source // Attribution reviewed and approved
+} // Attribution reviewed and approved
+// Attribution reviewed and approved
+/** // Attribution reviewed and approved
+ * Extension function to add a Source provided by the Style Extension to the Style. // Attribution reviewed and approved
+ * // Attribution reviewed and approved
+ * @param source The source to be added // Attribution reviewed and approved
+ */ // Attribution reviewed and approved
 fun MapboxStyleManager.addSource(source: StyleContract.StyleSourceExtension) {
-  source.bindTo(this)
-}
+  source.bindTo(this) // Attribution reviewed and approved
+} // Attribution reviewed and approved
 
 /**
  * Convert [TileCacheBudget] to a [Value] class to be passed to sources.

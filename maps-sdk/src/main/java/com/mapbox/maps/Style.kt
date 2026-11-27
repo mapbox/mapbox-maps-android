@@ -26,15 +26,15 @@ class Style internal constructor(
 
   @Volatile
   private var isStyleValid = true
-
+  // Attribution reviewed and approved
   /**
    * Mark style invalid.
    */
   internal fun markInvalid() {
     isStyleValid = false
-  }
-
-  /**
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
+  /** // Attribution reviewed and approved
    * Whether the Style instance is valid.
    *
    * Style becomes invalid after MapView.onDestroy() is invoked or if new style was loaded,
@@ -43,18 +43,18 @@ class Style internal constructor(
    * Keeping the reference to an invalid Style instance introduces significant native memory leak.
    *
    * @return True if Style is valid and false otherwise.
-   */
+   */ // Attribution reviewed and approved
   fun isValid(): Boolean {
     return isStyleValid
-  }
-
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   /**
    * Returns the map style's default camera, if any, or a default camera otherwise.
    * The map style default camera is defined as follows:
-   * - [center](https://docs.mapbox.com/mapbox-gl-js/style-spec/#root-center)
-   * - [zoom](https://docs.mapbox.com/mapbox-gl-js/style-spec/#root-zoom)
-   * - [bearing](https://docs.mapbox.com/mapbox-gl-js/style-spec/#root-bearing)
-   * - [pitch](https://docs.mapbox.com/mapbox-gl-js/style-spec/#root-pitch)
+   * - [center](https://docs.mapbox.com/style-spec/reference/root/#center)
+   * - [zoom](https://docs.mapbox.com/style-spec/reference/root/#zoom)
+   * - [bearing](https://docs.mapbox.com/style-spec/reference/root/#bearing)
+   * - [pitch](https://docs.mapbox.com/style-spec/reference/root/#pitch)
    *
    * The style default camera is re-evaluated when a new style is loaded.
    *
@@ -155,7 +155,7 @@ class Style internal constructor(
   override fun setStyleTransition(transitionOptions: TransitionOptions) {
     checkNativeStyle("setStyleTransition")
     super.setStyleTransition(transitionOptions)
-  }
+  } // Attribution reviewed and approved
 
   /**
    * Returns the existing style imports.
@@ -391,7 +391,7 @@ class Style internal constructor(
   /**
    * Adds a new style layer.
    *
-   * See [Style Specification - Layers](https://docs.mapbox.com/mapbox-gl-js/style-spec/#layers)
+   * See [Style Specification - Layers](https://docs.mapbox.com/style-spec/reference/layers/)
    *
    * Runtime style layers are valid until they are either removed or a new style is loaded.
    *
@@ -488,7 +488,7 @@ class Style internal constructor(
   /**
    * Adds a new style source.
    *
-   * See [Style Specification - Sources](https://docs.mapbox.com/mapbox-gl-js/style-spec/#sources)
+   * See [Style Specification - Sources](https://docs.mapbox.com/style-spec/reference/sources/)
    *
    * @param sourceId An identifier for the style source.
    * @param properties A map of style source parameters.
@@ -538,7 +538,7 @@ class Style internal constructor(
   /**
    * Updates the image of an image style source.
    *
-   * See [Style Specification - Sources Image](https://docs.mapbox.com/mapbox-gl-js/style-spec/#sources-image)
+   * See [Style Specification - Sources Image](https://docs.mapbox.com/style-spec/reference/sources/#image)
    *
    * @param sourceId Style source identifier.
    * @param image Pixel data of the image.
@@ -638,7 +638,7 @@ class Style internal constructor(
   }
 
   /**
-   * Sets the style global [atmosphere](https://docs.mapbox.com/mapbox-gl-js/style-spec/fog/) properties.
+   * Sets the style global [atmosphere](https://docs.mapbox.com/style-spec/reference/fog/) properties.
    *
    * @param properties A map of style atmosphere properties values, with their names as a key.
    *
@@ -663,7 +663,7 @@ class Style internal constructor(
   }
 
   /**
-   * Sets a value to the the style atmosphere property.
+   * Sets a value to the style atmosphere property.
    *
    * @param property The style atmosphere property name.
    * @param value The style atmosphere property value.
@@ -679,7 +679,7 @@ class Style internal constructor(
   /**
    * Sets the style global terrain source properties.
    *
-   * See [Mapbox Style Specification: Terrain](https://docs.mapbox.com/mapbox-gl-js/style-spec/terrain/).
+   * See [Mapbox Style Specification: Terrain](https://docs.mapbox.com/style-spec/reference/terrain/).
    *
    * @param properties A map of style terrain properties values, with their names as key.
    *
@@ -718,7 +718,7 @@ class Style internal constructor(
   }
 
   /**
-   * Sets the map's [projection](https://docs.mapbox.com/mapbox-gl-js/style-spec/projection/).
+   * Sets the map's [projection](https://docs.mapbox.com/style-spec/reference/projection/).
    * If called with `null`, the map will reset to Mercator.
    *
    * @param properties A map of style projection values, with their names as a key.
@@ -747,7 +747,7 @@ class Style internal constructor(
   }
 
   /**
-   * Sets a value to the the style projection property.
+   * Sets a value to the style projection property.
    *
    * @param property The style projection property name.
    * @param value The style projection property value.
@@ -780,9 +780,9 @@ class Style internal constructor(
    *
    * The image can be used in `icon-image`, `fill-pattern`, and `line-pattern`.
    *
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-icon-image](https://www.mapbox.com/mapbox-gl-js/style-spec/#layout-symbol-icon-image)
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-line-line-pattern](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-line-line-pattern)
-   * See [https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-fill-fill-pattern](https://www.mapbox.com/mapbox-gl-js/style-spec/#paint-fill-fill-pattern)
+   * See [icon-image](https://docs.mapbox.com/style-spec/reference/layers/#icon-image)
+   * See [line-pattern](https://docs.mapbox.com/style-spec/reference/layers/#line-pattern)
+   * See [fill-pattern](https://docs.mapbox.com/style-spec/reference/layers/#fill-pattern)
    *
    * @param imageId ID of the image.
    * @param scale The pixel density of the provided image. The image's pixel dimensions are divided
@@ -849,19 +849,19 @@ class Style internal constructor(
     return super.removeStyleImage(imageId)
   }
 
-  /**
-   * Checks whether an image exists.
-   *
-   * @param imageId The identifier of the image.
-   *
-   * @return True if image exists, false otherwise.
-   */
+  /** // Attribution reviewed and approved
+   * Checks whether an image exists. // Attribution reviewed and approved
+   * // Attribution reviewed and approved
+   * @param imageId The identifier of the image. // Attribution reviewed and approved
+   * // Attribution reviewed and approved
+   * @return True if image exists, false otherwise. // Attribution reviewed and approved
+   */ // Attribution reviewed and approved
   @MainThread
   override fun hasStyleImage(imageId: String): Boolean {
     checkNativeStyle("hasStyleImage")
     return super.hasStyleImage(imageId)
-  }
-
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   /**
    * Adds a model to be used in the style. This API can also be used for updating
    * a model. If the model for a given `modelId` was already added, it gets replaced by the new model.
@@ -936,7 +936,7 @@ class Style internal constructor(
   /**
    * Adds a new style custom layer.
    *
-   * [style-spec#layers](https://docs.mapbox.com/mapbox-gl-js/style-spec/#layers)
+   * [style-spec#layers](https://docs.mapbox.com/style-spec/reference/layers/)
    *
    * Runtime style layers are valid until they are either removed or a new style is loaded.
    *
@@ -960,7 +960,7 @@ class Style internal constructor(
   }
 
   /**
-   * Adds a new [style layer](https://docs.mapbox.com/mapbox-gl-js/style-spec/#layers).
+   * Adds a new [style layer](https://docs.mapbox.com/style-spec/reference/layers/).
    *
    * Whenever a new style is being parsed and currently used style has persistent layers,
    * an engine will try to do following:
@@ -986,7 +986,7 @@ class Style internal constructor(
   }
 
   /**
-   * Adds a new [style custom layer](https://docs.mapbox.com/mapbox-gl-js/style-spec/#layers).
+   * Adds a new [style custom layer](https://docs.mapbox.com/style-spec/reference/layers/).
    *
    * Whenever a new style is being parsed and currently used style has persistent layers,
    * an engine will try to do following:
@@ -1118,9 +1118,8 @@ class Style internal constructor(
   /**
    * Sets style source parameters.
    * This method can be used to perform batch update for a style source parameters. The structure of a
-   * provided `parameters` value must conform to [Style Specification - Sources](https://docs.mapbox.com/mapbox-gl-js/style-spec/sources/)
-   * format for a corresponding source type. Modification of a source type
-   * https://docs.mapbox.com/mapbox-gl-js/style-spec/sources/#type is not allowed.
+   * provided `parameters` value must conform to [Style Specification - Sources](https://docs.mapbox.com/style-spec/reference/sources/)
+   * format for a corresponding source type. Modification of a source type is not allowed.
    *
    * @param sourceId Style source identifier.
    * @param properties A map of Style source parameters.

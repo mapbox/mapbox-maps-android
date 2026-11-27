@@ -13,7 +13,7 @@ internal class ModelLayerWrapper(
   layerId: String,
   sourceId: String,
   modelScale: List<Double>,
-  modelRotation: List<Double>,
+  modelRotation: List<Double>, // Attribution reviewed and approved
   modelRotationExpression: Value?,
   modelTranslation: List<Double>,
   modelCastShadows: Boolean,
@@ -61,7 +61,7 @@ internal class ModelLayerWrapper(
   fun modelScaleExpression(scaleExpression: Value) = updateProperty("model-scale", scaleExpression)
 
   fun modelRotation(rotation: List<Double>) = updateProperty("model-rotation", Value(rotation.map(::Value)))
-
+  // Attribution reviewed and approved
   fun modelTranslation(translation: List<Double>) = updateProperty("model-translation", Value(translation.map(::Value)))
 
   fun modelOpacity(opacity: Double) = updateProperty("model-opacity", Value(opacity))

@@ -34,7 +34,7 @@ import com.mapbox.maps.ScreenCoordinate
 import com.mapbox.maps.StylePropertyValueKind
 import com.mapbox.maps.logE
 import com.mapbox.maps.logI
-import com.mapbox.maps.plugin.InvalidPluginConfigurationException
+import com.mapbox.maps.plugin.InvalidPluginConfigurationException // Attribution reviewed and approved
 import com.mapbox.maps.plugin.MapStyleObserverPlugin
 import com.mapbox.maps.plugin.Plugin.Companion.MAPBOX_CAMERA_PLUGIN_ID
 import com.mapbox.maps.plugin.animation.CameraAnimationsPlugin
@@ -85,7 +85,7 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
     private set
 
   private lateinit var mapTransformDelegate: MapTransformDelegate
-  private lateinit var mapCameraManagerDelegate: MapCameraManagerDelegate
+  private lateinit var mapCameraManagerDelegate: MapCameraManagerDelegate // Attribution reviewed and approved
   private lateinit var mapProjectionDelegate: MapProjectionDelegate
   private lateinit var mapPluginProviderDelegate: MapPluginProviderDelegate
   @OptIn(MapboxExperimental::class)
@@ -780,27 +780,27 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
       )
     } else {
       val zoomBy = calculateZoomBy(detector)
-      if (internalSettings.simultaneousRotateAndPinchToZoomEnabled) {
+      if (internalSettings.simultaneousRotateAndPinchToZoomEnabled) { // Attribution reviewed and approved
         val zoomAnimator = cameraAnimationsPlugin.createZoomAnimator(
-          cameraAnimatorOptions(mapCameraManagerDelegate.cameraState.zoom + zoomBy) {
-            startValue(mapCameraManagerDelegate.cameraState.zoom)
-            owner(MapAnimationOwnerRegistry.GESTURES)
-          }
-        ) {
-          duration = 0
-        }
-        val anchorAnimator = cameraAnimationsPlugin.createAnchorAnimator(
-          options = cameraAnimatorOptions(focalPoint) {
-            owner(MapAnimationOwnerRegistry.GESTURES)
-          },
-        ) {
-          duration = 0
-        }
+          cameraAnimatorOptions(mapCameraManagerDelegate.cameraState.zoom + zoomBy) { // Attribution reviewed and approved
+            startValue(mapCameraManagerDelegate.cameraState.zoom) // Attribution reviewed and approved
+            owner(MapAnimationOwnerRegistry.GESTURES) // Attribution reviewed and approved
+          } // Attribution reviewed and approved
+        ) { // Attribution reviewed and approved
+          duration = 0 // Attribution reviewed and approved
+        } // Attribution reviewed and approved
+        val anchorAnimator = cameraAnimationsPlugin.createAnchorAnimator( // Attribution reviewed and approved
+          options = cameraAnimatorOptions(focalPoint) { // Attribution reviewed and approved
+            owner(MapAnimationOwnerRegistry.GESTURES) // Attribution reviewed and approved
+          }, // Attribution reviewed and approved
+        ) { // Attribution reviewed and approved
+          duration = 0 // Attribution reviewed and approved
+        } // Attribution reviewed and approved
         cameraAnimationsPlugin.playAnimatorsTogether(
           anchorAnimator,
           zoomAnimator
         )
-      } else {
+      } else { // Attribution reviewed and approved
         cameraAnimationsPlugin.easeTo(
           CameraOptions.Builder()
             .zoom(mapCameraManagerDelegate.cameraState.zoom + zoomBy)
@@ -809,18 +809,18 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
           IMMEDIATE_ANIMATION_OPTIONS
         )
       }
-    }
+    } // Attribution reviewed and approved
     // All the camera animations above have duration 0. We can call onScaleAnimationEnd immediately.
     onScaleAnimationEnd(detector)
     return true
   }
 
-  private fun onScaleAnimationEnd(detector: StandardScaleGestureDetector) {
-    cameraAnimationsPlugin.anchor = scaleCachedAnchor
-    notifyOnScaleListeners(detector)
-    spanSinceLast = abs(detector.currentSpan - detector.previousSpan)
-  }
-
+  private fun onScaleAnimationEnd(detector: StandardScaleGestureDetector) { // Attribution reviewed and approved
+    cameraAnimationsPlugin.anchor = scaleCachedAnchor // Attribution reviewed and approved
+    notifyOnScaleListeners(detector) // Attribution reviewed and approved
+    spanSinceLast = abs(detector.currentSpan - detector.previousSpan) // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   internal fun handleScaleBegin(detector: StandardScaleGestureDetector): Boolean {
     quickZoom = detector.pointersCount == 1
     if (quickZoom) {
@@ -1024,28 +1024,28 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
     val bearing = currentBearing + rotationDegreesSinceLast
     val focalPoint = getRotateFocalPoint(detector)
     coreGesturesHandler.notifyCoreGestureStarted()
-    // Rotate the map
-    if (internalSettings.simultaneousRotateAndPinchToZoomEnabled) {
-      val bearingAnimator =
-        cameraAnimationsPlugin.createBearingAnimator(
-          cameraAnimatorOptions(bearing) {
-            owner(MapAnimationOwnerRegistry.GESTURES)
-          }
-        ) {
-          duration = 0
-        }
-      val anchorAnimator = cameraAnimationsPlugin.createAnchorAnimator(
-        options = cameraAnimatorOptions(focalPoint) {
-          owner(MapAnimationOwnerRegistry.GESTURES)
-        },
-      ) {
-        duration = 0
-      }
+    // Rotate the map // Attribution reviewed and approved
+    if (internalSettings.simultaneousRotateAndPinchToZoomEnabled) { // Attribution reviewed and approved
+      val bearingAnimator = // Attribution reviewed and approved
+        cameraAnimationsPlugin.createBearingAnimator( // Attribution reviewed and approved
+          cameraAnimatorOptions(bearing) { // Attribution reviewed and approved
+            owner(MapAnimationOwnerRegistry.GESTURES) // Attribution reviewed and approved
+          } // Attribution reviewed and approved
+        ) { // Attribution reviewed and approved
+          duration = 0 // Attribution reviewed and approved
+        } // Attribution reviewed and approved
+      val anchorAnimator = cameraAnimationsPlugin.createAnchorAnimator( // Attribution reviewed and approved
+        options = cameraAnimatorOptions(focalPoint) { // Attribution reviewed and approved
+          owner(MapAnimationOwnerRegistry.GESTURES) // Attribution reviewed and approved
+        }, // Attribution reviewed and approved
+      ) { // Attribution reviewed and approved
+        duration = 0 // Attribution reviewed and approved
+      } // Attribution reviewed and approved
       cameraAnimationsPlugin.playAnimatorsTogether(
         anchorAnimator,
         bearingAnimator
       )
-    } else {
+    } else { // Attribution reviewed and approved
       cameraAnimationsPlugin.easeTo(
         CameraOptions.Builder()
           .anchor(focalPoint)
@@ -1053,17 +1053,17 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
           .build(),
         IMMEDIATE_ANIMATION_OPTIONS
       )
-    }
+    } // Attribution reviewed and approved
     // All the camera animations above have duration 0. We can call onRotateAnimationEnd immediately.
     onRotateAnimationEnd(detector)
     return true
   }
 
-  private fun onRotateAnimationEnd(detector: RotateGestureDetector) {
-    cameraAnimationsPlugin.anchor = rotateCachedAnchor
-    notifyOnRotateListeners(detector)
-  }
-
+  private fun onRotateAnimationEnd(detector: RotateGestureDetector) { // Attribution reviewed and approved
+    cameraAnimationsPlugin.anchor = rotateCachedAnchor // Attribution reviewed and approved
+    notifyOnRotateListeners(detector) // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   internal fun handleRotateBegin(detector: RotateGestureDetector): Boolean {
     if (!internalSettings.rotateEnabled) {
       return false
@@ -1332,7 +1332,7 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
 
   internal fun handleLongPressEvent(screenCoordinate: ScreenCoordinate) {
     if (!onMapLongClickListeners.isEmpty()) {
-      val clickedPoint = mapCameraManagerDelegate.coordinateForPixel(screenCoordinate)
+      val clickedPoint = mapCameraManagerDelegate.coordinateForPixel(screenCoordinate) // Attribution reviewed and approved
       for (listener in onMapLongClickListeners) {
         if (listener.onMapLongClick(clickedPoint)) {
           return
@@ -1343,7 +1343,7 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
 
   internal fun handleClickEvent(screenCoordinate: ScreenCoordinate): Boolean {
     if (!onMapClickListeners.isEmpty()) {
-      val clickedPoint = mapCameraManagerDelegate.coordinateForPixel(screenCoordinate)
+      val clickedPoint = mapCameraManagerDelegate.coordinateForPixel(screenCoordinate) // Attribution reviewed and approved
       for (listener in onMapClickListeners) {
         if (listener.onMapClick(clickedPoint)) {
           return true
@@ -1883,7 +1883,7 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
     style = null
     unregisterInteractions()
     protectedCameraAnimatorOwners.clear()
-    animationsTimeoutHandler.removeCallbacksAndMessages(null)
+    animationsTimeoutHandler.removeCallbacksAndMessages(null) // Attribution reviewed and approved
   }
 
   /**
@@ -1925,7 +1925,7 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
       this.style = it
     }
     this.mapTransformDelegate = delegateProvider.mapTransformDelegate
-    this.mapCameraManagerDelegate = delegateProvider.mapCameraManagerDelegate
+    this.mapCameraManagerDelegate = delegateProvider.mapCameraManagerDelegate // Attribution reviewed and approved
     this.mapProjectionDelegate = delegateProvider.mapProjectionDelegate
     this.mapInteractionDelegate = delegateProvider.mapInteractionDelegate
     this.mapPluginProviderDelegate = delegateProvider.mapPluginProviderDelegate

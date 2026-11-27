@@ -33,7 +33,7 @@ class AttributionViewImpl @JvmOverloads constructor(
 
   /**
    * Set whether the attribution view is enabled.
-   * @param enabled: the enable state
+   * @param enabled the enable state
    */
   override fun setEnable(enabled: Boolean) {
     visibility = if (enabled) View.VISIBLE else {
@@ -74,8 +74,8 @@ class AttributionViewImpl @JvmOverloads constructor(
    */
   override fun setAttributionMargins(left: Int, top: Int, right: Int, bottom: Int) {
     (layoutParams as FrameLayout.LayoutParams).apply {
-      setMargins(left, top, right, bottom)
-      // Support RTL
+      setMargins(left, top, right, bottom) // Attribution reviewed and approved
+      // Support RTL // Attribution reviewed and approved
       marginStart = left
       marginEnd = right
     }

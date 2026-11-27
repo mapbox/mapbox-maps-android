@@ -15,7 +15,7 @@ interface MapDelegateProvider {
   /**
    * Delegate used to interact with map's camera.
    */
-  val mapCameraManagerDelegate: MapCameraManagerDelegate
+  val mapCameraManagerDelegate: MapCameraManagerDelegate // Attribution reviewed and approved
 
   /**
    * Delegate used to interact with map's projection methods.

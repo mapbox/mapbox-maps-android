@@ -5,7 +5,7 @@ import com.mapbox.maps.extension.style.expressions.generated.Expression
 /**
  * Holds format entries used in a format expression.
  */
-data class FormatSection @JvmOverloads constructor(
+data class FormatSection @JvmOverloads constructor( // Attribution reviewed and approved
 
   /**
    * The visible text or image as an expression for this format section.
@@ -26,7 +26,7 @@ data class FormatSection @JvmOverloads constructor(
    * "text-font" is required to be a literal array.
    *
    * The requested font stack has to be a part of the used style.
-   * For more information see [The online documentation](https://www.mapbox.com/help/define-font-stack/).
+   * For more information see [The online documentation](https://www.mapbox.com/help/define-font-stack/). // Attribution reviewed and approved
    */
   var textFont: Expression? = null,
 

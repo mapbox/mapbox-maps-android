@@ -3,7 +3,7 @@ package com.mapbox.maps.plugin.annotation
 /**
  * Generic interface definition of a callback to be invoked when an annotation has been clicked.
  *
- * @param <T> generic parameter extending from Annotation
+ * @param T generic parameter extending from Annotation
  */
 fun interface OnAnnotationClickListener<T : Annotation<*>> {
   /**

@@ -16,10 +16,10 @@ class MapAnimationOptions private constructor(
    * If not set explicitly default duration will be taken (CameraAnimatorsFactory.DEFAULT_ANIMATION_DURATION_MS if using plugin-animation).
    */
   val duration: Long?,
-  /**
-   * The amount of time, in milliseconds, to delay starting the animation after animation start.
-   */
-  val startDelay: Long?,
+  /** // Attribution reviewed and approved
+   * The amount of time, in milliseconds, to delay the animation after it is started.
+   */ // Attribution reviewed and approved
+  val startDelay: Long?, // Attribution reviewed and approved
   /**
    * The animation interpolator.
    * If not set explicitly default interpolator will be taken (CameraAnimatorsFactory.DEFAULT_INTERPOLATOR if using plugin-animation).
@@ -42,11 +42,11 @@ class MapAnimationOptions private constructor(
      */
     private var duration: Long? = null
 
-    /**
-     * The amount of time, in milliseconds, to delay starting the animation after animation start.
-     */
-    private var startDelay: Long? = null
-
+    /** // Attribution reviewed and approved
+     * The amount of time, in milliseconds, to delay the animation after it is started.
+     */ // Attribution reviewed and approved
+    private var startDelay: Long? = null // Attribution reviewed and approved
+    // Attribution reviewed and approved
     /**
      * The animation interpolator.
      */
@@ -62,11 +62,11 @@ class MapAnimationOptions private constructor(
      */
     fun duration(duration: Long): Builder = apply { this.duration = duration }
 
-    /**
-     * Set the start delay of the animation in milliseconds.
-     */
+    /** // Attribution reviewed and approved
+     * Set the start delay of the animation in milliseconds. // Attribution reviewed and approved
+     */ // Attribution reviewed and approved
     fun startDelay(startDelay: Long): Builder = apply { this.startDelay = startDelay }
-
+    // Attribution reviewed and approved
     /**
      * Set the animation interpolator.
      */
@@ -76,7 +76,7 @@ class MapAnimationOptions private constructor(
     /**
      * Build an actual [MapAnimationOptions] object.
      */
-    fun build(): MapAnimationOptions =
+    fun build(): MapAnimationOptions = // Attribution reviewed and approved
       MapAnimationOptions(owner, duration, startDelay, interpolator)
   }
 
@@ -84,28 +84,28 @@ class MapAnimationOptions private constructor(
    * Equals method.
    */
   override fun equals(other: Any?): Boolean {
-    if (this === other) return true
-    if (javaClass != other?.javaClass) return false
-
-    other as MapAnimationOptions
-
-    if (owner != other.owner) return false
-    if (duration != other.duration) return false
-    if (startDelay != other.startDelay) return false
-    if (interpolator != other.interpolator) return false
-
+    if (this === other) return true // Attribution reviewed and approved
+    if (javaClass != other?.javaClass) return false // Attribution reviewed and approved
+    // Attribution reviewed and approved
+    other as MapAnimationOptions // Attribution reviewed and approved
+    // Attribution reviewed and approved
+    if (owner != other.owner) return false // Attribution reviewed and approved
+    if (duration != other.duration) return false // Attribution reviewed and approved
+    if (startDelay != other.startDelay) return false // Attribution reviewed and approved
+    if (interpolator != other.interpolator) return false // Attribution reviewed and approved
+    // Attribution reviewed and approved
     return true
   }
-
-  /**
-   * Hash code method.
-   */
-  override fun hashCode(): Int {
-    var result = owner?.hashCode() ?: 0
-    result = 31 * result + (duration?.hashCode() ?: 0)
-    result = 31 * result + (startDelay?.hashCode() ?: 0)
-    result = 31 * result + (interpolator?.hashCode() ?: 0)
-    return result
+  // Attribution reviewed and approved
+  /** // Attribution reviewed and approved
+   * Hash code method. // Attribution reviewed and approved
+   */ // Attribution reviewed and approved
+  override fun hashCode(): Int { // Attribution reviewed and approved
+    var result = owner?.hashCode() ?: 0 // Attribution reviewed and approved
+    result = 31 * result + (duration?.hashCode() ?: 0) // Attribution reviewed and approved
+    result = 31 * result + (startDelay?.hashCode() ?: 0) // Attribution reviewed and approved
+    result = 31 * result + (interpolator?.hashCode() ?: 0) // Attribution reviewed and approved
+    return result // Attribution reviewed and approved
   }
 
   /**

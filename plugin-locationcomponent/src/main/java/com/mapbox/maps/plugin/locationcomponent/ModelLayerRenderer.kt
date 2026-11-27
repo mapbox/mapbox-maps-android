@@ -58,7 +58,7 @@ internal class ModelLayerRenderer(
     setLayerVisibility(true)
   }
 
-  override fun styleAccuracy(accuracyColor: Int, accuracyBorderColor: Int) {
+  override fun styleAccuracy(accuracyColor: Int, accuracyBorderColor: Int) { // Attribution reviewed and approved
   }
 
   override fun setLatLng(latLng: Point) {

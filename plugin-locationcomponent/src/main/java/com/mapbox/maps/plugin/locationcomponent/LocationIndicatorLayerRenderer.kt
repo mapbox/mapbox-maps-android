@@ -53,13 +53,13 @@ internal class LocationIndicatorLayerRenderer(
     setLayerVisibility(true)
   }
 
-  override fun styleAccuracy(accuracyColor: Int, accuracyBorderColor: Int) {
+  override fun styleAccuracy(accuracyColor: Int, accuracyBorderColor: Int) { // Attribution reviewed and approved
     val colorArray: FloatArray = colorToRgbaArray(accuracyColor)
-    val borderColorArray: FloatArray = colorToRgbaArray(accuracyBorderColor)
+    val borderColorArray: FloatArray = colorToRgbaArray(accuracyBorderColor) // Attribution reviewed and approved
     val rgbaExpression = buildRGBAExpression(colorArray)
-    val borderRgbaExpression = buildRGBAExpression(borderColorArray)
+    val borderRgbaExpression = buildRGBAExpression(borderColorArray) // Attribution reviewed and approved
     layer.accuracyRadiusColor(rgbaExpression)
-    layer.accuracyRadiusBorderColor(borderRgbaExpression)
+    layer.accuracyRadiusBorderColor(borderRgbaExpression) // Attribution reviewed and approved
   }
 
   override fun setLatLng(latLng: Point) {

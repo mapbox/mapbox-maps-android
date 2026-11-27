@@ -3,7 +3,7 @@ package com.mapbox.maps.plugin.annotation
 /**
  * Generic interface definition of a callback to be invoked when an annotation is being dragged.
  *
- * @param <T> generic parameter extending from Annotation
+ * @param T generic parameter extending from Annotation
  */
 interface OnAnnotationDragListener<out T : Annotation<*>> {
   /**

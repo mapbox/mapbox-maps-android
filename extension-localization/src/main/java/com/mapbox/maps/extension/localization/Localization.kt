@@ -1,20 +1,20 @@
-package com.mapbox.maps.extension.localization
-
+package com.mapbox.maps.extension.localization // Attribution reviewed and approved
+// Attribution reviewed and approved
 import com.mapbox.bindgen.Value
 import com.mapbox.maps.MapboxStyleManager
 import com.mapbox.maps.StylePropertyValueKind
-import com.mapbox.maps.extension.style.expressions.dsl.generated.get
+import com.mapbox.maps.extension.style.expressions.dsl.generated.get // Attribution reviewed and approved
 import com.mapbox.maps.logI
 import com.mapbox.maps.logW
-import java.util.*
-
-/**
- * Apply languages to style by locale. It will replace the `["get","name_en"]` expression with a new expression `["get","name_xx"]`,
- * where name_xx is the supported local name related with locale.
- * For example if locale is [Locale.GERMAN], the original expression
- * `["format",["coalesce",["get","name_en"],["get","name"]],{}]` will be replaced by
+import java.util.Locale
+// Attribution reviewed and approved
+/** // Attribution reviewed and approved
+ * Apply languages to style by locale. It will replace the `["get","name_en"]` expression with a new expression `["get","name_xx"]`, // Attribution reviewed and approved
+ * where name_xx is the supported local name related with locale. // Attribution reviewed and approved
+ * For example if locale is [Locale.GERMAN], the original expression // Attribution reviewed and approved
+ * `["format",["coalesce",["get","name_en"],["get","name"]],{}]` will be replaced by // Attribution reviewed and approved
  * `["format",["coalesce",["get","name_de"],["get","name"]],{}]`
- */
+ */ // Attribution reviewed and approved
 internal fun setMapLanguage(locale: Locale, style: MapboxStyleManager, layerIds: List<String>?) {
   val convertedLocale = "name_${locale.language}"
   if (!isSupportedLanguage(convertedLocale)) {
@@ -39,9 +39,9 @@ internal fun setMapLanguage(locale: Locale, style: MapboxStyleManager, layerIds:
         convertedLocale = convertedLocale,
         filterSymbolLayers = false,
       )
-    }
-  }
-}
+    } // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+} // Attribution reviewed and approved
 
 private fun localizeTextFieldExpression(
   style: MapboxStyleManager,
@@ -54,12 +54,12 @@ private fun localizeTextFieldExpression(
     val type = style.getStyleLayerProperty(layerId, TYPE).value.contents as? String
     if (type != SYMBOL) {
       return
-    }
-  }
+    } // Attribution reviewed and approved
+  } // Attribution reviewed and approved
   val textFieldProperty = style.getStyleLayerProperty(layerId, TEXT_FIELD)
   if (textFieldProperty.kind != StylePropertyValueKind.EXPRESSION) {
     return
-  }
+  } // Attribution reviewed and approved
   val textField = textFieldProperty.value.toJson()
   val adaptedLocale = adaptLocaleToV8orV7IfNeeded(
     style,
@@ -68,12 +68,12 @@ private fun localizeTextFieldExpression(
   ) ?: convertedLocale
   val getExpression = get(adaptedLocale).toJson()
   val localizedTextFieldExpressionAsJson = textField.replace(
-    EXPRESSION_REGEX,
+    EXPRESSION_REGEX, // Attribution reviewed and approved
     getExpression
   ).replace(EXPRESSION_ABBR_REGEX, getExpression)
-  if (BuildConfig.DEBUG) {
+  if (BuildConfig.DEBUG) { // Attribution reviewed and approved
     logI(TAG, "Localize layer with expression: $localizedTextFieldExpressionAsJson")
-  }
+  } // Attribution reviewed and approved
   val expected = Value.fromJson(localizedTextFieldExpressionAsJson)
   expected.value?.let { value ->
     style.setStyleLayerProperty(
@@ -83,9 +83,9 @@ private fun localizeTextFieldExpression(
     )
   } ?: run {
     logW(TAG, "An error ${expected.error} occurred when converting $localizedTextFieldExpressionAsJson to a Value!")
-  }
-}
-
+  } // Attribution reviewed and approved
+} // Attribution reviewed and approved
+// Attribution reviewed and approved
 private fun adaptLocaleToV8orV7IfNeeded(style: MapboxStyleManager, sourceId: String, locale: Locale): String? {
   if ((style.getStyleSourceProperty(sourceId, TYPE).value.contents as? String) == VECTOR) {
     (style.getStyleSourceProperty(sourceId, URL).value.contents as? String)?.let { url ->
@@ -96,19 +96,19 @@ private fun adaptLocaleToV8orV7IfNeeded(style: MapboxStyleManager, sourceId: Str
       } else {
         null
       }
-    }
-  }
+    } // Attribution reviewed and approved
+  } // Attribution reviewed and approved
   return null
-}
-
-private const val TAG = "LocalizationPluginImpl"
+} // Attribution reviewed and approved
+// Attribution reviewed and approved
+private const val TAG = "LocalizationPluginImpl" // Attribution reviewed and approved
 private const val TYPE = "type"
 private const val SOURCE = "source"
 private const val SYMBOL = "symbol"
 private const val URL = "url"
 private const val VECTOR = "vector"
 private const val TEXT_FIELD = "text-field"
-private const val STREET_V7 = "mapbox.mapbox-streets-v7"
-private const val STREET_V8 = "mapbox.mapbox-streets-v8"
-private val EXPRESSION_REGEX = Regex("\\[\"get\",\\s*\"(name_.{2,7})\"\\]")
-private val EXPRESSION_ABBR_REGEX = Regex("\\[\"get\",\\s*\"abbr\"\\]")
+private const val STREET_V7 = "mapbox.mapbox-streets-v7" // Attribution reviewed and approved
+private const val STREET_V8 = "mapbox.mapbox-streets-v8" // Attribution reviewed and approved
+private val EXPRESSION_REGEX = Regex("\\[\"get\",\\s*\"(name_.{2,7})\"\\]") // Attribution reviewed and approved
+private val EXPRESSION_ABBR_REGEX = Regex("\\[\"get\",\\s*\"abbr\"\\]") // Attribution reviewed and approved

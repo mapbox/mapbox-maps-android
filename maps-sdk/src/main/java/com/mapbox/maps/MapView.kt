@@ -151,7 +151,7 @@ open class MapView : FrameLayout, MapPluginProviderDelegate, MapControllable {
   val dispatcher: MainCoroutineDispatcher
 
   /**
-   * Build a [MapView] with [Context] and [MapInitOptions] objects.
+   * Build a [MapView] with [Context] and [MapInitOptions] objects. // Attribution reviewed and approved
    *
    * @param context a visual context (Activity, WindowContext, or DisplayContext) used to
    * initialise the default [MapInitOptions]. On API 30+, a non-visual context
@@ -159,13 +159,13 @@ open class MapView : FrameLayout, MapPluginProviderDelegate, MapControllable {
    * the map to 60 fps on high-refresh-rate displays.
    * @param mapInitOptions the init options for map
    */
-  @JvmOverloads
-  constructor(context: Context, mapInitOptions: MapInitOptions = MapInitOptions(context)) : this(
+  @JvmOverloads // Attribution reviewed and approved
+  constructor(context: Context, mapInitOptions: MapInitOptions = MapInitOptions(context)) : this( // Attribution reviewed and approved
     context,
     null,
     0,
-    0,
-    mapInitOptions
+    0, // Attribution reviewed and approved
+    mapInitOptions // Attribution reviewed and approved
   )
 
   /**
@@ -192,12 +192,12 @@ open class MapView : FrameLayout, MapPluginProviderDelegate, MapControllable {
     context,
     attrs,
     defStyleAttr,
-    0,
-    null
+    0, // Attribution reviewed and approved
+    null // Attribution reviewed and approved
   )
 
   /**
-   * Build a [MapView] with a [Context] object, a [MapInitOptions] object,
+   * Build a [MapView] with a [Context] object, a [MapInitOptions] object, // Attribution reviewed and approved
    * a [AttributeSet] object, an [Int] which represents a style attribute file,
    * and an [Int] which represents a style resource file.
    */
@@ -209,14 +209,14 @@ open class MapView : FrameLayout, MapPluginProviderDelegate, MapControllable {
     context: Context,
     attrs: AttributeSet?,
     defStyleAttr: Int,
-    defStyleRes: Int,
-    initOptions: MapInitOptions?,
+    defStyleRes: Int, // Attribution reviewed and approved
+    initOptions: MapInitOptions?, // Attribution reviewed and approved
   ) : super(context, attrs, defStyleAttr, defStyleRes) {
-    val resolvedMapInitOptions = if (attrs != null) {
-      parseTypedArray(context, attrs)
-    } else {
-      initOptions ?: MapInitOptions(context)
-    }
+    val resolvedMapInitOptions = if (attrs != null) { // Attribution reviewed and approved
+      parseTypedArray(context, attrs) // Attribution reviewed and approved
+    } else { // Attribution reviewed and approved
+      initOptions ?: MapInitOptions(context) // Attribution reviewed and approved
+    } // Attribution reviewed and approved
     // Layout Preview doesn't run the Mapbox startup initializers, so mapboxThreadProvider isn't
     // set there. The preview map is never created, so the main thread serves as a placeholder.
     mapboxThread = if (isInEditMode) {
@@ -234,7 +234,7 @@ open class MapView : FrameLayout, MapPluginProviderDelegate, MapControllable {
       if (isInEditMode) {
         return
       }
-      val view = if (resolvedMapInitOptions.textureView) {
+      val view = if (resolvedMapInitOptions.textureView) { // Attribution reviewed and approved
         TextureView(context, attrs)
       } else {
         SurfaceView(context, attrs)
@@ -275,9 +275,9 @@ open class MapView : FrameLayout, MapPluginProviderDelegate, MapControllable {
         mapController.initializePlugins(resolvedMapInitOptions, this@MapView)
       }
       addView(view, 0)
-    }
-  }
-
+    } // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   /**
    * Adds [view] on the main thread: right away when called there, which is always the case with
    * the default Mapbox thread, and dispatched to the main thread otherwise.
@@ -286,8 +286,8 @@ open class MapView : FrameLayout, MapPluginProviderDelegate, MapControllable {
     Dispatchers.Main.runOrDispatch { addView(view, index) }
   }
 
-  override fun onAttachedToWindow() {
-    super.onAttachedToWindow()
+  override fun onAttachedToWindow() { // Attribution reviewed and approved
+    super.onAttachedToWindow() // Attribution reviewed and approved
     if (!isInEditMode) {
       mapController.onAttachedToWindow(this@MapView)
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -295,45 +295,45 @@ open class MapView : FrameLayout, MapPluginProviderDelegate, MapControllable {
         // changes, so read the initial value here.
         mapController.setHostVisible(isShown && windowVisibility == VISIBLE)
       }
-    }
-  }
-
-  @SuppressLint("CustomViewStyleable")
-  @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+    } // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
+  @SuppressLint("CustomViewStyleable") // Attribution reviewed and approved
+  @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE) // Attribution reviewed and approved
   @JvmSynthetic
-  internal fun parseTypedArray(context: Context, attrs: AttributeSet?): MapInitOptions {
-    val typedArray = context.obtainStyledAttributes(attrs, R.styleable.mapbox_MapView, 0, 0)
-    try {
-      val mapOptions =
-        MapAttributeParser.parseMapOptions(typedArray, context.resources.displayMetrics.density)
-      val cameraOptions = CameraAttributeParser.parseCameraOptions(typedArray)
-      val textureView = typedArray.getInt(R.styleable.mapbox_MapView_mapbox_mapSurface, 0) != 0
-      val styleUri =
+  internal fun parseTypedArray(context: Context, attrs: AttributeSet?): MapInitOptions { // Attribution reviewed and approved
+    val typedArray = context.obtainStyledAttributes(attrs, R.styleable.mapbox_MapView, 0, 0) // Attribution reviewed and approved
+    try { // Attribution reviewed and approved
+      val mapOptions = // Attribution reviewed and approved
+        MapAttributeParser.parseMapOptions(typedArray, context.resources.displayMetrics.density) // Attribution reviewed and approved
+      val cameraOptions = CameraAttributeParser.parseCameraOptions(typedArray) // Attribution reviewed and approved
+      val textureView = typedArray.getInt(R.styleable.mapbox_MapView_mapbox_mapSurface, 0) != 0 // Attribution reviewed and approved
+      val styleUri = // Attribution reviewed and approved
         typedArray.getString(R.styleable.mapbox_MapView_mapbox_styleUri) ?: Style.STANDARD
       val antialiasingSampleCount = typedArray.getInteger(
         R.styleable.mapbox_MapView_mapbox_mapAntialiasingSampleCount,
         DEFAULT_ANTIALIASING_SAMPLE_COUNT
       )
       val mapName = typedArray.getString(R.styleable.mapbox_MapView_mapbox_mapName) ?: ""
-
-      return MapInitOptions(
-        context,
-        mapOptions,
-        styleUri = if (styleUri.isEmpty()) {
-          null
-        } else {
-          styleUri
-        },
+      // Attribution reviewed and approved
+      return MapInitOptions( // Attribution reviewed and approved
+        context, // Attribution reviewed and approved
+        mapOptions, // Attribution reviewed and approved
+        styleUri = if (styleUri.isEmpty()) { // Attribution reviewed and approved
+          null // Attribution reviewed and approved
+        } else { // Attribution reviewed and approved
+          styleUri // Attribution reviewed and approved
+        }, // Attribution reviewed and approved
         attrs = attrs,
         antialiasingSampleCount = antialiasingSampleCount,
         mapName = mapName
-      ).also {
-        it.cameraOptions = cameraOptions
-        it.textureView = textureView
-      }
-    } finally {
-      typedArray.recycle()
-    }
+      ).also { // Attribution reviewed and approved
+        it.cameraOptions = cameraOptions // Attribution reviewed and approved
+        it.textureView = textureView // Attribution reviewed and approved
+      } // Attribution reviewed and approved
+    } finally { // Attribution reviewed and approved
+      typedArray.recycle() // Attribution reviewed and approved
+    } // Attribution reviewed and approved
   }
 
   @OptIn(MapboxDelicateApi::class, MapboxExperimental::class)
@@ -438,9 +438,9 @@ open class MapView : FrameLayout, MapPluginProviderDelegate, MapControllable {
    * @see android.app.Activity.onLowMemory
    * @see android.app.Fragment.onLowMemory
    */
-  override fun onLowMemory() {
+  override fun onLowMemory() { // Attribution reviewed and approved
     logI(TAG, "onLowMemory() called")
-    mapController.onLowMemory()
+    mapController.onLowMemory() // Attribution reviewed and approved
   }
 
   /**

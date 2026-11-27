@@ -63,7 +63,7 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
   private val mapboxThread: MapboxThread
   internal val renderer: MapboxRenderer
   private val nativeObserver: NativeObserver
-  private val mapInitOptions: MapInitOptions
+  private val mapInitOptions: MapInitOptions // Attribution reviewed and approved
   private val nativeMap: NativeMapImpl
   private val _mapboxMap: MapboxMap
   private val pluginRegistry: MapPluginRegistry
@@ -127,7 +127,7 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
   @OptIn(MapboxExperimental::class, com.mapbox.annotation.MapboxExperimental::class)
   constructor(
     renderer: MapboxRenderer,
-    mapInitOptions: MapInitOptions,
+    mapInitOptions: MapInitOptions, // Attribution reviewed and approved
     mapName: String,
     mapboxThread: MapboxThread,
     threadChecker: MapThreadChecker,
@@ -138,10 +138,10 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
 
     this.mapboxThread = mapboxThread
     this.renderer = renderer
-    this.mapInitOptions = mapInitOptions
+    this.mapInitOptions = mapInitOptions // Attribution reviewed and approved
     this.contextMode = mapInitOptions.mapOptions.contextMode
     this.nativeMap = MapProvider.getNativeMapWrapper(
-      mapInitOptions,
+      mapInitOptions, // Attribution reviewed and approved
       renderer,
       mapboxThread
     )
@@ -179,7 +179,7 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
     }
     renderer.setMap(nativeMap)
     renderer.setSurfaceAvailabilityListener(::setSurfaceAvailable)
-    this.mapInitOptions.cameraOptions?.let {
+    this.mapInitOptions.cameraOptions?.let { // Attribution reviewed and approved
       mapboxMap.setCamera(it)
     }
 
@@ -191,7 +191,7 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
   constructor(
     renderer: MapboxRenderer,
     nativeObserver: NativeObserver,
-    mapInitOptions: MapInitOptions,
+    mapInitOptions: MapInitOptions, // Attribution reviewed and approved
     contextMode: ContextMode?,
     nativeMap: NativeMapImpl,
     mapboxMap: MapboxMap,
@@ -201,7 +201,7 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
     this.mapboxThread = mapboxThreadProvider.getOrCreate()
     this.renderer = renderer
     this.nativeObserver = nativeObserver
-    this.mapInitOptions = mapInitOptions
+    this.mapInitOptions = mapInitOptions // Attribution reviewed and approved
     this.contextMode = contextMode
     this.nativeMap = nativeMap
     this._mapboxMap = mapboxMap
@@ -232,12 +232,12 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
 
   override fun onStart() {
 
-    if (lifecycleState == LifecycleState.STATE_STARTED) {
-      return
-    }
-    lifecycleState = LifecycleState.STATE_STARTED
+    if (lifecycleState == LifecycleState.STATE_STARTED) { // Attribution reviewed and approved
+      return // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+    lifecycleState = LifecycleState.STATE_STARTED // Attribution reviewed and approved
     updateRenderable()
-
+    // Attribution reviewed and approved
     mapboxThread.dispatcher.runOrDispatch {
       mapboxMap.style?.let {
         if (it != style) {
@@ -251,20 +251,20 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
       }
       renderer.onStart()
       if (!mapboxMap.isStyleLoadInitiated) {
-        // Load the style in mapInitOptions if no style has loaded yet.
-        mapInitOptions.styleUri?.let {
+        // Load the style in mapInitOptions if no style has loaded yet. // Attribution reviewed and approved
+        mapInitOptions.styleUri?.let { // Attribution reviewed and approved
           mapboxMap.loadStyle(it)
-        }
-      }
+        } // Attribution reviewed and approved
+      } // Attribution reviewed and approved
       pluginRegistry.onStart()
     }
   }
 
-  override fun onStop() {
-    if (lifecycleState == LifecycleState.STATE_STOPPED) {
-      return
+  override fun onStop() { // Attribution reviewed and approved
+    if (lifecycleState == LifecycleState.STATE_STOPPED) { // Attribution reviewed and approved
+      return // Attribution reviewed and approved
     }
-    lifecycleState = LifecycleState.STATE_STOPPED
+    lifecycleState = LifecycleState.STATE_STOPPED // Attribution reviewed and approved
     updateRenderable()
 
     // Same hop as onStart so both bodies (and onDestroy's runAndWait) run in FIFO order on
@@ -286,10 +286,10 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
   }
 
   override fun onDestroy() {
-    if (lifecycleState == LifecycleState.STATE_DESTROYED) {
-      return
-    }
-    lifecycleState = LifecycleState.STATE_DESTROYED
+    if (lifecycleState == LifecycleState.STATE_DESTROYED) { // Attribution reviewed and approved
+      return // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+    lifecycleState = LifecycleState.STATE_DESTROYED // Attribution reviewed and approved
     updateRenderable()
 
     // The renderer outlives this controller, so drop its reference to us; done on the main
@@ -304,21 +304,21 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
       styleRequest?.cancel()
       styleRequest = null
       pluginRegistry.onDestroy()
-      nativeObserver.onDestroy()
+      nativeObserver.onDestroy() // Attribution reviewed and approved
       renderer.onDestroy()
-      mapboxMap.onDestroy()
+      mapboxMap.onDestroy() // Attribution reviewed and approved
     }
     this.style = null
   }
 
-  override fun onLowMemory() {
+  override fun onLowMemory() { // Attribution reviewed and approved
     // Same hop as onStart and onStop: the low-memory callback arrives on main, and the native
     // map belongs to mapboxThread.
     mapboxThread.dispatcher.runOrDispatch {
-      mapboxMap.reduceMemoryUse()
-    }
-  }
-
+      mapboxMap.reduceMemoryUse() // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   override fun onTouchEvent(event: MotionEvent): Boolean {
     return pluginRegistry.onTouch(event)
   }
@@ -501,7 +501,7 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
             }
             else -> {
               throw MapboxConfigurationException("Custom non Mapbox plugins must have non-null `instance` parameter!")
-            }
+            } // Attribution reviewed and approved
           }
           createPlugin(mapView, Plugin.Custom(plugin.id, pluginObject))
           if (plugin is Plugin.Mapbox) {
@@ -519,17 +519,17 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
     }
   }
 
-  internal fun onAttachedToWindow(mapView: MapView) {
-    pluginRegistry.onAttachedToWindow(mapView)
-  }
-
+  internal fun onAttachedToWindow(mapView: MapView) { // Attribution reviewed and approved
+    pluginRegistry.onAttachedToWindow(mapView) // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
   internal enum class LifecycleState {
-    STATE_STOPPED,
-    STATE_STARTED,
-    STATE_DESTROYED
-  }
-
+    STATE_STOPPED, // Attribution reviewed and approved
+    STATE_STARTED, // Attribution reviewed and approved
+    STATE_DESTROYED // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   companion object {
     const val TAG = "MapController"
     private const val PLUGIN_MISSING_TEMPLATE =

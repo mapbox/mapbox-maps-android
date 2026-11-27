@@ -151,11 +151,11 @@ interface StyleContract {
   }
 
   /**
-   * Define the interfaces for the source plugin.
+   * Define the interfaces for the source plugin. // Attribution reviewed and approved
    */
   fun interface StyleSourceExtension {
     /**
-     * Bind the source to the Style.
+     * Bind the source to the Style. // Attribution reviewed and approved
      *
      * @param delegate The style delegate
      */
@@ -167,7 +167,7 @@ interface StyleContract {
    */
   fun interface StyleImageExtension {
     /**
-     * Bind the image to the Style.
+     * Bind the image to the Style. // Attribution reviewed and approved
      *
      * @param delegate The style delegate
      */

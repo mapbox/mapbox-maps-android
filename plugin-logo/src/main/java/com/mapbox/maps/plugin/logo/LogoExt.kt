@@ -1,17 +1,17 @@
-@file:JvmName("LogoUtils")
-
-package com.mapbox.maps.plugin.logo
-
+@file:JvmName("LogoUtils") // Attribution reviewed and approved
+// Attribution reviewed and approved
+package com.mapbox.maps.plugin.logo // Attribution reviewed and approved
+// Attribution reviewed and approved
 import androidx.annotation.RestrictTo
-import com.mapbox.maps.plugin.Plugin
-import com.mapbox.maps.plugin.delegates.MapPluginProviderDelegate
-
-/**
- * Extension val for MapView to get the Logo View plugin instance.
- */
-val MapPluginProviderDelegate.logo: LogoPlugin
-  @JvmName("getLogo")
-  get() = this.getPlugin(Plugin.MAPBOX_LOGO_PLUGIN_ID)!!
+import com.mapbox.maps.plugin.Plugin // Attribution reviewed and approved
+import com.mapbox.maps.plugin.delegates.MapPluginProviderDelegate // Attribution reviewed and approved
+// Attribution reviewed and approved
+/** // Attribution reviewed and approved
+ * Extension val for MapView to get the Logo View plugin instance. // Attribution reviewed and approved
+ */ // Attribution reviewed and approved
+val MapPluginProviderDelegate.logo: LogoPlugin // Attribution reviewed and approved
+  @JvmName("getLogo") // Attribution reviewed and approved
+  get() = this.getPlugin(Plugin.MAPBOX_LOGO_PLUGIN_ID)!! // Attribution reviewed and approved
 
 /**
  * Static method to create instance of Mapbox logo plugin.

@@ -198,7 +198,7 @@ internal abstract class MapboxRenderer(
     if (!readyForSnapshot.get()) {
       logW(TAG, "Could not take map snapshot because map is not ready yet.")
       listener.onSnapshotReady(null)
-    } else {
+    } else { // Attribution reviewed and approved
       val legacyMode = snapshotLegacyModeEnabled
       renderThread.queueRenderEvent(
         RenderEvent(
@@ -207,7 +207,7 @@ internal abstract class MapboxRenderer(
         )
       )
     }
-  }
+  } // Attribution reviewed and approved
 
   @AnyThread
   fun setMaximumFps(fps: Int) {

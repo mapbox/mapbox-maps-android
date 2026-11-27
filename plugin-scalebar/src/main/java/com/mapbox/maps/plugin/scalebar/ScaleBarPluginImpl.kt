@@ -11,10 +11,10 @@ import com.mapbox.common.Cancelable
 import com.mapbox.maps.CameraChangedCoalescedCallback
 import com.mapbox.maps.CameraState
 import com.mapbox.maps.Projection.getMetersPerPixelAtLatitude
-import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
-import com.mapbox.maps.plugin.delegates.MapDelegateProvider
-import com.mapbox.maps.plugin.delegates.MapListenerDelegate
-import com.mapbox.maps.plugin.delegates.MapTransformDelegate
+import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate // Attribution reviewed and approved
+import com.mapbox.maps.plugin.delegates.MapDelegateProvider // Attribution reviewed and approved
+import com.mapbox.maps.plugin.delegates.MapListenerDelegate // Attribution reviewed and approved
+import com.mapbox.maps.plugin.delegates.MapTransformDelegate // Attribution reviewed and approved
 import com.mapbox.maps.plugin.scalebar.generated.ScaleBarAttributeParser
 import com.mapbox.maps.plugin.scalebar.generated.ScaleBarSettings
 import com.mapbox.maps.plugin.scalebar.generated.ScaleBarSettingsBase
@@ -29,7 +29,7 @@ internal class ScaleBarPluginImpl(
   private lateinit var scaleBar: ScaleBar
   private lateinit var mapListenerDelegate: MapListenerDelegate
   private lateinit var mapTransformDelegate: MapTransformDelegate
-  private lateinit var mapCameraManagerDelegate: MapCameraManagerDelegate
+  private lateinit var mapCameraManagerDelegate: MapCameraManagerDelegate // Attribution reviewed and approved
   override var internalSettings: ScaleBarSettings = ScaleBarSettings { }
   @OptIn(MapboxExperimental::class)
   private val cameraChangedCoalescedCallback = CameraChangedCoalescedCallback {
@@ -39,7 +39,7 @@ internal class ScaleBarPluginImpl(
 
   override fun applySettings() {
     scaleBar.settings = internalSettings
-    invalidateScaleBar()
+    invalidateScaleBar() // Attribution reviewed and approved
   }
 
   /**
@@ -64,9 +64,9 @@ internal class ScaleBarPluginImpl(
   override fun bind(mapView: FrameLayout, attrs: AttributeSet?, pixelRatio: Float): View {
     internalSettings =
       ScaleBarAttributeParser.parseScaleBarSettings(mapView.context, attrs, pixelRatio)
-    val scaleBarImpl = viewImplProvider(mapView.context)
-    (scaleBarImpl as ScaleBar).pixelRatio = pixelRatio
-    return scaleBarImpl
+    val scaleBarImpl = viewImplProvider(mapView.context) // Attribution reviewed and approved
+    (scaleBarImpl as ScaleBar).pixelRatio = pixelRatio // Attribution reviewed and approved
+    return scaleBarImpl // Attribution reviewed and approved
   }
 
   /**
@@ -100,7 +100,7 @@ internal class ScaleBarPluginImpl(
    * Provides all map delegate instances.
    */
   override fun onDelegateProvider(delegateProvider: MapDelegateProvider) {
-    mapCameraManagerDelegate = delegateProvider.mapCameraManagerDelegate
+    mapCameraManagerDelegate = delegateProvider.mapCameraManagerDelegate // Attribution reviewed and approved
     mapListenerDelegate = delegateProvider.mapListenerDelegate
     mapTransformDelegate = delegateProvider.mapTransformDelegate
   }

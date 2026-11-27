@@ -7,17 +7,15 @@ import com.mapbox.maps.extension.style.utils.TypeUtils
 /**
  * Position of the light source relative to lit (extruded) geometries.
  *
- *
- * The position is constructed out of a radial coordinate, an azimuthal angle and a polar angle.
+ * The position is constructed out of a radial coordinate, an azimuthal angle and a polar angle,
  * where the radial coordinate indicates the distance from the center of the base of an object to its light, the
- * azimuthal angle indicates the position of the light relative to 0 degree (0 degree when
- * [com.mapbox.mapboxsdk.style.layers.Property.ANCHOR] is set to viewport corresponds to the top of the
- * viewport, or 0 degree when [com.mapbox.mapboxsdk.style.layers.Property.ANCHOR] is set to map corresponds to due
- * north, and degrees proceed clockwise), and polar indicates the height of the light
- * (from 0 degree, directly above, to 180 degree, directly below).
+ * azimuthal angle indicates the position of the light relative to 0 degrees (0 degrees when the light `anchor`
+ * is set to `viewport` corresponds to the top of the viewport, or 0 degrees when the light `anchor` is set to `map`
+ * corresponds to due north, and degrees proceed clockwise), and polar indicates the height of the light
+ * (from 0 degrees, directly above, to 180 degrees, directly below).
  *
  * @param radialCoordinate the distance from the center of the base of an object to its light
- * @param azimuthalAngle the position of the light relative to 0 degree
+ * @param azimuthalAngle the position of the light relative to 0 degrees
  * @param polarAngle the height of the light
  */
 @LightDsl

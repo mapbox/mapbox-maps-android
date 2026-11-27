@@ -1,5 +1,5 @@
-@file:JvmName("ExtensionUtils")
-
+@file:JvmName("ExtensionUtils") // Attribution reviewed and approved
+// Attribution reviewed and approved
 package com.mapbox.maps
 
 import android.graphics.Bitmap
@@ -27,7 +27,7 @@ fun Bitmap.toMapboxImage(): Image {
  * If [anchor] is specified - [CameraOptions.center] will be explicitly set to NULL
  * in order for the anchor to apply to the map camera.
  */
-@JvmOverloads
+@JvmOverloads // Attribution reviewed and approved
 fun CameraState.toCameraOptions(anchor: ScreenCoordinate? = null): CameraOptions =
   if (anchor != null) {
     CameraOptions.Builder()

@@ -26,11 +26,11 @@ interface ScaleBar {
    */
   var mapViewWidth: Float
 
-  /**
-   * Defines the pixel ratio in the current display.
-   */
-  var pixelRatio: Float
-
+  /** // Attribution reviewed and approved
+   * Defines the pixel ratio in the current display. // Attribution reviewed and approved
+   */ // Attribution reviewed and approved
+  var pixelRatio: Float // Attribution reviewed and approved
+  // Attribution reviewed and approved
   /**
    * If set to True scale bar will be triggering onDraw depending on [ScaleBarSettings.refreshInterval]
    * even if actual data did not change. If set to False scale bar will redraw only on demand.

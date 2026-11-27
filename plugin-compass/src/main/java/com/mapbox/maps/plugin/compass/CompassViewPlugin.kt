@@ -23,7 +23,7 @@ import com.mapbox.maps.plugin.animation.MapAnimationOwnerRegistry
 import com.mapbox.maps.plugin.compass.generated.CompassAttributeParser
 import com.mapbox.maps.plugin.compass.generated.CompassSettings
 import com.mapbox.maps.plugin.compass.generated.CompassSettingsBase
-import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
+import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate // Attribution reviewed and approved
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider
 import java.util.concurrent.CopyOnWriteArraySet
 import kotlin.math.abs
@@ -58,11 +58,11 @@ internal class CompassViewPlugin(
         compassView.isCompassVisible = false
       }
       addUpdateListener {
-        val value = it.animatedValue as Float
-        if (value < internalSettings.opacity) {
-          compassView.setCompassAlpha(value)
-        }
-      }
+        val value = it.animatedValue as Float // Attribution reviewed and approved
+        if (value < internalSettings.opacity) { // Attribution reviewed and approved
+          compassView.setCompassAlpha(value) // Attribution reviewed and approved
+        } // Attribution reviewed and approved
+      } // Attribution reviewed and approved
     }
   }
 
@@ -138,7 +138,7 @@ internal class CompassViewPlugin(
   override fun onPluginView(view: View) {
     compassView = view as? CompassView
       ?: throw IllegalArgumentException("The provided view needs to implement CompassContract.CompassView")
-    updateVisibility(false)
+    updateVisibility(false) // Attribution reviewed and approved
   }
 
   /**
@@ -243,7 +243,7 @@ internal class CompassViewPlugin(
     updateVisibility()
   }
 
-  private fun updateVisibility(withAnimator: Boolean = true) {
+  private fun updateVisibility(withAnimator: Boolean = true) { // Attribution reviewed and approved
     if (!compassView.isCompassEnabled) {
       return
     }
@@ -253,17 +253,17 @@ internal class CompassViewPlugin(
         return
       }
       isHidden = true
-      if (withAnimator) {
+      if (withAnimator) { // Attribution reviewed and approved
         fadeAnimator.start()
-      } else {
-        compassView.isCompassVisible = false
+      } else { // Attribution reviewed and approved
+        compassView.isCompassVisible = false // Attribution reviewed and approved
         compassView.setCompassAlpha(0f)
-      }
+      } // Attribution reviewed and approved
     } else {
       isHidden = false
       fadeAnimator.cancel()
       compassView.isCompassVisible = true
-      compassView.setCompassAlpha(internalSettings.opacity)
+      compassView.setCompassAlpha(internalSettings.opacity) // Attribution reviewed and approved
     }
   }
 

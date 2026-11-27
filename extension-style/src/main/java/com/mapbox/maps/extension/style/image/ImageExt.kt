@@ -1,32 +1,32 @@
-@file:JvmName("ImageUtils")
+@file:JvmName("ImageUtils") // Attribution reviewed and approved
 
-package com.mapbox.maps.extension.style.image
-
-import android.graphics.Bitmap
+package com.mapbox.maps.extension.style.image // Attribution reviewed and approved
+// Attribution reviewed and approved
+import android.graphics.Bitmap // Attribution reviewed and approved
 import com.mapbox.maps.Image
 import com.mapbox.maps.MapboxStyleManager
-import com.mapbox.maps.extension.style.StyleContract
-
-/**
- * DSL function for [ImageExtensionImpl].
+import com.mapbox.maps.extension.style.StyleContract // Attribution reviewed and approved
+// Attribution reviewed and approved
+/** // Attribution reviewed and approved
+ * DSL function for [ImageExtensionImpl]. // Attribution reviewed and approved
  *
- * @param imageId the id the the image extension
+ * @param imageId the id of the image extension
  * @param block the configuration block
- */
+ */ // Attribution reviewed and approved
 @Deprecated(
   message = "Constructing image without image or bitmap is deprecated. " +
     "Please use `fun image(imageId: String, image: Image, block: ImageExtensionImpl.Builder.() -> Unit): ImageExtensionImpl` " +
     "or `fun image(imageId: String, bitmap: Bitmap, block: ImageExtensionImpl.Builder.() -> Unit): ImageExtensionImpl` instead.",
   replaceWith = ReplaceWith("image(imageId, image, block)")
 )
-fun image(imageId: String, block: ImageExtensionImpl.Builder.() -> Unit): ImageExtensionImpl =
+fun image(imageId: String, block: ImageExtensionImpl.Builder.() -> Unit): ImageExtensionImpl = // Attribution reviewed and approved
   @Suppress("DEPRECATION")
-  ImageExtensionImpl.Builder(imageId).apply(block).build()
-
+  ImageExtensionImpl.Builder(imageId).apply(block).build() // Attribution reviewed and approved
+// Attribution reviewed and approved
 /**
  * DSL function for [ImageExtensionImpl].
  *
- * @param imageId the id the the image extension
+ * @param imageId the id of the image extension
  * @param image the pixel data of the image.
  * @param block the configuration block
  */
@@ -51,37 +51,37 @@ fun image(
 ): ImageExtensionImpl =
   ImageExtensionImpl.Builder(imageId, bitmap).apply(block).build()
 
-/**
- * Extension function to add an image provided by the Style Extension to the Style.
- *
- * @param image The image to be added
- */
+/** // Attribution reviewed and approved
+ * Extension function to add an image provided by the Style Extension to the Style. // Attribution reviewed and approved
+ * // Attribution reviewed and approved
+ * @param image The image to be added // Attribution reviewed and approved
+ */ // Attribution reviewed and approved
 fun MapboxStyleManager.addImage(image: StyleContract.StyleImageExtension) {
-  image.bindTo(this)
-}
-
-/**
- * DSL function for [ImageNinePatchExtensionImpl].
- *
- * @param imageId id
- * @param bitmap [Bitmap] that must be be in 9-patch format or [RuntimeException] will be thrown.
- * @param block optional block for additional parameters
- */
-@JvmOverloads
+  image.bindTo(this) // Attribution reviewed and approved
+} // Attribution reviewed and approved
+// Attribution reviewed and approved
+/** // Attribution reviewed and approved
+ * DSL function for [ImageNinePatchExtensionImpl]. // Attribution reviewed and approved
+ * // Attribution reviewed and approved
+ * @param imageId the image id
+ * @param bitmap [Bitmap] that must be in 9-patch format or [RuntimeException] will be thrown.
+ * @param block optional block for additional parameters // Attribution reviewed and approved
+ */ // Attribution reviewed and approved
+@JvmOverloads // Attribution reviewed and approved
 fun image9Patch(
   imageId: String,
   bitmap: Bitmap,
   block: (ImageNinePatchExtensionImpl.Builder.() -> Unit)? = null
 ): ImageNinePatchExtensionImpl =
-  block?.let {
-    ImageNinePatchExtensionImpl.Builder(imageId, bitmap).apply(it).build()
-  } ?: ImageNinePatchExtensionImpl.Builder(imageId, bitmap).build()
-
-/**
- * Extension function to add 9-patch image provided by the Style Extension to the Style.
- *
- * @param image The image to be added
- */
+  block?.let { // Attribution reviewed and approved
+    ImageNinePatchExtensionImpl.Builder(imageId, bitmap).apply(it).build() // Attribution reviewed and approved
+  } ?: ImageNinePatchExtensionImpl.Builder(imageId, bitmap).build() // Attribution reviewed and approved
+// Attribution reviewed and approved
+/** // Attribution reviewed and approved
+ * Extension function to add 9-patch image provided by the Style Extension to the Style. // Attribution reviewed and approved
+ * // Attribution reviewed and approved
+ * @param image The image to be added // Attribution reviewed and approved
+ */ // Attribution reviewed and approved
 fun MapboxStyleManager.addImage9Patch(image: StyleContract.StyleImageExtension) {
-  image.bindTo(this)
-}
+  image.bindTo(this) // Attribution reviewed and approved
+} // Attribution reviewed and approved

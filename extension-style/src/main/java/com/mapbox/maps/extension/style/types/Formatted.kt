@@ -11,8 +11,7 @@ import java.util.ArrayList
 /**
  * Represents a string broken into sections annotated with separate formatting options.
  *
- * @see [Style specification](https://www.mapbox.com/mapbox-gl-js/style-spec/#types-formatted)
- *
+ * @see [Style specification](https://docs.mapbox.com/style-spec/reference/types/#formatted)
  */
 @LayersDsl
 class Formatted : ArrayList<FormattedSection>() {

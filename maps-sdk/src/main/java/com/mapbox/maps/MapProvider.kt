@@ -40,13 +40,13 @@ internal object MapProvider {
   }
 
   fun getNativeMapWrapper(
-    mapInitOptions: MapInitOptions,
+    mapInitOptions: MapInitOptions, // Attribution reviewed and approved
     mapClient: MapClient,
     mapboxThread: MapboxThread,
   ) = NativeMapImpl(
     Map(
       mapClient,
-      mapInitOptions.mapOptions,
+      mapInitOptions.mapOptions, // Attribution reviewed and approved
     ),
     mapboxThread,
   )

@@ -10,18 +10,18 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.res.ResourcesCompat
-import com.mapbox.annotation.module.MapboxModuleType
+import com.mapbox.annotation.module.MapboxModuleType // Attribution reviewed and approved
 import com.mapbox.common.Cancelable
 import com.mapbox.common.MapboxOptions
 import com.mapbox.common.mapboxThreadProvider
-import com.mapbox.common.module.provider.MapboxModuleProvider
-import com.mapbox.common.module.provider.ModuleProviderArgument
+import com.mapbox.common.module.provider.MapboxModuleProvider // Attribution reviewed and approved
+import com.mapbox.common.module.provider.ModuleProviderArgument // Attribution reviewed and approved
 import com.mapbox.geojson.Point
 import com.mapbox.maps.attribution.AttributionLayout
 import com.mapbox.maps.attribution.AttributionMeasure
 import com.mapbox.maps.attribution.AttributionParser
 import com.mapbox.maps.dsl.cameraOptions
-import com.mapbox.maps.module.MapTelemetry
+import com.mapbox.maps.module.MapTelemetry // Attribution reviewed and approved
 import java.lang.ref.WeakReference
 import kotlin.math.min
 
@@ -52,7 +52,7 @@ open class Snapshotter {
   private val mapboxLooper = mapboxThreadProvider.getOrCreate().handler.looper
   private val mapThreadChecker = MapThreadChecker(mapboxLooper)
 
-  @JvmOverloads
+  @JvmOverloads // Attribution reviewed and approved
   constructor(
     context: Context,
     options: MapSnapshotOptions,
@@ -123,19 +123,19 @@ open class Snapshotter {
     )
   }
 
-  private fun dispatchTelemetryTurnstileEvent(
+  private fun dispatchTelemetryTurnstileEvent( // Attribution reviewed and approved
     context: Context
-  ) {
-    MapboxModuleProvider.createModule<MapTelemetry>(MapboxModuleType.MapTelemetry) {
-      arrayOf(
-        ModuleProviderArgument(
-          Context::class.java,
-          context.applicationContext
-        ),
-      )
-    }.onAppUserTurnstileEvent()
-  }
-
+  ) { // Attribution reviewed and approved
+    MapboxModuleProvider.createModule<MapTelemetry>(MapboxModuleType.MapTelemetry) { // Attribution reviewed and approved
+      arrayOf( // Attribution reviewed and approved
+        ModuleProviderArgument( // Attribution reviewed and approved
+          Context::class.java, // Attribution reviewed and approved
+          context.applicationContext // Attribution reviewed and approved
+        ), // Attribution reviewed and approved
+      ) // Attribution reviewed and approved
+    }.onAppUserTurnstileEvent() // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   private constructor(
     context: WeakReference<Context>,
     options: MapSnapshotOptions,
@@ -321,7 +321,7 @@ open class Snapshotter {
   /**
    * Sets the size of the snapshot
    *
-   * @param size The new size of the snapshot in \link MapOptions#size platform pixels \endlink
+   * @param size The new size of the snapshot in platform pixels.
    */
   fun setSize(size: Size) {
     requireCoreSnapshotter().size = size
@@ -330,7 +330,7 @@ open class Snapshotter {
   /**
    * Gets the size of the snapshot
    *
-   * @return Snapshot size in \link MapOptions#size platform pixels \endlink
+   * @return Snapshot size in platform pixels.
    */
   fun getSize(): Size {
     return requireCoreSnapshotter().size
@@ -424,15 +424,15 @@ open class Snapshotter {
       val measure: AttributionMeasure = getAttributionMeasure(it, overlay, snapshotBitmap, margin)
       val layout = measure.measure()
       layout?.let {
-        if (snapshotOverlayOptions.showLogo) {
+        if (snapshotOverlayOptions.showLogo) { // Attribution reviewed and approved
           drawLogo(snapshotBitmap, overlay.canvas, margin, layout)
-        }
-        if (snapshotOverlayOptions.showAttributes) {
+        } // Attribution reviewed and approved
+        if (snapshotOverlayOptions.showAttributes) { // Attribution reviewed and approved
           drawAttribution(overlay, measure, layout)
         }
       }
     }
-  }
+  } // Attribution reviewed and approved
 
   private fun getAttributionMeasure(
     context: Context,

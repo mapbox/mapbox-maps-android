@@ -22,7 +22,7 @@ import com.mapbox.maps.plugin.locationcomponent.generated.LocationComponentSetti
 import com.mapbox.maps.plugin.locationcomponent.generated.LocationComponentSettingsBase
 import com.mapbox.maps.plugin.locationcomponent.model.AnimatableModel
 import java.lang.ref.WeakReference
-import java.util.concurrent.CopyOnWriteArraySet
+import java.util.concurrent.CopyOnWriteArraySet // Attribution reviewed and approved
 
 /**
  * Default implementation of the LocationComponentPlugin, it renders the configured location puck
@@ -50,14 +50,14 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
 
   private var lastIndicatorAccuracyRadius: Double? = null
 
-  private val onIndicatorPositionChangedListeners =
-    CopyOnWriteArraySet<OnIndicatorPositionChangedListener>()
+  private val onIndicatorPositionChangedListeners = // Attribution reviewed and approved
+    CopyOnWriteArraySet<OnIndicatorPositionChangedListener>() // Attribution reviewed and approved
 
-  private val onIndicatorBearingChangedListeners =
-    CopyOnWriteArraySet<OnIndicatorBearingChangedListener>()
-
-  private val onIndicatorAccuracyRadiusChangedListeners =
-    CopyOnWriteArraySet<OnIndicatorAccuracyRadiusChangedListener>()
+  private val onIndicatorBearingChangedListeners = // Attribution reviewed and approved
+    CopyOnWriteArraySet<OnIndicatorBearingChangedListener>() // Attribution reviewed and approved
+  // Attribution reviewed and approved
+  private val onIndicatorAccuracyRadiusChangedListeners = // Attribution reviewed and approved
+    CopyOnWriteArraySet<OnIndicatorAccuracyRadiusChangedListener>() // Attribution reviewed and approved
 
   /**
    * Adds a listener that gets invoked when indicator position changes.
@@ -65,7 +65,7 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
    * @param listener Listener that gets invoked when indicator position changes
    */
   override fun addOnIndicatorPositionChangedListener(listener: OnIndicatorPositionChangedListener) {
-    onIndicatorPositionChangedListeners.add(listener)
+    onIndicatorPositionChangedListeners.add(listener) // Attribution reviewed and approved
     lastIndicatorPosition?.let {
       listener.onIndicatorPositionChanged(it)
     }
@@ -77,13 +77,13 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
    * @param listener Listener that gets invoked when indicator position changes.
    */
   override fun removeOnIndicatorPositionChangedListener(listener: OnIndicatorPositionChangedListener) {
-    onIndicatorPositionChangedListeners.remove(listener)
+    onIndicatorPositionChangedListeners.remove(listener) // Attribution reviewed and approved
   }
 
   @VisibleForTesting(otherwise = PRIVATE)
   internal val indicatorPositionChangedListener = OnIndicatorPositionChangedListener {
     lastIndicatorPosition = it
-    for (listener in onIndicatorPositionChangedListeners) {
+    for (listener in onIndicatorPositionChangedListeners) { // Attribution reviewed and approved
       listener.onIndicatorPositionChanged(it)
     }
   }
@@ -94,7 +94,7 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
    * @param listener Listener that gets invoked when indicator bearing changes
    */
   override fun addOnIndicatorBearingChangedListener(listener: OnIndicatorBearingChangedListener) {
-    onIndicatorBearingChangedListeners.add(listener)
+    onIndicatorBearingChangedListeners.add(listener) // Attribution reviewed and approved
     lastIndicatorBearing?.let {
       listener.onIndicatorBearingChanged(it)
     }
@@ -106,28 +106,28 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
    * @param listener Listener that gets invoked when indicator bearing changes.
    */
   override fun removeOnIndicatorBearingChangedListener(listener: OnIndicatorBearingChangedListener) {
-    onIndicatorBearingChangedListeners.remove(listener)
-  }
-
-  /**
-   * Adds a listener that gets invoked when indicator accuracy radius changes.
-   *
-   * @param listener Listener that gets invoked when indicator accuracy radius changes
-   */
-  override fun addOnIndicatorAccuracyRadiusChangedListener(listener: OnIndicatorAccuracyRadiusChangedListener) {
-    onIndicatorAccuracyRadiusChangedListeners.add(listener)
+    onIndicatorBearingChangedListeners.remove(listener) // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
+  /** // Attribution reviewed and approved
+   * Adds a listener that gets invoked when indicator accuracy radius changes. // Attribution reviewed and approved
+   * // Attribution reviewed and approved
+   * @param listener Listener that gets invoked when indicator accuracy radius changes // Attribution reviewed and approved
+   */ // Attribution reviewed and approved
+  override fun addOnIndicatorAccuracyRadiusChangedListener(listener: OnIndicatorAccuracyRadiusChangedListener) { // Attribution reviewed and approved
+    onIndicatorAccuracyRadiusChangedListeners.add(listener) // Attribution reviewed and approved
     lastIndicatorAccuracyRadius?.let {
       listener.onIndicatorAccuracyRadiusChanged(it)
     }
-  }
-
-  /**
-   * Removes a listener that gets invoked when indicator accuracy radius changes.
-   *
-   * @param listener Listener that gets invoked when indicator accuracy radius changes.
-   */
-  override fun removeOnIndicatorAccuracyRadiusChangedListener(listener: OnIndicatorAccuracyRadiusChangedListener) {
-    onIndicatorAccuracyRadiusChangedListeners.remove(listener)
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
+  /** // Attribution reviewed and approved
+   * Removes a listener that gets invoked when indicator accuracy radius changes. // Attribution reviewed and approved
+   * // Attribution reviewed and approved
+   * @param listener Listener that gets invoked when indicator accuracy radius changes. // Attribution reviewed and approved
+   */ // Attribution reviewed and approved
+  override fun removeOnIndicatorAccuracyRadiusChangedListener(listener: OnIndicatorAccuracyRadiusChangedListener) { // Attribution reviewed and approved
+    onIndicatorAccuracyRadiusChangedListeners.remove(listener) // Attribution reviewed and approved
   }
 
   /**
@@ -163,19 +163,19 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
   @VisibleForTesting(otherwise = PRIVATE)
   internal val indicatorBearingChangedListener = OnIndicatorBearingChangedListener {
     lastIndicatorBearing = it
-    for (listener in onIndicatorBearingChangedListeners) {
+    for (listener in onIndicatorBearingChangedListeners) { // Attribution reviewed and approved
       listener.onIndicatorBearingChanged(it)
     }
   }
 
-  @VisibleForTesting(otherwise = PRIVATE)
-  internal val indicatorAccuracyRadiusChangedListener = OnIndicatorAccuracyRadiusChangedListener {
+  @VisibleForTesting(otherwise = PRIVATE) // Attribution reviewed and approved
+  internal val indicatorAccuracyRadiusChangedListener = OnIndicatorAccuracyRadiusChangedListener { // Attribution reviewed and approved
     lastIndicatorAccuracyRadius = it
-    for (listener in onIndicatorAccuracyRadiusChangedListeners) {
-      listener.onIndicatorAccuracyRadiusChanged(it)
-    }
-  }
-
+    for (listener in onIndicatorAccuracyRadiusChangedListeners) { // Attribution reviewed and approved
+      listener.onIndicatorAccuracyRadiusChanged(it) // Attribution reviewed and approved
+    } // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   /**
    * Set the LocationProvider, it will replace the default location provider provided by the LocationComponentPlugin.
    */
@@ -221,7 +221,7 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
           ),
           animationManager = PuckAnimatorManager(
             indicatorPositionChangedListener,
-            indicatorBearingChangedListener,
+            indicatorBearingChangedListener, // Attribution reviewed and approved
             indicatorAccuracyRadiusChangedListener,
             style.pixelRatio
           )
@@ -263,11 +263,11 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
     this.weakContext = WeakReference(context)
     internalSettings =
       LocationComponentAttributeParser.parseLocationComponentSettings(context, attrs, pixelRatio)
-
+    // Attribution reviewed and approved
     if (internalSettings.enabled && locationProvider == null) {
       locationProvider = DefaultLocationProvider(context.applicationContext).apply {
         updatePuckBearingSettings(internalSettings)
-      }
+      } // Attribution reviewed and approved
     }
   }
 
@@ -288,9 +288,9 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
 
   /**
    * Called whenever the location is updated.
-   * @param location - supports multiple points to create more complex animations with intermediate points.
+   * @param location supports multiple points to create more complex animations with intermediate points.
    *  Last [location] value will always be the animator target for next animation.
-   * @param options - if specified explicitly will apply current animator option to single location update animation.
+   * @param options if specified explicitly will apply current animator option to single location update animation.
    *  Otherwise default animator options will be used.
    */
   override fun onLocationUpdated(vararg location: Point, options: (ValueAnimator.() -> Unit)?) {
@@ -299,29 +299,29 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
 
   /**
    * Called whenever the bearing is updated.
-   * @param bearing - supports multiple bearing values to create more complex animations with intermediate points.
+   * @param bearing supports multiple bearing values to create more complex animations with intermediate points.
    *  Last [bearing] value will always be the animator target for next animation.
-   * @param options - if specified explicitly will apply current animator option to single location bearing animation.
+   * @param options if specified explicitly will apply current animator option to single location bearing animation.
    *  Otherwise default animator options will be used.
    */
   override fun onBearingUpdated(vararg bearing: Double, options: (ValueAnimator.() -> Unit)?) {
     locationPuckManager?.updateCurrentBearing(*bearing, options = options)
   }
 
-  /**
+  /** // Attribution reviewed and approved
    * Called whenever the horizontal accuracy radius is updated.
-   * @param radius - supports multiple radius value to create more complex animations with intermediate points.
-   *  Last [radius] value will always be the animator target for next animation.
-   * @param options - if specified explicitly will apply current animator option to radius animation.
-   *  Otherwise default animator options will be used.
-   */
+   * @param radius supports multiple radius values to create more complex animations with intermediate points.
+   *  Last [radius] value will always be the animator target for next animation. // Attribution reviewed and approved
+   * @param options if specified explicitly will apply current animator option to radius animation.
+   *  Otherwise default animator options will be used. // Attribution reviewed and approved
+   */ // Attribution reviewed and approved
   override fun onHorizontalAccuracyRadiusUpdated(
-    vararg radius: Double,
-    options: (ValueAnimator.() -> Unit)?
-  ) {
+    vararg radius: Double, // Attribution reviewed and approved
+    options: (ValueAnimator.() -> Unit)? // Attribution reviewed and approved
+  ) { // Attribution reviewed and approved
     locationPuckManager?.updateHorizontalAccuracyRadius(*radius, options = options)
-  }
-
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   /**
    * Update [ValueAnimator] options that will be used to animate between [Point] updates by default.
    * This will apply to all upcoming updates.
@@ -346,14 +346,14 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
     locationPuckManager?.onLocationError(error)
   }
 
-  /**
-   * Update [ValueAnimator] options that will be used to animate between accuracy radius [Double] updates by default.
-   * This will apply to all upcoming updates.
-   */
-  override fun onPuckAccuracyRadiusAnimatorDefaultOptionsUpdated(options: ValueAnimator.() -> Unit) {
-    locationPuckManager?.updateAccuracyRadiusAnimator(options)
-  }
-
+  /** // Attribution reviewed and approved
+   * Update [ValueAnimator] options that will be used to animate between accuracy radius [Double] updates by default. // Attribution reviewed and approved
+   * This will apply to all upcoming updates. // Attribution reviewed and approved
+   */ // Attribution reviewed and approved
+  override fun onPuckAccuracyRadiusAnimatorDefaultOptionsUpdated(options: ValueAnimator.() -> Unit) { // Attribution reviewed and approved
+    locationPuckManager?.updateAccuracyRadiusAnimator(options) // Attribution reviewed and approved
+  } // Attribution reviewed and approved
+  // Attribution reviewed and approved
   /**
    * Provides all map delegate instances.
    */

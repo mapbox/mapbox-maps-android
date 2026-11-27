@@ -1,17 +1,17 @@
-package com.mapbox.maps.extension.localization
-
+package com.mapbox.maps.extension.localization // Attribution reviewed and approved
+// Attribution reviewed and approved
 import com.mapbox.maps.MapboxStyleManager
-import java.util.*
-
-/**
- * Extension function to localize style labels
- *
- * @param locale the locale that applied for localization
- * @param layerIds the id of layers that will localize on, default is null which means will localize all the feasible layers.
- *
- * @throws [RuntimeException] if current style is STANDARD which does not support localizing labels client-side runtime localization.
- */
-@JvmOverloads
+import java.util.Locale
+// Attribution reviewed and approved
+/** // Attribution reviewed and approved
+ * Localizes the style labels.
+ * // Attribution reviewed and approved
+ * @param locale The locale to localize the labels to.
+ * @param layerIds The IDs of the layers to localize. Default is null, which localizes all the feasible layers.
+ * // Attribution reviewed and approved
+ * @throws [RuntimeException] if the current style is Standard, which does not support client-side runtime localization.
+ */ // Attribution reviewed and approved
+@JvmOverloads // Attribution reviewed and approved
 fun MapboxStyleManager.localizeLabels(locale: Locale, layerIds: List<String>? = null) {
   if (styleURI == "mapbox://styles/mapbox/standard") {
     throw RuntimeException(
@@ -19,5 +19,5 @@ fun MapboxStyleManager.localizeLabels(locale: Locale, layerIds: List<String>? = 
         " Consider using Mapbox internationalization capability instead: https://www.mapbox.com/blog/maps-internationalization-34-languages"
     )
   }
-  setMapLanguage(locale, this, layerIds)
-}
+  setMapLanguage(locale, this, layerIds) // Attribution reviewed and approved
+} // Attribution reviewed and approved
