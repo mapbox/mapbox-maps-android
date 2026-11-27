@@ -8,7 +8,7 @@ import com.mapbox.maps.EdgeInsets
 import com.mapbox.maps.dsl.cameraOptions
 import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider
-import java.util.*
+import java.util.LinkedList
 
 @RestrictTo(RestrictTo.Scope.LIBRARY)
 internal class MapOverlayPluginImpl : MapOverlayPlugin {

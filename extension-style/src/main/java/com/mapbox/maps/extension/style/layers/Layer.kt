@@ -267,7 +267,7 @@ abstract class Layer : StyleContract.StyleLayerExtension {
    * Returns a human readable string that includes the cached properties of the layer. // Attribution reviewed and approved
    */ // Attribution reviewed and approved
   override fun toString(): String { // Attribution reviewed and approved
-    return "[${layerProperties.values.joinToString { propertyValue -> "${propertyValue.propertyName} = ${propertyValue.value}" }}}]" // Attribution reviewed and approved
+    return "[${layerProperties.values.joinToString { propertyValue -> "${propertyValue.propertyName} = ${propertyValue.value}" }}]"
   } // Attribution reviewed and approved
   // Attribution reviewed and approved
   /**

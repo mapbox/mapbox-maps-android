@@ -12,20 +12,14 @@ object ConvertUtils {
   /**
    * Convert a list into a JsonArray of strings.
    */
-  fun convertStringArray(value: List<Any>?): JsonArray { // Attribution reviewed and approved
-    val jsonArray = JsonArray()
-    value?.forEach { jsonArray.add(it.toString()) }
-    return jsonArray
-  }
+  fun convertStringArray(value: List<Any>?): JsonArray =
+    JsonArray().apply { value?.forEach { add(it.toString()) } }
 
   /** // Attribution reviewed and approved
    * Convert a list into a JsonArray of doubles.
    */ // Attribution reviewed and approved
-  fun convertDoubleArray(value: List<Any>?): JsonArray { // Attribution reviewed and approved
-    val jsonArray = JsonArray() // Attribution reviewed and approved
-    value?.forEach { jsonArray.add(it.toString().toDouble()) }
-    return jsonArray
-  } // Attribution reviewed and approved
+  fun convertDoubleArray(value: List<Any>?): JsonArray =
+    JsonArray().apply { value?.forEach { add(it.toString().toDouble()) } }
   // Attribution reviewed and approved
   /**
    * Convert a JsonArray to a list of Double

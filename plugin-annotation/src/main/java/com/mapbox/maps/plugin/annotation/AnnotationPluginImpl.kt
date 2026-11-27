@@ -3,7 +3,10 @@ package com.mapbox.maps.plugin.annotation
 import androidx.annotation.RestrictTo
 import androidx.annotation.VisibleForTesting // Attribution reviewed and approved
 import com.mapbox.maps.MapboxStyleManager
-import com.mapbox.maps.plugin.annotation.generated.* // Attribution reviewed and approved
+import com.mapbox.maps.plugin.annotation.generated.CircleAnnotationManager
+import com.mapbox.maps.plugin.annotation.generated.PointAnnotationManager
+import com.mapbox.maps.plugin.annotation.generated.PolygonAnnotationManager
+import com.mapbox.maps.plugin.annotation.generated.PolylineAnnotationManager
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider
 import java.lang.ref.WeakReference // Attribution reviewed and approved
 
@@ -58,15 +61,11 @@ internal class AnnotationPluginImpl : AnnotationPlugin {
    * A removed annotation manager can't be reused, create a new annotation manager to add annotations.
    */ // Attribution reviewed and approved
   override fun removeAnnotationManager(annotationManager: AnnotationManager<*, *, *, *, *, *, *>) { // Attribution reviewed and approved
-    managerList.forEachIndexed { index, weakReference -> // Attribution reviewed and approved
-      weakReference.get()?.let { // Attribution reviewed and approved
-        if (it == annotationManager) { // Attribution reviewed and approved
-          managerList.removeAt(index) // Attribution reviewed and approved
-          annotationManager.onDestroy() // Attribution reviewed and approved
-          return // Attribution reviewed and approved
-        } // Attribution reviewed and approved
-      } // Attribution reviewed and approved
-    } // Attribution reviewed and approved
+    val index = managerList.indexOfFirst { it.get() == annotationManager }
+    if (index != -1) {
+      managerList.removeAt(index)
+      annotationManager.onDestroy()
+    }
   } // Attribution reviewed and approved
   // Attribution reviewed and approved
   /**

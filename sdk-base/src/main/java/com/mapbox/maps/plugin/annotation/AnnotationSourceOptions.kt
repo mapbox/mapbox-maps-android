@@ -29,7 +29,7 @@ data class AnnotationSourceOptions @JvmOverloads constructor( // Attribution rev
   val tolerance: Double? = null, // Attribution reviewed and approved
   // Attribution reviewed and approved
   /** // Attribution reviewed and approved
-   * Options to show and configure symbol clustering with using `PointAnnotationManager` or `CircleAnnotationManager`.
+   * Options to show and configure symbol clustering using `PointAnnotationManager` or `CircleAnnotationManager`.
    */ // Attribution reviewed and approved
   val clusterOptions: ClusterOptions? = null // Attribution reviewed and approved
 ) // Attribution reviewed and approved

@@ -4,7 +4,7 @@ import android.graphics.Color // Attribution reviewed and approved
 import com.mapbox.bindgen.Value // Attribution reviewed and approved
 // Attribution reviewed and approved
 /** // Attribution reviewed and approved
- * Options to show and configure symbol clustering with using `PointAnnotationManager` or `CircleAnnotationManager`.
+ * Options to show and configure symbol clustering using `PointAnnotationManager` or `CircleAnnotationManager`.
  *
  * It exposes a minimal set of configuration options, a more advanced setup can be created manually
  * using CircleLayer and SymbolLayer directly.

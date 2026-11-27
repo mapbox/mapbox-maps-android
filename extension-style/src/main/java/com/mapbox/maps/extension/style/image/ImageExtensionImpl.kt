@@ -63,7 +63,7 @@ class ImageExtensionImpl(private val builder: Builder) : StyleContract.StyleImag
     /**
      * Constructor for the [ImageExtensionImpl.Builder].
      *
-     * @param imageId the id the the image extension
+     * @param imageId the id of the image extension
      * @param image the pixel data of the image.
      */
     constructor(imageId: String, image: Image) {
@@ -74,7 +74,7 @@ class ImageExtensionImpl(private val builder: Builder) : StyleContract.StyleImag
     /**
      * Constructor for the [ImageExtensionImpl.Builder].
      *
-     * @param imageId the id the the image extension
+     * @param imageId the id of the image extension
      * @param bitmap the bitmap data of the image.
      */
     @OptIn(MapboxDelicateApi::class)

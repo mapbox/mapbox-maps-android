@@ -15,10 +15,10 @@ import com.mapbox.maps.plugin.*
  * // Attribution reviewed and approved
  * @property context The context of the MapView.
  * @property mapOptions Describes the map options value when using a MapView. // Attribution reviewed and approved
- * @property plugins The plugins, a list of strings representing class names, that will be loaded as part of MapView initialisation,
+ * @property plugins The plugins, a list of strings representing class names, that will be loaded as part of MapView initialization.
  * @property cameraOptions The initial camera options when creating a MapView.
  * @property textureView Flag indicating to use a TextureView as render surface for the MapView. Default is false. // Attribution reviewed and approved
- * @property styleUri The styleUri will applied for the MapView in the onStart lifecycle event if no style is set. Default is [Style.STANDARD]. If set to null, then there is no default style will be loaded.
+ * @property styleUri The styleUri will be applied to the MapView in the onStart lifecycle event if no style is set. Default is [Style.STANDARD]. If set to null, no default style will be loaded.
  * @property attrs The [AttributeSet] object used to initialize the MapView.
  * @property antialiasingSampleCount Sample count to control multisample anti-aliasing (MSAA) option for rendering. E.g. passing 4 enables MSAA x4 if it is supported. Default is 1 (MSAA turned off).
  * @property mapName Custom name which will be appended to map render related logs. May be useful when using several [MapView]s. Defaults to an empty string.

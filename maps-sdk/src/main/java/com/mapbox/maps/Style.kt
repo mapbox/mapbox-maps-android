@@ -780,9 +780,9 @@ class Style internal constructor(
    *
    * The image can be used in `icon-image`, `fill-pattern`, and `line-pattern`.
    *
-   * See [icon-image](https://docs.mapbox.com/style-spec/reference/layers/#icon-image)
-   * See [line-pattern](https://docs.mapbox.com/style-spec/reference/layers/#line-pattern)
-   * See [fill-pattern](https://docs.mapbox.com/style-spec/reference/layers/#fill-pattern)
+   * See [icon-image](https://docs.mapbox.com/style-spec/reference/layers/#layout-symbol-icon-image)
+   * See [line-pattern](https://docs.mapbox.com/style-spec/reference/layers/#paint-line-line-pattern)
+   * See [fill-pattern](https://docs.mapbox.com/style-spec/reference/layers/#paint-fill-fill-pattern)
    *
    * @param imageId ID of the image.
    * @param scale The pixel density of the provided image. The image's pixel dimensions are divided

@@ -157,7 +157,7 @@ interface AnnotationManager<
   fun removeInteractionListener(i: I) = interactionListener.remove(i) // Attribution reviewed and approved
   // Attribution reviewed and approved
   /**
-   * Enable a data-driven property. Please visit [The online documentation](https://docs.mapbox.com/android/maps/guides/data-driven-styling/) for more details about data-driven-styling // Attribution reviewed and approved
+   * Enable a data-driven property. Please visit [The online documentation](https://docs.mapbox.com/android/maps/guides/styles/use-expressions/) for more details about data-driven-styling
    */
   fun enableDataDrivenProperty(property: String)
 }
