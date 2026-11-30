@@ -2,6 +2,8 @@ package com.mapbox.maps.plugin.locationcomponent.animators
 
 import android.animation.ValueAnimator
 import android.os.Looper
+import com.mapbox.maps.MapboxExperimental
+import com.mapbox.maps.threading.AnimationThreadController
 import io.mockk.*
 import org.junit.Assert
 import org.junit.Before
@@ -11,6 +13,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
 import org.robolectric.annotation.LooperMode
 
+@OptIn(MapboxExperimental::class)
 @RunWith(RobolectricTestRunner::class)
 @LooperMode(LooperMode.Mode.PAUSED)
 class PuckPulsingAnimatorTest {
@@ -21,6 +24,32 @@ class PuckPulsingAnimatorTest {
   fun setUp() {
     val animator = PuckPulsingAnimator()
     pulsingAnimator = spyk(animator)
+  }
+
+  @Test
+  fun repeatedStartsDoNotAccumulateRepeatListeners() {
+    every { pulsingAnimator.animate(any(), any()) } just Runs
+    val listenerCount = pulsingAnimator.listeners?.size ?: 0
+    repeat(5) { pulsingAnimator.animateInfinite() }
+    Assert.assertEquals(listenerCount, pulsingAnimator.listeners?.size ?: 0)
+  }
+
+  @Test
+  fun animateInfiniteRestartsAfterPendingCancel() {
+    val pending = mutableListOf<() -> Unit>()
+    mockkObject(AnimationThreadController)
+    every { AnimationThreadController.postOnAnimatorThread(any()) } answers { pending.add(firstArg()) }
+    var running = true
+    every { pulsingAnimator.isRunning } answers { running }
+    every { pulsingAnimator.cancel() } answers { running = false }
+    every { pulsingAnimator.animate(any(), any()) } just Runs
+
+    pulsingAnimator.cancelRunning()
+    pulsingAnimator.animateInfinite()
+    pending.forEach { it() }
+
+    verify(exactly = 1) { pulsingAnimator.animate(0.0, any()) }
+    unmockkObject(AnimationThreadController)
   }
 
   @Test

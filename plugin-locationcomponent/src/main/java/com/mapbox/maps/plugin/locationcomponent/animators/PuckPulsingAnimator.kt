@@ -6,7 +6,10 @@ import android.graphics.Color
 import androidx.annotation.ColorInt
 import androidx.annotation.RestrictTo
 import androidx.core.view.animation.PathInterpolatorCompat
+import com.mapbox.maps.MapboxExperimental
+import com.mapbox.maps.threading.AnimationThreadController
 
+@OptIn(MapboxExperimental::class)
 @RestrictTo(RestrictTo.Scope.LIBRARY)
 internal class PuckPulsingAnimator(private val pixelRatio: Float = 1.0f) :
   PuckAnimator<Double>(Evaluators.DOUBLE) {
@@ -21,21 +24,24 @@ internal class PuckPulsingAnimator(private val pixelRatio: Float = 1.0f) :
     repeatMode = RESTART
     repeatCount = INFINITE
     interpolator = PULSING_DEFAULT_INTERPOLATOR
-  }
-
-  fun animateInfinite() {
-    if (maxRadius <= 0.0) {
-      maxRadius = DEFAULT_RADIUS_DP * pixelRatio
-    }
-    if (!isRunning) {
-      animate(0.0, maxRadius)
-    }
     addListener(object : AnimatorListenerAdapter() {
       override fun onAnimationRepeat(animation: Animator) {
         super.onAnimationRepeat(animation)
         setObjectValues(0.0, maxRadius)
       }
     })
+  }
+
+  fun animateInfinite() {
+    if (maxRadius <= 0.0) {
+      maxRadius = DEFAULT_RADIUS_DP * pixelRatio
+    }
+    // Check on the animator thread, so cancels already posted there run first.
+    AnimationThreadController.postOnAnimatorThread {
+      if (!isRunning) {
+        animate(0.0, maxRadius)
+      }
+    }
   }
 
   override fun updateLayer(fraction: Float, value: Double) {
