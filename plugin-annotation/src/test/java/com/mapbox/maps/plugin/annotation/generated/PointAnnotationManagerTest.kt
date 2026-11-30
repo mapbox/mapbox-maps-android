@@ -266,6 +266,32 @@ class PointAnnotationManagerTest {
   }
 
   @Test
+  fun clusterCircleLayersFilterByPointCount() {
+    val layers = mutableListOf<Layer>()
+    every { style.addPersistentLayer(capture(layers), any()) } just Runs
+
+    manager = PointAnnotationManager(
+      delegateProvider,
+      AnnotationConfig(
+        annotationSourceOptions = AnnotationSourceOptions(
+          clusterOptions = ClusterOptions(colorLevels = listOf(Pair(100, Color.RED), Pair(50, Color.BLUE)))
+        )
+      )
+    )
+
+    val clusterCircleLayers = layers.filterIsInstance<CircleLayer>().filter { it.layerId.contains("cluster-circle-layer") }
+    assertEquals(2, clusterCircleLayers.size)
+    assertTrue(
+      clusterCircleLayers[0].toString()
+        .contains("filter = [all, [has, point_count], [>=, [to-number, [get, point_count]], 100]]")
+    )
+    assertTrue(
+      clusterCircleLayers[1].toString()
+        .contains("filter = [all, [has, point_count], [>, [to-number, [get, point_count]], 50], [<, [to-number, [get, point_count]], 100]]")
+    )
+  }
+
+  @Test
   fun createWithClusterOptions() {
     @Suppress("UNCHECKED_CAST")
     manager = PointAnnotationManager(
