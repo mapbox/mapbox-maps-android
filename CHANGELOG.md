@@ -6,6 +6,8 @@ Mapbox welcomes participation and contributions from everyone.
 
 # main
 
+# 11.37.0-rc.1 November 30, 2026
+
 ## Features ✨ and improvements 🏁
 * Add `MapboxMap.whenStyleReady(onStyleLoaded)`, which works like `getStyle(onStyleLoaded)` (runs the callback when the style is fully loaded, synchronously if it is already loaded) but returns a `Cancelable`. Cancel it to release the callback when it is no longer needed and the style has not loaded yet, for example when its owner is destroyed while the map is offline.
 * `MapboxMap.awaitStyle()` is now cancellable. Cancelling the calling coroutine before the style loads releases the pending style request.
@@ -25,12 +27,25 @@ Mapbox welcomes participation and contributions from everyone.
 * [compose] Add `StandardStyleInteractionsState.onWaterClicked` and `StandardStyleInteractionsState.onWaterLongClicked`.
 * Promote view annotation collision APIs to stable: `ViewAnnotationOptions.enableSymbolLayerCollision`, `ViewAnnotationOptions.collisionBoxes`, `ViewAnnotationOptions.enableAvoidRegions`, `View.mbxViewAnnotationCollisionBox`, `ViewAnnotationManager.viewAnnotationAvoidRegions` and `ViewAnnotationManager.viewAnnotationAvoidLayers`.
 * [compose] Add experimental `Modifier.mbxViewAnnotationCollisionBox` to mark parts of a `ViewAnnotation` as collision boxes, matching the SwiftUI modifier and the `View` property of the same name. When at least one composable is marked, the map uses only the marked ones instead of the whole annotation. `Marker` now marks its pin and its label and takes part in symbol layer collision, so after upgrading a `Marker` hides the map labels it covers, and it uses the shapes of its pin and label to decide that rather than its full bounds.
+* Add an experimental `viewPoint` to `CameraState` and `CameraOptions` to control where the camera's optical axis crosses the viewport.
 
 ## Bug fixes 🐞
 * [androidauto] Call `MapboxCarMapObserver.onDetached` before the map is destroyed when the car surface is destroyed, so observers can still use the map.
 * Fix pending style requests from the gestures and viewport plugins being kept after they are no longer needed.
 * Fix lazy `logD(tag) { ... }` not logging when `DEBUG` level is set only for this tag (with `setLoggingLevel(tag, level)`) and the default level is higher.
 * Stop location puck pulse animations while the puck is hidden or the location component is stopped.
+* Fix a faint seam between repeats of a line-pattern image, and pattern images being slightly squeezed along the line.
+* Fix feature state changes on draped layers not rendering on globe and terrain until the camera moves.
+* Fix fill-extrusion layers being hidden behind elevated raster layers at low pitch when terrain is disabled.
+* Fix `queryRenderedRasterValues` failing without a layer filter when the style has a vector source.
+* Fix `SourceDataLoaded` tile events reporting `loaded: true` for a vector source while some of its layers were still loading.
+* Fix map flickering when transitioning between globe and Mercator projections, including for symbol, circle, and heatmap layers.
+* Fix incorrect zoom when fitting a list of coordinates with a flipped viewport, and fix missing tiles below the screen at high pitch.
+* Fix model-color not being applied correctly due to a missed sRGB to linear color conversion.
+
+## Dependencies
+* Update gl-native to [v11.37.0-rc.1](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.0-rc.1), common to [v24.37.0-rc.1](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.0-rc.1).
+
 
 # 11.36.0 November 26, 2026
 
