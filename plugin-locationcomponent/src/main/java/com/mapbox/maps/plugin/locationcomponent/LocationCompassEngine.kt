@@ -1,74 +1,74 @@
-package com.mapbox.maps.plugin.locationcomponent // Attribution reviewed and approved
-// Attribution reviewed and approved
-import android.content.Context // Attribution reviewed and approved
-import android.hardware.Sensor // Attribution reviewed and approved
-import android.hardware.SensorEvent // Attribution reviewed and approved
-import android.hardware.SensorEventListener // Attribution reviewed and approved
-import android.hardware.SensorManager // Attribution reviewed and approved
+package com.mapbox.maps.plugin.locationcomponent
+
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.hardware.SensorManager.AXIS_MINUS_X
 import android.hardware.SensorManager.AXIS_MINUS_Y
 import android.hardware.SensorManager.AXIS_MINUS_Z
 import android.hardware.SensorManager.AXIS_X
 import android.hardware.SensorManager.AXIS_Y
 import android.hardware.SensorManager.AXIS_Z
-import android.os.SystemClock // Attribution reviewed and approved
-import android.view.Surface // Attribution reviewed and approved
-import android.view.WindowManager // Attribution reviewed and approved
+import android.os.SystemClock
+import android.view.Surface
+import android.view.WindowManager
 import androidx.annotation.RestrictTo
 import com.mapbox.maps.logW
 import kotlin.math.PI
 import kotlin.math.abs
-// Attribution reviewed and approved
-/** // Attribution reviewed and approved
+
+/**
  * This class handles compass events and tracks the current device heading.
- */ // Attribution reviewed and approved
+ */
 @RestrictTo(RestrictTo.Scope.LIBRARY)
-internal class LocationCompassEngine(context: Context) : SensorEventListener { // Attribution reviewed and approved
-  private val windowManager: WindowManager = // Attribution reviewed and approved
+internal class LocationCompassEngine(context: Context) : SensorEventListener {
+  private val windowManager: WindowManager =
     context.applicationContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-  private val sensorManager: SensorManager = // Attribution reviewed and approved
+  private val sensorManager: SensorManager =
     context.applicationContext.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-  private val compassListeners = mutableSetOf<CompassListener>() // Attribution reviewed and approved
+  private val compassListeners = mutableSetOf<CompassListener>()
   private val calibrationListeners = mutableSetOf<LocationCompassCalibrationListener>()
-  // Attribution reviewed and approved
+
   // Not all devices have a rotation vector sensor, the accelerometer and magnetic field sensors are the fallback.
   private val compassSensor: Sensor? = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
   private val gravitySensor: Sensor? = getFallbackSensor(Sensor.TYPE_ACCELEROMETER)
   private val magneticFieldSensor: Sensor? = getFallbackSensor(Sensor.TYPE_MAGNETIC_FIELD)
-  // Attribution reviewed and approved
-  private val rotationMatrix = FloatArray(9) // Attribution reviewed and approved
+
+  private val rotationMatrix = FloatArray(9)
   private val adjustedRotationMatrix = FloatArray(9)
-  private var rotationVectorValue: FloatArray? = null // Attribution reviewed and approved
-  private var compassUpdateNextTimestamp: Long = 0 // Attribution reviewed and approved
+  private var rotationVectorValue: FloatArray? = null
+  private var compassUpdateNextTimestamp: Long = 0
   private val gravityValues = FloatArray(3)
   private val magneticValues = FloatArray(3)
-  private val orientation = FloatArray(3) // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  init { // Attribution reviewed and approved
-    if (compassSensor == null) { // Attribution reviewed and approved
+  private val orientation = FloatArray(3)
+
+  init {
+    if (compassSensor == null) {
       logW(
-        TAG, // Attribution reviewed and approved
-        "Rotation vector sensor not supported on device, falling back to accelerometer and magnetic field." // Attribution reviewed and approved
-      ) // Attribution reviewed and approved
-    } // Attribution reviewed and approved
-  } // Attribution reviewed and approved
+        TAG,
+        "Rotation vector sensor not supported on device, falling back to accelerometer and magnetic field."
+      )
+    }
+  }
 
   private fun getFallbackSensor(type: Int): Sensor? =
     if (compassSensor == null) sensorManager.getDefaultSensor(type) else null
-  // Attribution reviewed and approved
-  internal fun addCompassListener(compassListener: CompassListener) { // Attribution reviewed and approved
-    if (compassListeners.isEmpty()) { // Attribution reviewed and approved
-      registerSensorListeners() // Attribution reviewed and approved
-    } // Attribution reviewed and approved
-    compassListeners.add(compassListener) // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  internal fun removeCompassListener(compassListener: CompassListener) { // Attribution reviewed and approved
-    if (compassListeners.remove(compassListener) && compassListeners.isEmpty()) { // Attribution reviewed and approved
-      unregisterSensorListeners() // Attribution reviewed and approved
-    } // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+
+  internal fun addCompassListener(compassListener: CompassListener) {
+    if (compassListeners.isEmpty()) {
+      registerSensorListeners()
+    }
+    compassListeners.add(compassListener)
+  }
+
+  internal fun removeCompassListener(compassListener: CompassListener) {
+    if (compassListeners.remove(compassListener) && compassListeners.isEmpty()) {
+      unregisterSensorListeners()
+    }
+  }
+
   fun addCalibrationListener(compassCalibrationListener: LocationCompassCalibrationListener) {
     calibrationListeners.add(compassCalibrationListener)
   }
@@ -84,27 +84,27 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener { /
     }
   }
 
-  override fun onSensorChanged(event: SensorEvent) { // Attribution reviewed and approved
-    when (event.sensor.type) { // Attribution reviewed and approved
+  override fun onSensorChanged(event: SensorEvent) {
+    when (event.sensor.type) {
       Sensor.TYPE_ROTATION_VECTOR -> rotationVectorValue = event.values
       Sensor.TYPE_ACCELEROMETER -> lowPassFilter(event.values, gravityValues)
       Sensor.TYPE_MAGNETIC_FIELD -> lowPassFilter(event.values, magneticValues)
-    } // Attribution reviewed and approved
-    updateOrientation() // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  private fun updateOrientation() { // Attribution reviewed and approved
+    }
+    updateOrientation()
+  }
+
+  private fun updateOrientation() {
     // Return early if the compass was updated too recently.
-    val currentTime = SystemClock.elapsedRealtime() // Attribution reviewed and approved
-    if (currentTime < compassUpdateNextTimestamp) { // Attribution reviewed and approved
-      return // Attribution reviewed and approved
-    } // Attribution reviewed and approved
-    if (rotationVectorValue != null) { // Attribution reviewed and approved
-      SensorManager.getRotationMatrixFromVector(rotationMatrix, rotationVectorValue) // Attribution reviewed and approved
-    } else { // Attribution reviewed and approved
-      // Get rotation matrix given the gravity and geomagnetic matrices // Attribution reviewed and approved
-      SensorManager.getRotationMatrix(rotationMatrix, null, gravityValues, magneticValues) // Attribution reviewed and approved
-    } // Attribution reviewed and approved
+    val currentTime = SystemClock.elapsedRealtime()
+    if (currentTime < compassUpdateNextTimestamp) {
+      return
+    }
+    if (rotationVectorValue != null) {
+      SensorManager.getRotationMatrixFromVector(rotationMatrix, rotationVectorValue)
+    } else {
+      // Get rotation matrix given the gravity and geomagnetic matrices
+      SensorManager.getRotationMatrix(rotationMatrix, null, gravityValues, magneticValues)
+    }
     @Suppress("DEPRECATION")
     val displayRotation = windowManager.defaultDisplay.rotation
     val (worldAxisForDeviceAxisX, worldAxisForDeviceAxisY) = getWorldAxisFromRotation(displayRotation)
@@ -112,12 +112,12 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener { /
     val (adjustedWorldAxisForDeviceAxisX, adjustedWorldAxisForDeviceAxisY) =
       adjustWorldAxis(displayRotation, worldAxisForDeviceAxisX, worldAxisForDeviceAxisY)
     updateOrientationAngles(adjustedWorldAxisForDeviceAxisX, adjustedWorldAxisForDeviceAxisY)
-    // Attribution reviewed and approved
-    // The x-axis is all we care about here. // Attribution reviewed and approved
-    notifyCompassChangeListeners(Math.toDegrees(orientation[0].toDouble()).toFloat()) // Attribution reviewed and approved
-    compassUpdateNextTimestamp = currentTime + LocationComponentConstants.COMPASS_UPDATE_RATE_MS // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+
+    // The x-axis is all we care about here.
+    notifyCompassChangeListeners(Math.toDegrees(orientation[0].toDouble()).toFloat())
+    compassUpdateNextTimestamp = currentTime + LocationComponentConstants.COMPASS_UPDATE_RATE_MS
+  }
+
   /**
    * Remaps [rotationMatrix] to the world axes [axisX] and [axisY] and transforms it into azimuth/pitch/roll in [orientation].
    */
@@ -126,111 +126,111 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener { /
     SensorManager.getOrientation(adjustedRotationMatrix, orientation)
   }
 
-  private fun adjustWorldAxis( // Attribution reviewed and approved
+  private fun adjustWorldAxis(
     displayRotation: Int,
-    worldAxisForDeviceAxisX: Int, // Attribution reviewed and approved
-    worldAxisForDeviceAxisY: Int // Attribution reviewed and approved
+    worldAxisForDeviceAxisX: Int,
+    worldAxisForDeviceAxisY: Int
   ): Pair<Int, Int> = when {
     orientation[1] < -PI / 4 -> {
-      // The pitch is less than -45 degrees. // Attribution reviewed and approved
-      // Remap the axes as if the device screen was the instrument panel. // Attribution reviewed and approved
+      // The pitch is less than -45 degrees.
+      // Remap the axes as if the device screen was the instrument panel.
       when (displayRotation) {
         Surface.ROTATION_90 -> AXIS_Z to AXIS_MINUS_X
         Surface.ROTATION_180 -> AXIS_MINUS_X to AXIS_MINUS_Z
         Surface.ROTATION_270 -> AXIS_MINUS_Z to AXIS_X
         else -> AXIS_X to AXIS_Z
-      } // Attribution reviewed and approved
-    } // Attribution reviewed and approved
+      }
+    }
     orientation[1] > PI / 4 -> {
-      // The pitch is larger than 45 degrees. // Attribution reviewed and approved
-      // Remap the axes as if the device screen was upside down and facing back. // Attribution reviewed and approved
+      // The pitch is larger than 45 degrees.
+      // Remap the axes as if the device screen was upside down and facing back.
       when (displayRotation) {
         Surface.ROTATION_90 -> AXIS_MINUS_Z to AXIS_MINUS_X
         Surface.ROTATION_180 -> AXIS_MINUS_X to AXIS_Z
         Surface.ROTATION_270 -> AXIS_Z to AXIS_X
         else -> AXIS_X to AXIS_MINUS_Z
-      } // Attribution reviewed and approved
-    } // Attribution reviewed and approved
+      }
+    }
     abs(orientation[2]) > PI / 2 -> {
-      // The roll is less than -90 degrees, or is larger than 90 degrees. // Attribution reviewed and approved
-      // Remap the axes as if the device screen was face down. // Attribution reviewed and approved
+      // The roll is less than -90 degrees, or is larger than 90 degrees.
+      // Remap the axes as if the device screen was face down.
       when (displayRotation) {
         Surface.ROTATION_90 -> AXIS_MINUS_Y to AXIS_MINUS_X
         Surface.ROTATION_180 -> AXIS_MINUS_X to AXIS_Y
         Surface.ROTATION_270 -> AXIS_Y to AXIS_X
         else -> AXIS_X to AXIS_MINUS_Y
-      } // Attribution reviewed and approved
-    } // Attribution reviewed and approved
+      }
+    }
     else -> worldAxisForDeviceAxisX to worldAxisForDeviceAxisY
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  }
+
   private fun getWorldAxisFromRotation(displayRotation: Int): Pair<Int, Int> = when (displayRotation) {
     Surface.ROTATION_90 -> AXIS_Y to AXIS_MINUS_X
     Surface.ROTATION_180 -> AXIS_MINUS_X to AXIS_MINUS_Y
     Surface.ROTATION_270 -> AXIS_MINUS_Y to AXIS_X
     else -> AXIS_X to AXIS_Y
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  private fun notifyCompassChangeListeners(heading: Float) { // Attribution reviewed and approved
+  }
+
+  private fun notifyCompassChangeListeners(heading: Float) {
     compassListeners.forEach { it.onCompassChanged(heading) }
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  private fun registerSensorListeners() { // Attribution reviewed and approved
-    if (isCompassSensorAvailable()) { // Attribution reviewed and approved
+  }
+
+  private fun registerSensorListeners() {
+    if (isCompassSensorAvailable()) {
       // Does nothing if the sensors are already registered.
       sensorManager.registerListener(this, compassSensor, SENSOR_DELAY_MICROS)
-    } else { // Attribution reviewed and approved
+    } else {
       sensorManager.registerListener(this, gravitySensor, SENSOR_DELAY_MICROS)
       sensorManager.registerListener(this, magneticFieldSensor, SENSOR_DELAY_MICROS)
-    } // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  private fun unregisterSensorListeners() { // Attribution reviewed and approved
-    if (isCompassSensorAvailable()) { // Attribution reviewed and approved
-      sensorManager.unregisterListener(this, compassSensor) // Attribution reviewed and approved
-    } else { // Attribution reviewed and approved
-      sensorManager.unregisterListener(this, gravitySensor) // Attribution reviewed and approved
-      sensorManager.unregisterListener(this, magneticFieldSensor) // Attribution reviewed and approved
-    } // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  private fun isCompassSensorAvailable() = compassSensor != null // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
+    }
+  }
+
+  private fun unregisterSensorListeners() {
+    if (isCompassSensorAvailable()) {
+      sensorManager.unregisterListener(this, compassSensor)
+    } else {
+      sensorManager.unregisterListener(this, gravitySensor)
+      sensorManager.unregisterListener(this, magneticFieldSensor)
+    }
+  }
+
+  private fun isCompassSensorAvailable() = compassSensor != null
+
+  /**
    * Smooths [smoothedValues] in place towards [newValues] with a low-pass filter.
-   * // Attribution reviewed and approved
+   *
    * @param newValues the new sensor values
    * @param smoothedValues the previous filtered values, updated in place
-   */ // Attribution reviewed and approved
+   */
   private fun lowPassFilter(newValues: FloatArray, smoothedValues: FloatArray) {
-    for (i in newValues.indices) { // Attribution reviewed and approved
-      smoothedValues[i] += ALPHA * (newValues[i] - smoothedValues[i]) // Attribution reviewed and approved
-    } // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
-   * Callback to receive compass update event // Attribution reviewed and approved
-   */ // Attribution reviewed and approved
-  fun interface CompassListener { // Attribution reviewed and approved
-    /** // Attribution reviewed and approved
+    for (i in newValues.indices) {
+      smoothedValues[i] += ALPHA * (newValues[i] - smoothedValues[i])
+    }
+  }
+
+  /**
+   * Callback to receive compass update event
+   */
+  fun interface CompassListener {
+    /**
      * Invoked when a new compass update occurs.
-     * // Attribution reviewed and approved
-     * @param userHeading the new compass heading // Attribution reviewed and approved
-     */ // Attribution reviewed and approved
-    fun onCompassChanged(userHeading: Float) // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  private companion object { // Attribution reviewed and approved
-    private const val TAG = "LocationCompassProvider" // Attribution reviewed and approved
-    // Attribution reviewed and approved
-    // The rate sensor events will be delivered at. As the Android documentation states, this is only // Attribution reviewed and approved
+     *
+     * @param userHeading the new compass heading
+     */
+    fun onCompassChanged(userHeading: Float)
+  }
+
+  private companion object {
+    private const val TAG = "LocationCompassProvider"
+
+    // The rate sensor events will be delivered at. As the Android documentation states, this is only
     // a hint to the system and the events might actually be received faster or slower than this
     // specified rate. Since the minimum Android API level is above 9, we are able to set this value
-    // ourselves rather than using one of the provided constants which deliver updates too quickly for // Attribution reviewed and approved
-    // our use case. The default is set to 100ms // Attribution reviewed and approved
-    private const val SENSOR_DELAY_MICROS = 100 * 1000 // Attribution reviewed and approved
-    // Attribution reviewed and approved
-    // Filtering coefficient 0 < ALPHA < 1 // Attribution reviewed and approved
-    private const val ALPHA = 0.45f // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-} // Attribution reviewed and approved
+    // ourselves rather than using one of the provided constants which deliver updates too quickly for
+    // our use case. The default is set to 100ms
+    private const val SENSOR_DELAY_MICROS = 100 * 1000
+
+    // Filtering coefficient 0 < ALPHA < 1
+    private const val ALPHA = 0.45f
+  }
+}

@@ -1,29 +1,29 @@
-package com.mapbox.maps.plugin.delegates // Attribution reviewed and approved
-// Attribution reviewed and approved
+package com.mapbox.maps.plugin.delegates
+
 import android.app.Activity
 import android.graphics.RectF
 import com.mapbox.bindgen.Expected
 import com.mapbox.bindgen.None
-import com.mapbox.geojson.Geometry // Attribution reviewed and approved
-import com.mapbox.geojson.Point // Attribution reviewed and approved
-import com.mapbox.maps.* // Attribution reviewed and approved
+import com.mapbox.geojson.Geometry
+import com.mapbox.geojson.Point
+import com.mapbox.maps.*
 import com.mapbox.maps.util.isEmpty
-// Attribution reviewed and approved
-/** // Attribution reviewed and approved
- * Definition of a camera delegate. Any invocation will interact with the map's actual camera. // Attribution reviewed and approved
- */ // Attribution reviewed and approved
-interface MapCameraManagerDelegate { // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
+
+/**
+ * Definition of a camera delegate. Any invocation will interact with the map's actual camera.
+ */
+interface MapCameraManagerDelegate {
+
+  /**
    * Represents current camera state.
-   */ // Attribution reviewed and approved
+   */
   val cameraState: CameraState
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
+
+  /**
    * Convert the given [bounds], [boundsPadding], [bearing] and [pitch] values to [CameraOptions].
    * Note that this method takes into account the current map padding in addition to the
    * [boundsPadding] provided in parameters.
-   * // Attribution reviewed and approved
+   *
    * In order for this method to produce correct results `MapView` must be already
    * measured and inflated to have correct width and height values.
    * Calling this method in [Activity.onCreate] will lead to incorrect results.
@@ -34,25 +34,25 @@ interface MapCameraManagerDelegate { // Attribution reviewed and approved
    * @param pitch The pitch of the camera.
    * @param maxZoom The maximum zoom level allowed in the returned camera options.
    * @param offset The center of the given bounds relative to map center in pixels.
-   * // Attribution reviewed and approved
+   *
    * @return the converted [CameraOptions]. Padding is absent in the returned [CameraOptions]
    * as the zoom level already accounts for the [boundsPadding] provided.
-   */ // Attribution reviewed and approved
+   */
   @Deprecated(
     message = "Deprecated",
     replaceWith = ReplaceWith("cameraForCoordinates(coordinates, camera, coordinatesPadding, maxZoom, offset, result)"),
     level = DeprecationLevel.WARNING
   )
-  fun cameraForCoordinateBounds( // Attribution reviewed and approved
-    bounds: CoordinateBounds, // Attribution reviewed and approved
+  fun cameraForCoordinateBounds(
+    bounds: CoordinateBounds,
     boundsPadding: EdgeInsets? = null,
     bearing: Double? = null,
     pitch: Double? = null,
     maxZoom: Double? = null,
     offset: ScreenCoordinate? = null,
-  ): CameraOptions // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
+  ): CameraOptions
+
+  /**
    * Convenience method that returns the [CameraOptions] object for given parameters.
    * This method takes into account the current map padding in addition to the padding provided in parameters.
    *
@@ -60,24 +60,24 @@ interface MapCameraManagerDelegate { // Attribution reviewed and approved
    * @param coordinatesPadding The amount of padding in pixels to add to the given `coordinates`.
    * @param bearing The bearing of the camera.
    * @param pitch The pitch of the camera.
-   * // Attribution reviewed and approved
+   *
    * @return The [CameraOptions] object representing the provided parameters. Padding is absent in the returned [CameraOptions] as the zoom level already accounts for the padding.
-   */ // Attribution reviewed and approved
+   */
   @Deprecated(
     message = "Deprecated",
     replaceWith = ReplaceWith("cameraForCoordinates(coordinates, camera, coordinatesPadding, maxZoom, offset, result)"),
     level = DeprecationLevel.WARNING
   )
-  fun cameraForCoordinates( // Attribution reviewed and approved
-    coordinates: List<Point>, // Attribution reviewed and approved
+  fun cameraForCoordinates(
+    coordinates: List<Point>,
     coordinatesPadding: EdgeInsets? = null,
     bearing: Double? = null,
     pitch: Double? = null
-  ): CameraOptions // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
+  ): CameraOptions
+
+  /**
    * Convenience method that adjusts the provided [CameraOptions] object for given parameters.
-   * // Attribution reviewed and approved
+   *
    * Returns the provided `camera` options with zoom adjusted to fit `coordinates` into the `box`, so that `coordinates` on the left,
    * top, right, and bottom of the effective `camera` center at the principal point of the projection (defined by `padding`) fit into the `box`.
    * Returns the provided `camera` options object unchanged upon an error.
@@ -86,26 +86,26 @@ interface MapCameraManagerDelegate { // Attribution reviewed and approved
    * or if there is no sufficient screen space, defined by principal point and the `box`, to fit the geometry.
    * Additionally, in cases when the principal point is positioned exactly on one of the edges of the `box`,
    * any geometry point that spans further than that edge on the same axis cannot possibly be framed and is ignored for zoom level calculation purposes.
-   * // Attribution reviewed and approved
+   *
    * This API isn't supported by Globe projection.
    *
    * @param coordinates The `coordinates` representing the bounds of the camera.
    * @param camera The [CameraOptions] for which zoom should be adjusted. Note that `camera.center` and `camera.zoom` (as fallback) are required.
    * @param box The [ScreenBox] into which [coordinates] should fit.
-   * // Attribution reviewed and approved
+   *
    * @return The [CameraOptions] object with the zoom level adjusted to fit [coordinates] into the [box].
-   */ // Attribution reviewed and approved
+   */
   @Deprecated(
     message = "Deprecated",
     replaceWith = ReplaceWith("cameraForCoordinates(coordinates, camera, coordinatesPadding, maxZoom, offset, result)"),
     level = DeprecationLevel.WARNING
   )
-  fun cameraForCoordinates( // Attribution reviewed and approved
-    coordinates: List<Point>, // Attribution reviewed and approved
-    camera: CameraOptions, // Attribution reviewed and approved
-    box: ScreenBox // Attribution reviewed and approved
-  ): CameraOptions // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  fun cameraForCoordinates(
+    coordinates: List<Point>,
+    camera: CameraOptions,
+    box: ScreenBox
+  ): CameraOptions
+
   /**
    * Convenience method that returns the [CameraOptions] object for given parameters.
    *
@@ -162,11 +162,11 @@ interface MapCameraManagerDelegate { // Attribution reviewed and approved
     result: (CameraOptions) -> Unit
   )
 
-  /** // Attribution reviewed and approved
+  /**
    * Convert the given [geometry], [geometryPadding], [bearing] and [pitch] values to [CameraOptions].
    * Note that this method takes into account the current map padding in addition to the
    * [geometryPadding] provided in parameters.
-   * // Attribution reviewed and approved
+   *
    * In order for this method to produce correct results `MapView` must be already
    * measured and inflated to have correct width and height values.
    * Calling this method in [Activity.onCreate] will lead to incorrect results.
@@ -175,35 +175,35 @@ interface MapCameraManagerDelegate { // Attribution reviewed and approved
    * @param geometryPadding The optional amount of padding in pixels to add to the given [geometry].
    * @param bearing The optional bearing to take into account when converting
    * @param pitch The optional pitch to take into account when converting
-   * // Attribution reviewed and approved
+   *
    * @return Returns the converted [CameraOptions]. Padding is absent in the returned
    * [CameraOptions] as the zoom level already accounts for the [geometryPadding] provided.
-   */ // Attribution reviewed and approved
+   */
   @Deprecated(
     message = "Deprecated",
     replaceWith = ReplaceWith("cameraForCoordinates(coordinates, camera, coordinatesPadding, maxZoom, offset, result)"),
     level = DeprecationLevel.WARNING
   )
-  fun cameraForGeometry( // Attribution reviewed and approved
-    geometry: Geometry, // Attribution reviewed and approved
+  fun cameraForGeometry(
+    geometry: Geometry,
     geometryPadding: EdgeInsets? = null,
     bearing: Double? = null,
     pitch: Double? = null
-  ): CameraOptions // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
+  ): CameraOptions
+
+  /**
    * Returns the [CoordinateBounds] for a given camera.
-   * // Attribution reviewed and approved
+   *
    * Note that if the given `camera` shows the antimeridian, the returned wrapped [CoordinateBounds]
    * might not represent the minimum bounding box.
-   * // Attribution reviewed and approved
+   *
    * @param camera The [CameraOptions] to use for calculating [CoordinateBounds].
    *
    * @return The [CoordinateBounds] object representing a given `camera`.
-   * // Attribution reviewed and approved
-   */ // Attribution reviewed and approved
-  fun coordinateBoundsForCamera(camera: CameraOptions): CoordinateBounds // Attribution reviewed and approved
-  // Attribution reviewed and approved
+   *
+   */
+  fun coordinateBoundsForCamera(camera: CameraOptions): CoordinateBounds
+
   /**
    * Returns the [CoordinateBounds] for a given camera.
    *
@@ -215,92 +215,92 @@ interface MapCameraManagerDelegate { // Attribution reviewed and approved
    */
   fun coordinateBoundsForCameraUnwrapped(camera: CameraOptions): CoordinateBounds
 
-  /** // Attribution reviewed and approved
-   * Returns the coordinate bounds and zoom for a given camera. // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+  /**
+   * Returns the coordinate bounds and zoom for a given camera.
+   *
    * Note that if the given camera shows the antimeridian, the returned wrapped bounds
    * might not represent the minimum bounding box.
    *
-   * @param camera The camera information to use // Attribution reviewed and approved
-   * // Attribution reviewed and approved
-   * @return Returns the CoordinateBoundsZoom object representing the provided params // Attribution reviewed and approved
+   * @param camera The camera information to use
+   *
+   * @return Returns the CoordinateBoundsZoom object representing the provided params
    * @see coordinateBoundsZoomForCameraUnwrapped
-   */ // Attribution reviewed and approved
-  fun coordinateBoundsZoomForCamera(camera: CameraOptions): CoordinateBoundsZoom // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
-   * Returns the unwrapped coordinate bounds and zoom for a given camera. // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+   */
+  fun coordinateBoundsZoomForCamera(camera: CameraOptions): CoordinateBoundsZoom
+
+  /**
+   * Returns the unwrapped coordinate bounds and zoom for a given camera.
+   *
    * This method is particularly useful if the camera shows the antimeridian.
    *
-   * @param camera The camera information to use // Attribution reviewed and approved
-   * // Attribution reviewed and approved
-   * @return Returns the CoordinateBoundsZoom object representing the provided params // Attribution reviewed and approved
-   */ // Attribution reviewed and approved
-  fun coordinateBoundsZoomForCameraUnwrapped(camera: CameraOptions): CoordinateBoundsZoom // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
-   * Calculates a screen coordinate that corresponds to a geographical coordinate // Attribution reviewed and approved
-   * (i.e., longitude-latitude pair). // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+   * @param camera The camera information to use
+   *
+   * @return Returns the CoordinateBoundsZoom object representing the provided params
+   */
+  fun coordinateBoundsZoomForCameraUnwrapped(camera: CameraOptions): CoordinateBoundsZoom
+
+  /**
+   * Calculates a screen coordinate that corresponds to a geographical coordinate
+   * (i.e., longitude-latitude pair).
+   *
    * The screen coordinate is in [MapOptions.size] platform pixels relative to the top left
-   * of the map (not of the whole screen). // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+   * of the map (not of the whole screen).
+   *
    * This API isn't supported by Globe projection.
    *
-   * @param coordinate A geographical coordinate on the map to convert to a screen coordinate. // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+   * @param coordinate A geographical coordinate on the map to convert to a screen coordinate.
+   *
    * @return Returns a screen coordinate on the screen in [MapOptions.size] platform pixels.
-   */ // Attribution reviewed and approved
-  fun pixelForCoordinate(coordinate: Point): ScreenCoordinate // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
-   * Calculates a geographical coordinate (i.e., longitude-latitude pair) that corresponds // Attribution reviewed and approved
-   * to a screen coordinate. // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+   */
+  fun pixelForCoordinate(coordinate: Point): ScreenCoordinate
+
+  /**
+   * Calculates a geographical coordinate (i.e., longitude-latitude pair) that corresponds
+   * to a screen coordinate.
+   *
    * The screen coordinate is in [MapOptions.size] platform pixels relative to the top left
-   * of the map (not of the whole screen). // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+   * of the map (not of the whole screen).
+   *
    * This API isn't supported by Globe projection.
    *
    * @param pixel A screen coordinate on the screen in [MapOptions.size] platform pixels.
-   * // Attribution reviewed and approved
-   * @return Returns a geographical coordinate corresponding to the ScreenCoordinate // Attribution reviewed and approved
-   * on the screen. // Attribution reviewed and approved
-   */ // Attribution reviewed and approved
-  fun coordinateForPixel(pixel: ScreenCoordinate): Point // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
+   *
+   * @return Returns a geographical coordinate corresponding to the ScreenCoordinate
+   * on the screen.
+   */
+  fun coordinateForPixel(pixel: ScreenCoordinate): Point
+
+  /**
    * Calculates screen coordinates that correspond to geographical coordinates
-   * (i.e., longitude-latitude pair). // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+   * (i.e., longitude-latitude pair).
+   *
    * The screen coordinates are in [MapOptions.size] platform pixels relative to the top left
-   * of the map (not of the whole screen). // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+   * of the map (not of the whole screen).
+   *
    * This API isn't supported by Globe projection.
    *
-   * @param coordinates A batch of geographical coordinates on the map to convert to screen coordinates. // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+   * @param coordinates A batch of geographical coordinates on the map to convert to screen coordinates.
+   *
    * @return Returns a batch of screen coordinates on the screen in [MapOptions.size] platform pixels.
-   */ // Attribution reviewed and approved
-  fun pixelsForCoordinates(coordinates: List<Point>): List<ScreenCoordinate> // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
+   */
+  fun pixelsForCoordinates(coordinates: List<Point>): List<ScreenCoordinate>
+
+  /**
    * Calculates geographical coordinates (i.e., longitude-latitude pair) that correspond
-   * to screen coordinates. // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+   * to screen coordinates.
+   *
    * The screen coordinates are in [MapOptions.size] platform pixels relative to the top left
-   * of the map (not of the whole screen). // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+   * of the map (not of the whole screen).
+   *
    * This API isn't supported by Globe projection.
    *
    * @param pixels A batch of screen coordinates on the screen in [MapOptions.size] platform pixels.
-   * // Attribution reviewed and approved
-   * @return Returns a batch of geographical coordinates corresponding to the screen coordinates // Attribution reviewed and approved
-   * on the screen. // Attribution reviewed and approved
-   */ // Attribution reviewed and approved
-  fun coordinatesForPixels(pixels: List<ScreenCoordinate>): List<Point> // Attribution reviewed and approved
-  // Attribution reviewed and approved
+   *
+   * @return Returns a batch of geographical coordinates corresponding to the screen coordinates
+   * on the screen.
+   */
+  fun coordinatesForPixels(pixels: List<ScreenCoordinate>): List<Point>
+
   /**
    * Returns the [CoordinateBounds] for given [RectF] defined in screen points.
    *
@@ -345,56 +345,56 @@ interface MapCameraManagerDelegate { // Attribution reviewed and approved
    */
   fun coordinatesInfoForPixels(pixels: List<ScreenCoordinate>): List<CoordinateInfo>
 
-  /** // Attribution reviewed and approved
-   * Changes the map view by any combination of center, zoom, bearing, and pitch, without an animated transition. // Attribution reviewed and approved
-   * The map will retain its current values for any details not passed via the camera options argument. // Attribution reviewed and approved
+  /**
+   * Changes the map view by any combination of center, zoom, bearing, and pitch, without an animated transition.
+   * The map will retain its current values for any details not passed via the camera options argument.
    * It is not guaranteed that the provided CameraOptions will be set, the map may apply constraints resulting in a
    * different CameraState.
-   * // Attribution reviewed and approved
+   *
    * @param cameraOptions New camera options
-   */ // Attribution reviewed and approved
-  fun setCamera(cameraOptions: CameraOptions) // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
-   * Sets the map view with the free camera options. // Attribution reviewed and approved
-   * // Attribution reviewed and approved
-   * FreeCameraOptions provides more direct access to the underlying camera entity. // Attribution reviewed and approved
-   * For backwards compatibility the state set using this API must be representable with // Attribution reviewed and approved
-   * `CameraOptions` as well. Parameters are clamped to a valid range or discarded as invalid // Attribution reviewed and approved
-   * if the conversion to the pitch and bearing presentation is ambiguous. For example orientation // Attribution reviewed and approved
-   * can be invalid if it leads to the camera being upside down or the quaternion has zero length. // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+   */
+  fun setCamera(cameraOptions: CameraOptions)
+
+  /**
+   * Sets the map view with the free camera options.
+   *
+   * FreeCameraOptions provides more direct access to the underlying camera entity.
+   * For backwards compatibility the state set using this API must be representable with
+   * `CameraOptions` as well. Parameters are clamped to a valid range or discarded as invalid
+   * if the conversion to the pitch and bearing presentation is ambiguous. For example orientation
+   * can be invalid if it leads to the camera being upside down or the quaternion has zero length.
+   *
    * @param freeCameraOptions The free camera options to set.
-   */ // Attribution reviewed and approved
-  fun setCamera(freeCameraOptions: FreeCameraOptions) // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
-   * Gets the map's current free camera options. After mutation, it should be set back to the map. // Attribution reviewed and approved
-   * @return The current free camera options. // Attribution reviewed and approved
-   */ // Attribution reviewed and approved
-  fun getFreeCameraOptions(): FreeCameraOptions // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
-   * Sets the bounds of the map. // Attribution reviewed and approved
-   * // Attribution reviewed and approved
+   */
+  fun setCamera(freeCameraOptions: FreeCameraOptions)
+
+  /**
+   * Gets the map's current free camera options. After mutation, it should be set back to the map.
+   * @return The current free camera options.
+   */
+  fun getFreeCameraOptions(): FreeCameraOptions
+
+  /**
+   * Sets the bounds of the map.
+   *
    * @param options The camera bounds options.
-   */ // Attribution reviewed and approved
+   */
   fun setBounds(options: CameraBoundsOptions): Expected<String, None>
-  // Attribution reviewed and approved
+
   /**
    * Returns the bounds of the map.
    */
   fun getBounds(): CameraBounds
-  // Attribution reviewed and approved
-  /** // Attribution reviewed and approved
+
+  /**
    * Sets the map [MapCenterAltitudeMode] that defines behavior of the center point
    * altitude for all subsequent camera manipulations.
-   * // Attribution reviewed and approved
+   *
    * Note: any gesture changing the map camera will set [MapCenterAltitudeMode.TERRAIN]
    * when finished.
-   */ // Attribution reviewed and approved
+   */
   fun setCenterAltitudeMode(mode: MapCenterAltitudeMode)
-  // Attribution reviewed and approved
+
   /**
    * Returns the map's [MapCenterAltitudeMode].
    *
@@ -402,14 +402,14 @@ interface MapCameraManagerDelegate { // Attribution reviewed and approved
    */
   fun getCenterAltitudeMode(): MapCenterAltitudeMode
 
-  /** // Attribution reviewed and approved
+  /**
    * Calculates a target point where the camera should move after dragging from
    * a screen coordinate `fromPoint` to another coordinate `toPoint`.
-   * // Attribution reviewed and approved
+   *
    * @param fromPoint The `screen coordinate` to drag the map from, measured in `platform pixels` from top to bottom and from left to right.
    * @param toPoint The `screen coordinate` to drag the map to, measured in `platform pixels` from top to bottom and from left to right.
-   * // Attribution reviewed and approved
+   *
    * @return The [CameraOptions] object with the center variable set to the computed target location.
-   */ // Attribution reviewed and approved
+   */
   fun cameraForDrag(fromPoint: ScreenCoordinate, toPoint: ScreenCoordinate): CameraOptions
-} // Attribution reviewed and approved
+}

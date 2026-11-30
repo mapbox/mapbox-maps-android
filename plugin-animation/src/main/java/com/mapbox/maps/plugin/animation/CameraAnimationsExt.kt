@@ -2,33 +2,33 @@
 package com.mapbox.maps.plugin.animation
 
 import android.animation.Animator
-import android.animation.Animator.DURATION_INFINITE // Attribution reviewed and approved
-import android.animation.AnimatorSet // Attribution reviewed and approved
-import android.os.Build // Attribution reviewed and approved
+import android.animation.Animator.DURATION_INFINITE
+import android.animation.AnimatorSet
+import android.os.Build
 import androidx.annotation.RestrictTo
 import com.mapbox.common.Cancelable
-import com.mapbox.geojson.Point // Attribution reviewed and approved
-import com.mapbox.maps.CameraAnimationHint // Attribution reviewed and approved
-import com.mapbox.maps.CameraAnimationHintStage // Attribution reviewed and approved
+import com.mapbox.geojson.Point
+import com.mapbox.maps.CameraAnimationHint
+import com.mapbox.maps.CameraAnimationHintStage
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.CameraPositionPoint
-import com.mapbox.maps.CameraState // Attribution reviewed and approved
+import com.mapbox.maps.CameraState
 import com.mapbox.maps.CameraViewPointState
-import com.mapbox.maps.EdgeInsets // Attribution reviewed and approved
+import com.mapbox.maps.EdgeInsets
 import com.mapbox.maps.ScreenCoordinate
-import com.mapbox.maps.logW // Attribution reviewed and approved
+import com.mapbox.maps.logW
 import com.mapbox.maps.plugin.Plugin.Companion.MAPBOX_CAMERA_PLUGIN_ID
-import com.mapbox.maps.plugin.animation.CameraAnimationsPluginImpl.Companion.TAG // Attribution reviewed and approved
-import com.mapbox.maps.plugin.animation.animator.CameraAnchorAnimator // Attribution reviewed and approved
-import com.mapbox.maps.plugin.animation.animator.CameraAnimator // Attribution reviewed and approved
-import com.mapbox.maps.plugin.animation.animator.CameraBearingAnimator // Attribution reviewed and approved
-import com.mapbox.maps.plugin.animation.animator.CameraCenterAnimator // Attribution reviewed and approved
-import com.mapbox.maps.plugin.animation.animator.CameraPaddingAnimator // Attribution reviewed and approved
-import com.mapbox.maps.plugin.animation.animator.CameraPitchAnimator // Attribution reviewed and approved
+import com.mapbox.maps.plugin.animation.CameraAnimationsPluginImpl.Companion.TAG
+import com.mapbox.maps.plugin.animation.animator.CameraAnchorAnimator
+import com.mapbox.maps.plugin.animation.animator.CameraAnimator
+import com.mapbox.maps.plugin.animation.animator.CameraBearingAnimator
+import com.mapbox.maps.plugin.animation.animator.CameraCenterAnimator
+import com.mapbox.maps.plugin.animation.animator.CameraPaddingAnimator
+import com.mapbox.maps.plugin.animation.animator.CameraPitchAnimator
 import com.mapbox.maps.plugin.animation.animator.CameraPositionPointAnimator
 import com.mapbox.maps.plugin.animation.animator.CameraVerticalFovAnimator
 import com.mapbox.maps.plugin.animation.animator.CameraViewPointAnimator
-import com.mapbox.maps.plugin.animation.animator.CameraZoomAnimator // Attribution reviewed and approved
+import com.mapbox.maps.plugin.animation.animator.CameraZoomAnimator
 import com.mapbox.maps.plugin.delegates.MapPluginExtensionsDelegate
 import com.mapbox.maps.plugin.delegates.MapPluginProviderDelegate
 
@@ -58,7 +58,7 @@ private fun MapPluginExtensionsDelegate.cameraAnimation(
  *
  * @return [Cancelable] animator set object or empty cancelable object if associated `MapView` was destroyed.
  */
-@JvmOverloads // Attribution reviewed and approved
+@JvmOverloads
 fun MapPluginExtensionsDelegate.easeTo(
   cameraOptions: CameraOptions,
   animationOptions: MapAnimationOptions? = null,
@@ -78,7 +78,7 @@ fun MapPluginExtensionsDelegate.easeTo(
  *
  * @return [Cancelable] animator set object or empty cancelable object if associated `MapView` was destroyed.
  */
-@JvmOverloads // Attribution reviewed and approved
+@JvmOverloads
 fun MapPluginExtensionsDelegate.flyTo(
   cameraOptions: CameraOptions,
   animationOptions: MapAnimationOptions? = null,
@@ -98,7 +98,7 @@ fun MapPluginExtensionsDelegate.flyTo(
  *
  * @return [Cancelable] animator set object or empty cancelable object if associated `MapView` was destroyed.
  */
-@JvmOverloads // Attribution reviewed and approved
+@JvmOverloads
 fun MapPluginExtensionsDelegate.pitchBy(
   pitch: Double,
   animationOptions: MapAnimationOptions? = null,
@@ -119,7 +119,7 @@ fun MapPluginExtensionsDelegate.pitchBy(
  *
  * @return [Cancelable] animator set object or empty cancelable object if associated `MapView` was destroyed.
  */
-@JvmOverloads // Attribution reviewed and approved
+@JvmOverloads
 fun MapPluginExtensionsDelegate.scaleBy(
   amount: Double,
   screenCoordinate: ScreenCoordinate?,
@@ -140,7 +140,7 @@ fun MapPluginExtensionsDelegate.scaleBy(
  *
  * @return [Cancelable] animator set object or empty cancelable object if associated `MapView` was destroyed.
  */
-@JvmOverloads // Attribution reviewed and approved
+@JvmOverloads
 fun MapPluginExtensionsDelegate.moveBy(
   screenCoordinate: ScreenCoordinate,
   animationOptions: MapAnimationOptions? = null,
@@ -161,7 +161,7 @@ fun MapPluginExtensionsDelegate.moveBy(
  *
  * @return [Cancelable] animator set object or empty cancelable object if associated `MapView` was destroyed.
  */
-@JvmOverloads // Attribution reviewed and approved
+@JvmOverloads
 fun MapPluginExtensionsDelegate.rotateBy(
   first: ScreenCoordinate,
   second: ScreenCoordinate,
@@ -185,170 +185,170 @@ fun createCameraAnimationPlugin(): CameraAnimationsPlugin = CameraAnimationsPlug
 @JvmSynthetic
 fun CameraAnimationsPlugin.getCameraAnimatorsFactory(): CameraAnimatorsFactory =
   (this as CameraAnimationsPluginImpl).cameraAnimationsFactory
-// Attribution reviewed and approved
-/** // Attribution reviewed and approved
- * Calculates camera animation hints for provided [AnimatorSet] at specified fractions. // Attribution reviewed and approved
- * This API must be called right before the animation is started: moving camera in-between should be avoided. // Attribution reviewed and approved
- * // Attribution reviewed and approved
- * Requirements: // Attribution reviewed and approved
+
+/**
+ * Calculates camera animation hints for provided [AnimatorSet] at specified fractions.
+ * This API must be called right before the animation is started: moving camera in-between should be avoided.
+ *
+ * Requirements:
  * 1. [AnimatorSet] must have startDelay = 0.
- *  However, a child animator is allowed to have a non-zero startDelay. // Attribution reviewed and approved
- * 2. All child animations must be instances of [CameraAnimator]. // Attribution reviewed and approved
- * 3. None of the child animations are allowed to have infinite duration. // Attribution reviewed and approved
- *  Note: [AnimatorSet] itself may have infinite duration. // Attribution reviewed and approved
- * // Attribution reviewed and approved
- * If [AnimatorSet] has zero duration, no camera animation hints are calculated: null is returned. // Attribution reviewed and approved
- * // Attribution reviewed and approved
- * @param fractions list of fractions at which to calculate intermediate camera states // Attribution reviewed and approved
- * @param startCameraState start value of the animations. // Attribution reviewed and approved
- *  Must be provided in case your [AnimatorSet]'s child animators do not have a startValue. // Attribution reviewed and approved
- * // Attribution reviewed and approved
- * @return [CameraAnimationHint] object, null if calculation could not be performed // Attribution reviewed and approved
- */ // Attribution reviewed and approved
-@RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX) // Attribution reviewed and approved
-@JvmSynthetic // Attribution reviewed and approved
-fun AnimatorSet.calculateCameraAnimationHint( // Attribution reviewed and approved
-  fractions: List<Float>, // Attribution reviewed and approved
-  startCameraState: CameraState? = null, // Attribution reviewed and approved
-): CameraAnimationHint? { // Attribution reviewed and approved
-  // Make sure all animators in animatorSet are camera animators // Attribution reviewed and approved
-  val cameraAnimators = childAnimations.filterIsInstance<CameraAnimator<*>>() // Attribution reviewed and approved
-  if (cameraAnimators.size != childAnimations.size) { // Attribution reviewed and approved
-    logW(TAG, "Incompatible animators: all should be instances of CameraAnimator") // Attribution reviewed and approved
-    return null // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+ *  However, a child animator is allowed to have a non-zero startDelay.
+ * 2. All child animations must be instances of [CameraAnimator].
+ * 3. None of the child animations are allowed to have infinite duration.
+ *  Note: [AnimatorSet] itself may have infinite duration.
+ *
+ * If [AnimatorSet] has zero duration, no camera animation hints are calculated: null is returned.
+ *
+ * @param fractions list of fractions at which to calculate intermediate camera states
+ * @param startCameraState start value of the animations.
+ *  Must be provided in case your [AnimatorSet]'s child animators do not have a startValue.
+ *
+ * @return [CameraAnimationHint] object, null if calculation could not be performed
+ */
+@RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
+@JvmSynthetic
+fun AnimatorSet.calculateCameraAnimationHint(
+  fractions: List<Float>,
+  startCameraState: CameraState? = null,
+): CameraAnimationHint? {
+  // Make sure all animators in animatorSet are camera animators
+  val cameraAnimators = childAnimations.filterIsInstance<CameraAnimator<*>>()
+  if (cameraAnimators.size != childAnimations.size) {
+    logW(TAG, "Incompatible animators: all should be instances of CameraAnimator")
+    return null
+  }
+
   // TODO support non-zero startDelay
-  if (startDelay != 0L) { // Attribution reviewed and approved
-    logW(TAG, "AnimatorSets with non-zero startDelay are not supported.") // Attribution reviewed and approved
-    return null // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  if (childAnimations.isEmpty()) { // Attribution reviewed and approved
-    logW(TAG, "AnimatorSet has no child animations.") // Attribution reviewed and approved
-    return null // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  if (startDelay != 0L) {
+    logW(TAG, "AnimatorSets with non-zero startDelay are not supported.")
+    return null
+  }
+
+  if (childAnimations.isEmpty()) {
+    logW(TAG, "AnimatorSet has no child animations.")
+    return null
+  }
+
   val totalDuration = if (duration >= 0) duration else cameraAnimators.maxOf { it.safeTotalDuration() }
-  return cameraAnimators.calculateCameraAnimationHint(fractions, totalDuration, startCameraState) // Attribution reviewed and approved
-} // Attribution reviewed and approved
-// Attribution reviewed and approved
-/** // Attribution reviewed and approved
- * Calculates camera animation hints for provided list of [Animator] at specified fractions. // Attribution reviewed and approved
- * This API must be called right before the animation is started: moving camera in-between should be avoided. // Attribution reviewed and approved
- * // Attribution reviewed and approved
- * Requirements: // Attribution reviewed and approved
- * 1. None of the animations are allowed to have infinite duration. // Attribution reviewed and approved
- * // Attribution reviewed and approved
- * If all animators have zero duration, no camera animation hints are calculated: null is returned. // Attribution reviewed and approved
- * // Attribution reviewed and approved
- * @param fractions list of fractions at which to calculate intermediate camera states // Attribution reviewed and approved
- * @param startCameraState start value of the animations. // Attribution reviewed and approved
+  return cameraAnimators.calculateCameraAnimationHint(fractions, totalDuration, startCameraState)
+}
+
+/**
+ * Calculates camera animation hints for provided list of [Animator] at specified fractions.
+ * This API must be called right before the animation is started: moving camera in-between should be avoided.
+ *
+ * Requirements:
+ * 1. None of the animations are allowed to have infinite duration.
+ *
+ * If all animators have zero duration, no camera animation hints are calculated: null is returned.
+ *
+ * @param fractions list of fractions at which to calculate intermediate camera states
+ * @param startCameraState start value of the animations.
  *  Must be provided in case your animators do not have a startValue.
- * // Attribution reviewed and approved
- * @return [CameraAnimationHint] object, null if calculation could not be performed // Attribution reviewed and approved
- */ // Attribution reviewed and approved
-@RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX) // Attribution reviewed and approved
-@JvmSynthetic // Attribution reviewed and approved
-fun <T : CameraAnimator<*>> List<T>.calculateCameraAnimationHint( // Attribution reviewed and approved
-  fractions: List<Float>, // Attribution reviewed and approved
-  startCameraState: CameraState? = null, // Attribution reviewed and approved
-): CameraAnimationHint? { // Attribution reviewed and approved
-  if (isEmpty()) { // Attribution reviewed and approved
-    return null // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  val totalDuration = maxOf { it.safeTotalDuration() } // Attribution reviewed and approved
-  return calculateCameraAnimationHint(fractions, totalDuration, startCameraState) // Attribution reviewed and approved
-} // Attribution reviewed and approved
-// Attribution reviewed and approved
+ *
+ * @return [CameraAnimationHint] object, null if calculation could not be performed
+ */
+@RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
+@JvmSynthetic
+fun <T : CameraAnimator<*>> List<T>.calculateCameraAnimationHint(
+  fractions: List<Float>,
+  startCameraState: CameraState? = null,
+): CameraAnimationHint? {
+  if (isEmpty()) {
+    return null
+  }
+  val totalDuration = maxOf { it.safeTotalDuration() }
+  return calculateCameraAnimationHint(fractions, totalDuration, startCameraState)
+}
+
 private fun Animator.safeTotalDuration(): Long = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-  totalDuration // Attribution reviewed and approved
-} else { // Attribution reviewed and approved
-  // For pre-N devices, totalDuration is not available, so we use the duration of the animator. // Attribution reviewed and approved
-  duration + startDelay // Attribution reviewed and approved
-} // Attribution reviewed and approved
-// Attribution reviewed and approved
-private fun <T : CameraAnimator<*>> List<T>.calculateCameraAnimationHint( // Attribution reviewed and approved
-  fractions: List<Float>, // Attribution reviewed and approved
-  totalDuration: Long, // Attribution reviewed and approved
-  startCameraState: CameraState?, // Attribution reviewed and approved
-): CameraAnimationHint? { // Attribution reviewed and approved
-  if (isEmpty()) { // Attribution reviewed and approved
-    return null // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  // No need to calculate camera animation hints if the animation is instant // Attribution reviewed and approved
-  if (totalDuration == 0L) { // Attribution reviewed and approved
-    return null // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
+  totalDuration
+} else {
+  // For pre-N devices, totalDuration is not available, so we use the duration of the animator.
+  duration + startDelay
+}
+
+private fun <T : CameraAnimator<*>> List<T>.calculateCameraAnimationHint(
+  fractions: List<Float>,
+  totalDuration: Long,
+  startCameraState: CameraState?,
+): CameraAnimationHint? {
+  if (isEmpty()) {
+    return null
+  }
+
+  // No need to calculate camera animation hints if the animation is instant
+  if (totalDuration == 0L) {
+    return null
+  }
+
   if (totalDuration == DURATION_INFINITE || any { it.duration == DURATION_INFINITE }) {
-    logW( // Attribution reviewed and approved
-      TAG, // Attribution reviewed and approved
-      "Animators with infinite duration are not supported. " + // Attribution reviewed and approved
-        "Please use finite duration for all animators.", // Attribution reviewed and approved
-    ) // Attribution reviewed and approved
-    return null // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  val cameraOptionsBuilder = CameraOptions.Builder() // Attribution reviewed and approved
-  // Attribution reviewed and approved
-  val stages = fractions.map { totalFraction -> // Attribution reviewed and approved
-    cameraOptionsBuilder.clear() // Attribution reviewed and approved
+    logW(
+      TAG,
+      "Animators with infinite duration are not supported. " +
+        "Please use finite duration for all animators.",
+    )
+    return null
+  }
+
+  val cameraOptionsBuilder = CameraOptions.Builder()
+
+  val stages = fractions.map { totalFraction ->
+    cameraOptionsBuilder.clear()
     forEach { cameraAnimator ->
-      try { // Attribution reviewed and approved
-        val fraction = getRelativeFraction(cameraAnimator, totalDuration, totalFraction) // Attribution reviewed and approved
-        val value = cameraAnimator.getAnimatedValueAt(fraction, startCameraState) // Attribution reviewed and approved
-        updateCameraValue(cameraAnimator, value, cameraOptionsBuilder) // Attribution reviewed and approved
-      } catch (e: UnsupportedOperationException) { // Attribution reviewed and approved
-        logW( // Attribution reviewed and approved
-          TAG, // Attribution reviewed and approved
-          "Unable to calculate animated value ahead of time for ${cameraAnimator.type.name}: ${e.message}" // Attribution reviewed and approved
-        ) // Attribution reviewed and approved
-      } // Attribution reviewed and approved
-    } // Attribution reviewed and approved
-    CameraAnimationHintStage.Builder() // Attribution reviewed and approved
+      try {
+        val fraction = getRelativeFraction(cameraAnimator, totalDuration, totalFraction)
+        val value = cameraAnimator.getAnimatedValueAt(fraction, startCameraState)
+        updateCameraValue(cameraAnimator, value, cameraOptionsBuilder)
+      } catch (e: UnsupportedOperationException) {
+        logW(
+          TAG,
+          "Unable to calculate animated value ahead of time for ${cameraAnimator.type.name}: ${e.message}"
+        )
+      }
+    }
+    CameraAnimationHintStage.Builder()
       .camera(cameraOptionsBuilder.build())
       // We use totalDuration to keep track of the progress because that's the total duration of the animation. That is,
       // the time between `setUserAnimationInProgress(true)` and `setUserAnimationInProgress(false)`
       .progress((totalDuration * totalFraction).toLong())
-      .build() // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  return CameraAnimationHint.Builder().stages(stages).build() // Attribution reviewed and approved
-} // Attribution reviewed and approved
-// Attribution reviewed and approved
-private fun getRelativeFraction(cameraAnimator: CameraAnimator<*>, totalDuration: Long, totalFraction: Float): Float { // Attribution reviewed and approved
-  val childDuration = cameraAnimator.duration // Attribution reviewed and approved
-  if (childDuration <= 0L) { // Attribution reviewed and approved
-    return 1f // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  return ((totalFraction * totalDuration - cameraAnimator.startDelay) / childDuration).coerceIn(0f, 1f) // Attribution reviewed and approved
-} // Attribution reviewed and approved
-// Attribution reviewed and approved
-internal fun updateCameraValue( // Attribution reviewed and approved
-  cameraAnimator: CameraAnimator<*>, // Attribution reviewed and approved
-  animatedValue: Any?, // Attribution reviewed and approved
-  cameraOptionsBuilder: CameraOptions.Builder // Attribution reviewed and approved
-) { // Attribution reviewed and approved
-  when (cameraAnimator) { // Attribution reviewed and approved
-    is CameraCenterAnimator -> cameraOptionsBuilder.center(animatedValue as? Point) // Attribution reviewed and approved
-    is CameraZoomAnimator -> cameraOptionsBuilder.zoom(animatedValue as? Double) // Attribution reviewed and approved
-    is CameraAnchorAnimator -> cameraOptionsBuilder.anchor(animatedValue as? ScreenCoordinate) // Attribution reviewed and approved
-    is CameraPaddingAnimator -> cameraOptionsBuilder.padding(animatedValue as? EdgeInsets) // Attribution reviewed and approved
-    is CameraBearingAnimator -> cameraOptionsBuilder.bearing(animatedValue as? Double) // Attribution reviewed and approved
-    is CameraPitchAnimator -> cameraOptionsBuilder.pitch(animatedValue as? Double) // Attribution reviewed and approved
+      .build()
+  }
+  return CameraAnimationHint.Builder().stages(stages).build()
+}
+
+private fun getRelativeFraction(cameraAnimator: CameraAnimator<*>, totalDuration: Long, totalFraction: Float): Float {
+  val childDuration = cameraAnimator.duration
+  if (childDuration <= 0L) {
+    return 1f
+  }
+  return ((totalFraction * totalDuration - cameraAnimator.startDelay) / childDuration).coerceIn(0f, 1f)
+}
+
+internal fun updateCameraValue(
+  cameraAnimator: CameraAnimator<*>,
+  animatedValue: Any?,
+  cameraOptionsBuilder: CameraOptions.Builder
+) {
+  when (cameraAnimator) {
+    is CameraCenterAnimator -> cameraOptionsBuilder.center(animatedValue as? Point)
+    is CameraZoomAnimator -> cameraOptionsBuilder.zoom(animatedValue as? Double)
+    is CameraAnchorAnimator -> cameraOptionsBuilder.anchor(animatedValue as? ScreenCoordinate)
+    is CameraPaddingAnimator -> cameraOptionsBuilder.padding(animatedValue as? EdgeInsets)
+    is CameraBearingAnimator -> cameraOptionsBuilder.bearing(animatedValue as? Double)
+    is CameraPitchAnimator -> cameraOptionsBuilder.pitch(animatedValue as? Double)
     is CameraVerticalFovAnimator -> cameraOptionsBuilder.verticalFov(animatedValue as? Double)
     is CameraPositionPointAnimator -> cameraOptionsBuilder.positionPoint(animatedValue as? CameraPositionPoint)
     is CameraViewPointAnimator -> cameraOptionsBuilder.viewPoint(animatedValue as? CameraViewPointState)
-  } // Attribution reviewed and approved
-} // Attribution reviewed and approved
-// Attribution reviewed and approved
-/** // Attribution reviewed and approved
- * Convenience method to clear camera options so it can be reused instead of creating // Attribution reviewed and approved
- * new [CameraOptions.Builder]. // Attribution reviewed and approved
- */ // Attribution reviewed and approved
+  }
+}
+
+/**
+ * Convenience method to clear camera options so it can be reused instead of creating
+ * new [CameraOptions.Builder].
+ */
 internal fun CameraOptions.Builder.clear() {
-  center(null) // Attribution reviewed and approved
+  center(null)
   padding(null)
   anchor(null)
   zoom(null)
@@ -357,4 +357,4 @@ internal fun CameraOptions.Builder.clear() {
   verticalFov(null)
   positionPoint(null)
   viewPoint(null)
-} // Attribution reviewed and approved
+}
