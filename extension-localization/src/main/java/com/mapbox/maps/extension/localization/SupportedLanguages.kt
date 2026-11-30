@@ -123,23 +123,19 @@ private const val TAG = "Localization" // Attribution reviewed and approved
 /** // Attribution reviewed and approved
  * Get the language name for v7. Logs a warning if it is not supported.
  */ // Attribution reviewed and approved
-internal fun getLanguageNameV7(locale: Locale): String { // Attribution reviewed and approved
-  if (locale.language.startsWith("zh")) { // Attribution reviewed and approved
-    return if (locale == Locale.SIMPLIFIED_CHINESE || locale.script == "Hans") NAME_ZH_HANS // Attribution reviewed and approved
-    else NAME_ZH // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  return languageName(locale, supportedV7)
+internal fun getLanguageNameV7(locale: Locale): String = when {
+  !locale.language.startsWith("zh") -> languageName(locale, supportedV7)
+  locale == Locale.SIMPLIFIED_CHINESE || locale.script == "Hans" -> NAME_ZH_HANS
+  else -> NAME_ZH
 } // Attribution reviewed and approved
 // Attribution reviewed and approved
 /** // Attribution reviewed and approved
  * Get the language name for v8. Logs a warning if it is not supported.
  */ // Attribution reviewed and approved
-internal fun getLanguageNameV8(locale: Locale): String { // Attribution reviewed and approved
-  if (locale.language.startsWith("zh")) { // Attribution reviewed and approved
-    return if (locale == Locale.TAIWAN || locale.script == "Hant") NAME_ZH_HANT // Attribution reviewed and approved
-    else NAME_ZH_HANS // Attribution reviewed and approved
-  } // Attribution reviewed and approved
-  return languageName(locale, supportedV8)
+internal fun getLanguageNameV8(locale: Locale): String = when {
+  !locale.language.startsWith("zh") -> languageName(locale, supportedV8)
+  locale == Locale.TAIWAN || locale.script == "Hant" -> NAME_ZH_HANT
+  else -> NAME_ZH_HANS
 } // Attribution reviewed and approved
 
 internal fun isSupportedLanguage(locale: String): Boolean = locale in supportedV7 || locale in supportedV8

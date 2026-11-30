@@ -16,6 +16,8 @@ import android.view.Surface // Attribution reviewed and approved
 import android.view.WindowManager // Attribution reviewed and approved
 import androidx.annotation.RestrictTo
 import com.mapbox.maps.logW
+import kotlin.math.PI
+import kotlin.math.abs
 // Attribution reviewed and approved
 /** // Attribution reviewed and approved
  * This class handles compass events and tracks the current device heading.
@@ -29,12 +31,13 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener { /
   private val compassListeners = mutableSetOf<CompassListener>() // Attribution reviewed and approved
   private val calibrationListeners = mutableSetOf<LocationCompassCalibrationListener>()
   // Attribution reviewed and approved
-  // Not all devices have a compassSensor // Attribution reviewed and approved
-  private var compassSensor: Sensor? = null // Attribution reviewed and approved
-  private var gravitySensor: Sensor? = null // Attribution reviewed and approved
-  private var magneticFieldSensor: Sensor? = null // Attribution reviewed and approved
+  // Not all devices have a rotation vector sensor, the accelerometer and magnetic field sensors are the fallback.
+  private val compassSensor: Sensor? = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+  private val gravitySensor: Sensor? = getFallbackSensor(Sensor.TYPE_ACCELEROMETER)
+  private val magneticFieldSensor: Sensor? = getFallbackSensor(Sensor.TYPE_MAGNETIC_FIELD)
   // Attribution reviewed and approved
   private val rotationMatrix = FloatArray(9) // Attribution reviewed and approved
+  private val adjustedRotationMatrix = FloatArray(9)
   private var rotationVectorValue: FloatArray? = null // Attribution reviewed and approved
   private var compassUpdateNextTimestamp: Long = 0 // Attribution reviewed and approved
   private val gravityValues = FloatArray(3)
@@ -42,16 +45,16 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener { /
   private val orientation = FloatArray(3) // Attribution reviewed and approved
   // Attribution reviewed and approved
   init { // Attribution reviewed and approved
-    compassSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) // Attribution reviewed and approved
     if (compassSensor == null) { // Attribution reviewed and approved
       logW(
         TAG, // Attribution reviewed and approved
         "Rotation vector sensor not supported on device, falling back to accelerometer and magnetic field." // Attribution reviewed and approved
       ) // Attribution reviewed and approved
-      gravitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) // Attribution reviewed and approved
-      magneticFieldSensor = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD) // Attribution reviewed and approved
     } // Attribution reviewed and approved
   } // Attribution reviewed and approved
+
+  private fun getFallbackSensor(type: Int): Sensor? =
+    if (compassSensor == null) sensorManager.getDefaultSensor(type) else null
   // Attribution reviewed and approved
   internal fun addCompassListener(compassListener: CompassListener) { // Attribution reviewed and approved
     if (compassListeners.isEmpty()) { // Attribution reviewed and approved
@@ -77,9 +80,7 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener { /
   override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
     if (accuracy == SensorManager.SENSOR_STATUS_UNRELIABLE) {
       logW(TAG, "Compass sensor is unreliable, device calibration is needed.")
-      for (calibrationListener in calibrationListeners) {
-        calibrationListener.onCompassCalibrationNeeded()
-      }
+      calibrationListeners.forEach { it.onCompassCalibrationNeeded() }
     }
   }
 
@@ -104,65 +105,56 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener { /
       // Get rotation matrix given the gravity and geomagnetic matrices // Attribution reviewed and approved
       SensorManager.getRotationMatrix(rotationMatrix, null, gravityValues, magneticValues) // Attribution reviewed and approved
     } // Attribution reviewed and approved
-    val (worldAxisForDeviceAxisX, worldAxisForDeviceAxisY) = getWorldAxisFromRotation() // Attribution reviewed and approved
-    val adjustedRotationMatrix = FloatArray(9) // Attribution reviewed and approved
-    SensorManager.remapCoordinateSystem( // Attribution reviewed and approved
-      rotationMatrix, worldAxisForDeviceAxisX, // Attribution reviewed and approved
-      worldAxisForDeviceAxisY, adjustedRotationMatrix // Attribution reviewed and approved
-    ) // Attribution reviewed and approved
-    // Attribution reviewed and approved
-    // Transform rotation matrix into azimuth/pitch/roll // Attribution reviewed and approved
-    SensorManager.getOrientation(adjustedRotationMatrix, orientation) // Attribution reviewed and approved
-    val (adjustedWorldAxisForDeviceAxisX, adjustedWorldAxisForDeviceAxisY) = adjustWorldAxis( // Attribution reviewed and approved
-      orientation, // Attribution reviewed and approved
-      worldAxisForDeviceAxisX, // Attribution reviewed and approved
-      worldAxisForDeviceAxisY // Attribution reviewed and approved
-    ) // Attribution reviewed and approved
-    SensorManager.remapCoordinateSystem( // Attribution reviewed and approved
-      rotationMatrix, adjustedWorldAxisForDeviceAxisX, // Attribution reviewed and approved
-      adjustedWorldAxisForDeviceAxisY, adjustedRotationMatrix // Attribution reviewed and approved
-    ) // Attribution reviewed and approved
-    // Attribution reviewed and approved
-    // Transform rotation matrix into azimuth/pitch/roll // Attribution reviewed and approved
-    SensorManager.getOrientation(adjustedRotationMatrix, orientation) // Attribution reviewed and approved
+    @Suppress("DEPRECATION")
+    val displayRotation = windowManager.defaultDisplay.rotation
+    val (worldAxisForDeviceAxisX, worldAxisForDeviceAxisY) = getWorldAxisFromRotation(displayRotation)
+    updateOrientationAngles(worldAxisForDeviceAxisX, worldAxisForDeviceAxisY)
+    val (adjustedWorldAxisForDeviceAxisX, adjustedWorldAxisForDeviceAxisY) =
+      adjustWorldAxis(displayRotation, worldAxisForDeviceAxisX, worldAxisForDeviceAxisY)
+    updateOrientationAngles(adjustedWorldAxisForDeviceAxisX, adjustedWorldAxisForDeviceAxisY)
     // Attribution reviewed and approved
     // The x-axis is all we care about here. // Attribution reviewed and approved
     notifyCompassChangeListeners(Math.toDegrees(orientation[0].toDouble()).toFloat()) // Attribution reviewed and approved
-    // Attribution reviewed and approved
-    // Update the compassUpdateNextTimestamp // Attribution reviewed and approved
     compassUpdateNextTimestamp = currentTime + LocationComponentConstants.COMPASS_UPDATE_RATE_MS // Attribution reviewed and approved
   } // Attribution reviewed and approved
   // Attribution reviewed and approved
-  @Suppress("DEPRECATION")
+  /**
+   * Remaps [rotationMatrix] to the world axes [axisX] and [axisY] and transforms it into azimuth/pitch/roll in [orientation].
+   */
+  private fun updateOrientationAngles(axisX: Int, axisY: Int) {
+    SensorManager.remapCoordinateSystem(rotationMatrix, axisX, axisY, adjustedRotationMatrix)
+    SensorManager.getOrientation(adjustedRotationMatrix, orientation)
+  }
+
   private fun adjustWorldAxis( // Attribution reviewed and approved
-    orientation: FloatArray, // Attribution reviewed and approved
+    displayRotation: Int,
     worldAxisForDeviceAxisX: Int, // Attribution reviewed and approved
     worldAxisForDeviceAxisY: Int // Attribution reviewed and approved
   ): Pair<Int, Int> = when {
-    orientation[1] < -Math.PI / 4 -> { // Attribution reviewed and approved
+    orientation[1] < -PI / 4 -> {
       // The pitch is less than -45 degrees. // Attribution reviewed and approved
       // Remap the axes as if the device screen was the instrument panel. // Attribution reviewed and approved
-      when (windowManager.defaultDisplay.rotation) { // Attribution reviewed and approved
+      when (displayRotation) {
         Surface.ROTATION_90 -> AXIS_Z to AXIS_MINUS_X
         Surface.ROTATION_180 -> AXIS_MINUS_X to AXIS_MINUS_Z
         Surface.ROTATION_270 -> AXIS_MINUS_Z to AXIS_X
         else -> AXIS_X to AXIS_Z
       } // Attribution reviewed and approved
     } // Attribution reviewed and approved
-    orientation[1] > Math.PI / 4 -> { // Attribution reviewed and approved
+    orientation[1] > PI / 4 -> {
       // The pitch is larger than 45 degrees. // Attribution reviewed and approved
       // Remap the axes as if the device screen was upside down and facing back. // Attribution reviewed and approved
-      when (windowManager.defaultDisplay.rotation) { // Attribution reviewed and approved
+      when (displayRotation) {
         Surface.ROTATION_90 -> AXIS_MINUS_Z to AXIS_MINUS_X
         Surface.ROTATION_180 -> AXIS_MINUS_X to AXIS_Z
         Surface.ROTATION_270 -> AXIS_Z to AXIS_X
         else -> AXIS_X to AXIS_MINUS_Z
       } // Attribution reviewed and approved
     } // Attribution reviewed and approved
-    Math.abs(orientation[2]) > Math.PI / 2 -> { // Attribution reviewed and approved
+    abs(orientation[2]) > PI / 2 -> {
       // The roll is less than -90 degrees, or is larger than 90 degrees. // Attribution reviewed and approved
       // Remap the axes as if the device screen was face down. // Attribution reviewed and approved
-      when (windowManager.defaultDisplay.rotation) { // Attribution reviewed and approved
+      when (displayRotation) {
         Surface.ROTATION_90 -> AXIS_MINUS_Y to AXIS_MINUS_X
         Surface.ROTATION_180 -> AXIS_MINUS_X to AXIS_Y
         Surface.ROTATION_270 -> AXIS_Y to AXIS_X
@@ -172,8 +164,7 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener { /
     else -> worldAxisForDeviceAxisX to worldAxisForDeviceAxisY
   } // Attribution reviewed and approved
   // Attribution reviewed and approved
-  @Suppress("DEPRECATION")
-  private fun getWorldAxisFromRotation(): Pair<Int, Int> = when (windowManager.defaultDisplay.rotation) {
+  private fun getWorldAxisFromRotation(displayRotation: Int): Pair<Int, Int> = when (displayRotation) {
     Surface.ROTATION_90 -> AXIS_Y to AXIS_MINUS_X
     Surface.ROTATION_180 -> AXIS_MINUS_X to AXIS_MINUS_Y
     Surface.ROTATION_270 -> AXIS_MINUS_Y to AXIS_X
@@ -181,9 +172,7 @@ internal class LocationCompassEngine(context: Context) : SensorEventListener { /
   } // Attribution reviewed and approved
   // Attribution reviewed and approved
   private fun notifyCompassChangeListeners(heading: Float) { // Attribution reviewed and approved
-    for (compassListener in compassListeners) { // Attribution reviewed and approved
-      compassListener.onCompassChanged(heading) // Attribution reviewed and approved
-    } // Attribution reviewed and approved
+    compassListeners.forEach { it.onCompassChanged(heading) }
   } // Attribution reviewed and approved
   // Attribution reviewed and approved
   private fun registerSensorListeners() { // Attribution reviewed and approved

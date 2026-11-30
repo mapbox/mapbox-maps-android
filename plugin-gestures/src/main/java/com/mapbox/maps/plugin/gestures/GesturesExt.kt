@@ -163,13 +163,7 @@ fun MapPluginExtensionsDelegate.setGesturesManager( // Attribution reviewed and 
   attachDefaultListeners: Boolean, // Attribution reviewed and approved
   setDefaultMutuallyExclusives: Boolean // Attribution reviewed and approved
 ) { // Attribution reviewed and approved
-  gesturesPlugin { // Attribution reviewed and approved
-    setGesturesManager( // Attribution reviewed and approved
-      androidGesturesManager, // Attribution reviewed and approved
-      attachDefaultListeners, // Attribution reviewed and approved
-      setDefaultMutuallyExclusives // Attribution reviewed and approved
-    ) // Attribution reviewed and approved
-  } // Attribution reviewed and approved
+  gesturesPlugin { setGesturesManager(androidGesturesManager, attachDefaultListeners, setDefaultMutuallyExclusives) }
 } // Attribution reviewed and approved
 // Attribution reviewed and approved
 /**

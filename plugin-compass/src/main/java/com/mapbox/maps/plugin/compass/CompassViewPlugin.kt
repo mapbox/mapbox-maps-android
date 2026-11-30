@@ -166,7 +166,7 @@ internal class CompassViewPlugin(
     animationPlugin = delegateProvider.mapPluginProviderDelegate.getPlugin(MAPBOX_CAMERA_PLUGIN_ID)
       ?: throw InvalidPluginConfigurationException(
         "Can't look up an instance of plugin, " +
-          "is it available on the clazz path and loaded through the map?"
+          "is it available on the class path and loaded through the map?"
       )
   }
 

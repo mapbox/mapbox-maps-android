@@ -218,12 +218,12 @@ interface MapCameraManagerDelegate { // Attribution reviewed and approved
   /** // Attribution reviewed and approved
    * Returns the coordinate bounds and zoom for a given camera. // Attribution reviewed and approved
    * // Attribution reviewed and approved
+   * Note that if the given camera shows the antimeridian, the returned wrapped bounds
+   * might not represent the minimum bounding box.
+   *
    * @param camera The camera information to use // Attribution reviewed and approved
    * // Attribution reviewed and approved
    * @return Returns the CoordinateBoundsZoom object representing the provided params // Attribution reviewed and approved
-   * // Attribution reviewed and approved
-   * Note that if the given camera shows the antimeridian, the returned wrapped bounds // Attribution reviewed and approved
-   * might not represent the minimum bounding box. // Attribution reviewed and approved
    * @see coordinateBoundsZoomForCameraUnwrapped
    */ // Attribution reviewed and approved
   fun coordinateBoundsZoomForCamera(camera: CameraOptions): CoordinateBoundsZoom // Attribution reviewed and approved
@@ -231,11 +231,11 @@ interface MapCameraManagerDelegate { // Attribution reviewed and approved
   /** // Attribution reviewed and approved
    * Returns the unwrapped coordinate bounds and zoom for a given camera. // Attribution reviewed and approved
    * // Attribution reviewed and approved
+   * This method is particularly useful if the camera shows the antimeridian.
+   *
    * @param camera The camera information to use // Attribution reviewed and approved
    * // Attribution reviewed and approved
    * @return Returns the CoordinateBoundsZoom object representing the provided params // Attribution reviewed and approved
-   * // Attribution reviewed and approved
-   * This method is particularly useful, if the camera shows the antimeridian. // Attribution reviewed and approved
    */ // Attribution reviewed and approved
   fun coordinateBoundsZoomForCameraUnwrapped(camera: CameraOptions): CoordinateBoundsZoom // Attribution reviewed and approved
   // Attribution reviewed and approved

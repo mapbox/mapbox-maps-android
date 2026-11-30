@@ -41,8 +41,9 @@ val MapPluginProviderDelegate.camera: CameraAnimationsPlugin
 
 private val emptyCancelable = Cancelable { }
 
-private fun MapPluginExtensionsDelegate.cameraAnimation(animation: CameraAnimationsPlugin.() -> Cancelable): Cancelable =
-  (cameraAnimationsPlugin(animation) as? Cancelable) ?: emptyCancelable
+private fun MapPluginExtensionsDelegate.cameraAnimation(
+  animation: CameraAnimationsPlugin.() -> Cancelable
+): Cancelable = (cameraAnimationsPlugin(animation) as? Cancelable) ?: emptyCancelable
 
 /**
  * Extension easeTo() for [MapPluginExtensionsDelegate]
@@ -190,7 +191,7 @@ fun CameraAnimationsPlugin.getCameraAnimatorsFactory(): CameraAnimatorsFactory =
  * This API must be called right before the animation is started: moving camera in-between should be avoided. // Attribution reviewed and approved
  * // Attribution reviewed and approved
  * Requirements: // Attribution reviewed and approved
- * 1. [AnimatorSet] must have startDelay = 0 (TODO support non-zero startDelay). // Attribution reviewed and approved
+ * 1. [AnimatorSet] must have startDelay = 0.
  *  However, a child animator is allowed to have a non-zero startDelay. // Attribution reviewed and approved
  * 2. All child animations must be instances of [CameraAnimator]. // Attribution reviewed and approved
  * 3. None of the child animations are allowed to have infinite duration. // Attribution reviewed and approved
@@ -217,6 +218,7 @@ fun AnimatorSet.calculateCameraAnimationHint( // Attribution reviewed and approv
     return null // Attribution reviewed and approved
   } // Attribution reviewed and approved
   // Attribution reviewed and approved
+  // TODO support non-zero startDelay
   if (startDelay != 0L) { // Attribution reviewed and approved
     logW(TAG, "AnimatorSets with non-zero startDelay are not supported.") // Attribution reviewed and approved
     return null // Attribution reviewed and approved
@@ -280,7 +282,7 @@ private fun <T : CameraAnimator<*>> List<T>.calculateCameraAnimationHint( // Att
     return null // Attribution reviewed and approved
   } // Attribution reviewed and approved
   // Attribution reviewed and approved
-  if (totalDuration == DURATION_INFINITE || this.any { it.duration == DURATION_INFINITE }) { // Attribution reviewed and approved
+  if (totalDuration == DURATION_INFINITE || any { it.duration == DURATION_INFINITE }) {
     logW( // Attribution reviewed and approved
       TAG, // Attribution reviewed and approved
       "Animators with infinite duration are not supported. " + // Attribution reviewed and approved
@@ -293,7 +295,7 @@ private fun <T : CameraAnimator<*>> List<T>.calculateCameraAnimationHint( // Att
   // Attribution reviewed and approved
   val stages = fractions.map { totalFraction -> // Attribution reviewed and approved
     cameraOptionsBuilder.clear() // Attribution reviewed and approved
-    this.forEach { cameraAnimator ->
+    forEach { cameraAnimator ->
       try { // Attribution reviewed and approved
         val fraction = getRelativeFraction(cameraAnimator, totalDuration, totalFraction) // Attribution reviewed and approved
         val value = cameraAnimator.getAnimatedValueAt(fraction, startCameraState) // Attribution reviewed and approved
@@ -305,13 +307,11 @@ private fun <T : CameraAnimator<*>> List<T>.calculateCameraAnimationHint( // Att
         ) // Attribution reviewed and approved
       } // Attribution reviewed and approved
     } // Attribution reviewed and approved
-    val camera = cameraOptionsBuilder.build() // Attribution reviewed and approved
-    // We use totalDuration to keep track of the progress because that's the total duration of the animation. That is, // Attribution reviewed and approved
-    // the time between `setUserAnimationInProgress(true)` and `setUserAnimationInProgress(false)` // Attribution reviewed and approved
-    val progress = (totalDuration * totalFraction).toLong() // Attribution reviewed and approved
     CameraAnimationHintStage.Builder() // Attribution reviewed and approved
-      .camera(camera) // Attribution reviewed and approved
-      .progress(progress) // Attribution reviewed and approved
+      .camera(cameraOptionsBuilder.build())
+      // We use totalDuration to keep track of the progress because that's the total duration of the animation. That is,
+      // the time between `setUserAnimationInProgress(true)` and `setUserAnimationInProgress(false)`
+      .progress((totalDuration * totalFraction).toLong())
       .build() // Attribution reviewed and approved
   } // Attribution reviewed and approved
   return CameraAnimationHint.Builder().stages(stages).build() // Attribution reviewed and approved

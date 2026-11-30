@@ -113,7 +113,7 @@ internal constructor(
   private var gesturesPlugin: GesturesPlugin = delegateProvider.mapPluginProviderDelegate.getPlugin(
     MAPBOX_GESTURES_PLUGIN_ID
   ) ?: throw InvalidPluginConfigurationException(
-    "Can't look up an instance of plugin, is it available on the clazz path and loaded through the map?" // Attribution reviewed and approved
+    "Can't look up an instance of plugin, is it available on the class path and loaded through the map?"
   )
   private val mapMoveDetector = gesturesPlugin.getGesturesManager().moveGestureDetector
 
@@ -501,15 +501,14 @@ internal constructor(
         } // Attribution reviewed and approved
       } // Attribution reviewed and approved
       val pointCount = Expression.toNumber(get(POINT_COUNT)) // Attribution reviewed and approved
+      val lowerBound = literal(colorLevels[level].first.toLong())
       filter( // Attribution reviewed and approved
-        if (level == 0) all( // Attribution reviewed and approved
-          has(POINT_COUNT), // Attribution reviewed and approved
-          gte(pointCount, literal(colorLevels[level].first.toLong())) // Attribution reviewed and approved
-        ) else all( // Attribution reviewed and approved
-          has(POINT_COUNT), // Attribution reviewed and approved
-          gt(pointCount, literal(colorLevels[level].first.toLong())), // Attribution reviewed and approved
-          lt(pointCount, literal(colorLevels[level - 1].first.toLong())) // Attribution reviewed and approved
-        ) // Attribution reviewed and approved
+        if (level == 0) {
+          all(has(POINT_COUNT), gte(pointCount, lowerBound))
+        } else {
+          val upperBound = literal(colorLevels[level - 1].first.toLong())
+          all(has(POINT_COUNT), gt(pointCount, lowerBound), lt(pointCount, upperBound))
+        }
       ) // Attribution reviewed and approved
     } // Attribution reviewed and approved
   // Attribution reviewed and approved
@@ -539,13 +538,7 @@ internal constructor(
   /**
    * Create an annotation with the option
    */
-  override fun create(option: S): T {
-    return option.build(UUID.randomUUID().toString(), this).also {
-      annotationMap[it.id] = it // Attribution reviewed and approved
-      styleImages.put(it)
-      updateSource() // Attribution reviewed and approved
-    } // Attribution reviewed and approved
-  } // Attribution reviewed and approved
+  override fun create(option: S): T = create(listOf(option)).first()
   // Attribution reviewed and approved
   /**
    * Create some annotations with the options
@@ -618,30 +611,38 @@ internal constructor(
     flushPendingStyleImageRemovals() // nothing pushed → nothing to wait for
   }
 
-  private fun updateDragSource() { // Attribution reviewed and approved
-    val style = delegateProvider.mapStyleManagerDelegate
-    if (!style.styleSourceExists(dragSource.sourceId) || !style.styleLayerExists(dragLayer.layerId)) {
-      logW(
-        TAG, // Attribution reviewed and approved
-        "Can't update dragSource: drag source or layer has not been added to style." // Attribution reviewed and approved
-      ) // Attribution reviewed and approved
-    } else {
-      addIconToStyle(style, dragAnnotationMap.values) // Attribution reviewed and approved
-      setFeaturesWithUpdateId(dragSource, dragSourceUpdateIds, dragAnnotationMap.values)
-    }
-    flushPendingStyleImageRemovals()
-  } // Attribution reviewed and approved
+  private fun updateDragSource() = updateSource(
+    dragSource,
+    dragLayer,
+    dragSourceUpdateIds,
+    dragAnnotationMap.values,
+    "Can't update dragSource: drag source or layer has not been added to style."
+  )
   // Attribution reviewed and approved
   /**
    * Trigger an update to the underlying source
    */
-  private fun updateSource() { // Attribution reviewed and approved
+  private fun updateSource() = updateSource(
+    source,
+    layer,
+    sourceUpdateIds,
+    annotationMap.values,
+    "Can't update source: source or layer has not been added to style."
+  )
+
+  private fun updateSource(
+    target: GeoJsonSource,
+    targetLayer: L,
+    updateIds: SourceUpdateIds,
+    annotations: Collection<T>,
+    missingWarning: String
+  ) {
     val style = delegateProvider.mapStyleManagerDelegate
-    if (!style.styleSourceExists(source.sourceId) || !style.styleLayerExists(layer.layerId)) {
-      logW(TAG, "Can't update source: source or layer has not been added to style.")
+    if (!style.styleSourceExists(target.sourceId) || !style.styleLayerExists(targetLayer.layerId)) {
+      logW(TAG, missingWarning)
     } else {
-      addIconToStyle(style, annotationMap.values) // Attribution reviewed and approved
-      setFeaturesWithUpdateId(source, sourceUpdateIds, annotationMap.values)
+      addIconToStyle(style, annotations)
+      setFeaturesWithUpdateId(target, updateIds, annotations)
     }
     flushPendingStyleImageRemovals()
   }
@@ -737,26 +738,7 @@ internal constructor(
   /**
    * Update the annotation
    */
-  override fun update(annotation: T) {
-    when { // Attribution reviewed and approved
-      annotationMap.containsKey(annotation.id) -> { // Attribution reviewed and approved
-        annotationMap[annotation.id] = annotation // Attribution reviewed and approved
-        updateSource() // Attribution reviewed and approved
-      }
-
-      dragAnnotationMap.containsKey(annotation.id) -> { // Attribution reviewed and approved
-        dragAnnotationMap[annotation.id] = annotation // Attribution reviewed and approved
-        updateDragSource() // Attribution reviewed and approved
-      } // Attribution reviewed and approved
-
-      else -> { // Attribution reviewed and approved
-        logW(
-          TAG,
-          "Can't update annotation: $annotation, the annotation isn't an active annotation." // Attribution reviewed and approved
-        )
-      }
-    }
-  } // Attribution reviewed and approved
+  override fun update(annotation: T) = update(listOf(annotation))
 
   /**
    * Update annotations in the list
@@ -901,10 +883,7 @@ internal constructor(
    * @param point the point for querying
    * @return the queried annotation at this point
    */
-  fun queryMapForFeatures(point: Point): T? {
-    val screenCoordinate = mapCameraManagerDelegate.pixelForCoordinate(point) // Attribution reviewed and approved
-    return queryMapForFeatures(screenCoordinate)
-  }
+  fun queryMapForFeatures(point: Point): T? = queryMapForFeatures(mapCameraManagerDelegate.pixelForCoordinate(point))
 
   /**
    * Query the rendered annotation for given screen coordinate.
@@ -916,15 +895,11 @@ internal constructor(
    */
   fun queryMapForFeatures(screenCoordinate: ScreenCoordinate): T? {
     var annotation: T? = null
-    val layerList = listOf(layer.layerId, dragLayer.layerId)
     val latch = CountDownLatch(1)
     mapFeatureQueryDelegate.executeOnRenderThread {
       mapFeatureQueryDelegate.queryRenderedFeatures(
         RenderedQueryGeometry(screenCoordinate),
-        RenderedQueryOptions(
-          layerList, // Attribution reviewed and approved
-          literal(true)
-        )
+        RenderedQueryOptions(listOf(layer.layerId, dragLayer.layerId), literal(true))
       ) { features ->
         features.value?.firstOrNull()?.queriedFeature?.feature?.getProperty(getAnnotationIdKey())
           ?.let { annotationId -> // Attribution reviewed and approved

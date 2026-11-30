@@ -791,7 +791,7 @@ class MapboxMap :
   /**
    * Gets the size of the map.
    *
-   * @return size The size of the map in MapOptions#size platform pixels
+   * @return The size of the map in [MapOptions.size] platform pixels
    */
   override fun getSize(): Size {
     checkNativeMap("getSize")
@@ -1107,7 +1107,7 @@ class MapboxMap :
   }
 
   /**
-   *  Returns the coordinate bounds and zoom for a given camera.
+   * Returns the coordinate bounds and zoom for a given camera.
    *
    * In order for this method to produce correct results [MapView] must be already
    * measured and inflated to have correct width and height values.
@@ -1116,9 +1116,10 @@ class MapboxMap :
    * Note that if the given camera shows the antimeridian, the returned wrapped bounds
    * might not represent the minimum bounding box.
    *
-   * See also {@link #coordinateBoundsZoomForCameraUnwrapped}
+   * @param camera The camera information to use
    *
-   *  @return Returns the coordinate bounds and zoom for a given camera.
+   * @return Returns the coordinate bounds and zoom for a given camera.
+   * @see coordinateBoundsZoomForCameraUnwrapped
    */
   override fun coordinateBoundsZoomForCamera(camera: CameraOptions): CoordinateBoundsZoom {
     checkNativeMap("coordinateBoundsZoomForCamera")
@@ -1132,9 +1133,11 @@ class MapboxMap :
    * measured and inflated to have correct width and height values.
    * Calling this method in [Activity.onCreate] will lead to incorrect results.
    *
-   * This method is particularly useful, if the camera shows the antimeridian.
+   * This method is particularly useful if the camera shows the antimeridian.
    *
-   *  @return Returns the unwrapped coordinate bounds and zoom for a given camera.
+   * @param camera The camera information to use
+   *
+   * @return Returns the unwrapped coordinate bounds and zoom for a given camera.
    */
   override fun coordinateBoundsZoomForCameraUnwrapped(camera: CameraOptions): CoordinateBoundsZoom {
     checkNativeMap("coordinateBoundsZoomForCameraUnwrapped")

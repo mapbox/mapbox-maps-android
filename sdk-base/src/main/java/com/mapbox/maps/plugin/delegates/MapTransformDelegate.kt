@@ -83,7 +83,7 @@ interface MapTransformDelegate {
   /**
    * Gets the size of the map.
    *
-   * @return size The size of the map in MapOptions#size platform pixels
+   * @return The size of the map in [MapOptions.size] platform pixels
    */
   fun getSize(): Size
 }
