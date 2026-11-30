@@ -6,6 +6,11 @@ Mapbox welcomes participation and contributions from everyone.
 
 # main
 
+# 11.35.4
+
+## Bug fixes 🐞
+* Stop location puck pulse animations while the puck is hidden or the location component is stopped.
+
 # 11.35.3 November 26, 2026
 ## Dependencies
 * Update gl-native to [v11.35.3](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.35.3), common to [v24.35.3](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.35.3).
