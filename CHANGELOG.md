@@ -6,6 +6,34 @@ Mapbox welcomes participation and contributions from everyone.
 
 # main
 
+## Features ✨ and improvements 🏁
+* Add `MapboxMap.whenStyleReady(onStyleLoaded)`, which works like `getStyle(onStyleLoaded)` (runs the callback when the style is fully loaded, synchronously if it is already loaded) but returns a `Cancelable`. Cancel it to release the callback when it is no longer needed and the style has not loaded yet, for example when its owner is destroyed while the map is offline.
+* `MapboxMap.awaitStyle()` is now cancellable. Cancelling the calling coroutine before the style loads releases the pending style request.
+* Add `setLoggingLevel(tag, level)` and `getLoggingLevel(tag)` to control the logging level of a single tag.
+* [androidauto] Add experimental `MAP_VIEW` mode to `MapboxCarMap`, enabling view-based map features on Android Auto. Use `Session.mapboxMapInstaller(MapboxCarMap(MapboxCarMapType.MAP_VIEW))` to install it.
+* Reduce the main-thread cost of the location puck: its location is now sent to the map as a double array instead of a list of boxed values serialized through JSON.
+* Add the experimental Albers equal-area projection: `ProjectionName.ALBERS`. Use the experimental `Projection.center` and `Projection.parallels` to configure it for a region.
+    ```kotlin
+    mapboxMap.setProjection(
+      projection(ProjectionName.ALBERS)
+        .center(listOf(10.0, 50.0))
+        .parallels(listOf(43.0, 62.0))
+    )
+    ```
+* Add the `StandardWater` featureset for Standard style interactions: `ClickInteraction.standardWater`, `LongClickInteraction.standardWater`, `StandardWaterFeature` and `StandardWaterState`.
+* [compose] Add `StandardStyleConfigurationState.colorMix3dLandmarks` to set the color mix level for landmark building models.
+* [compose] Add `StandardStyleInteractionsState.onWaterClicked` and `StandardStyleInteractionsState.onWaterLongClicked`.
+* Promote view annotation collision APIs to stable: `ViewAnnotationOptions.enableSymbolLayerCollision`, `ViewAnnotationOptions.collisionBoxes`, `ViewAnnotationOptions.enableAvoidRegions`, `View.mbxViewAnnotationCollisionBox`, `ViewAnnotationManager.viewAnnotationAvoidRegions` and `ViewAnnotationManager.viewAnnotationAvoidLayers`.
+* [compose] Add experimental `Modifier.mbxViewAnnotationCollisionBox` to mark parts of a `ViewAnnotation` as collision boxes, matching the SwiftUI modifier and the `View` property of the same name. When at least one composable is marked, the map uses only the marked ones instead of the whole annotation. `Marker` now marks its pin and its label and takes part in symbol layer collision, so after upgrading a `Marker` hides the map labels it covers, and it uses the shapes of its pin and label to decide that rather than its full bounds.
+
+## Bug fixes 🐞
+* [androidauto] Call `MapboxCarMapObserver.onDetached` before the map is destroyed when the car surface is destroyed, so observers can still use the map.
+* Fix pending style requests from the gestures and viewport plugins being kept after they are no longer needed.
+* Fix lazy `logD(tag) { ... }` not logging when `DEBUG` level is set only for this tag (with `setLoggingLevel(tag, level)`) and the default level is higher.
+* Stop location puck pulse animations while the puck is hidden or the location component is stopped.
+
+# 11.36.0 November 26, 2026
+
 ## Breaking changes ⚠️
 * Remove FTP protocol support for 3D model URLs.
 
