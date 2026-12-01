@@ -8,6 +8,9 @@ Mapbox welcomes participation and contributions from everyone.
 
 # 11.35.4
 
+## Features ✨ and improvements 🏁
+* Reduce the main-thread cost of the location puck: its location is now sent to the map as a double array instead of a list of boxed values serialized through JSON.
+
 ## Bug fixes 🐞
 * Stop location puck pulse animations while the puck is hidden or the location component is stopped.
 
