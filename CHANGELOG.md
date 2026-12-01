@@ -30,6 +30,7 @@ Mapbox welcomes participation and contributions from everyone.
 * Add an experimental `viewPoint` to `CameraState` and `CameraOptions` to control where the camera's optical axis crosses the viewport.
 
 ## Bug fixes 🐞
+* Fix a crash in `MapboxStyleManager.getProjection()` when the style uses a projection that `ProjectionName` does not list, for example `equalEarth`. It now returns `null`.
 * [androidauto] Call `MapboxCarMapObserver.onDetached` before the map is destroyed when the car surface is destroyed, so observers can still use the map.
 * Fix pending style requests from the gestures and viewport plugins being kept after they are no longer needed.
 * Fix lazy `logD(tag) { ... }` not logging when `DEBUG` level is set only for this tag (with `setLoggingLevel(tag, level)`) and the default level is higher.

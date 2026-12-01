@@ -11,17 +11,20 @@ import com.mapbox.maps.extension.style.utils.unwrapToAny
 /**
  * Extension function to get the projection provided by the Style Extension.
  *
- * @return projection [Projection] that is currently applied to the map or NULL if projection is undefined.
+ * @return projection [Projection] that is currently applied to the map, or NULL if the projection is undefined
+ * or its name is not known to this SDK version.
  */
 fun MapboxStyleManager.getProjection(): Projection? {
   getStyleProjectionProperty("name").apply {
-    return if (kind == StylePropertyValueKind.UNDEFINED) {
-      null
-    } else {
-      val projectionAsString = value.unwrapToAny() as String
-      Projection(ProjectionName.valueOf(projectionAsString.uppercase())).apply {
-        delegate = this@getProjection
-      }
+    if (kind == StylePropertyValueKind.UNDEFINED) {
+      return null
+    }
+    val projectionAsString = value.unwrapToAny() as String
+    // The style can use a projection that the native renderer supports but ProjectionName does not list yet.
+    val projectionName = runCatching { ProjectionName.valueOf(projectionAsString.uppercase()) }.getOrNull()
+      ?: return null
+    return Projection(projectionName).apply {
+      delegate = this@getProjection
     }
   }
 }
