@@ -276,8 +276,6 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
       cancelableSubscriberSet.clear()
       renderer.onStop()
       pluginRegistry.onStop()
-      // flush the queued events before destroy to avoid lost telemetry events
-      MapProvider.flushPendingEvents()
     }
   }
 
