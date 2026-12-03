@@ -48,6 +48,12 @@ Mapbox welcomes participation and contributions from everyone.
 * Fix incorrect zoom when fitting a list of coordinates with a flipped viewport, and fix missing tiles below the screen at high pitch.
 * Fix model-color not being applied correctly due to a missed sRGB to linear color conversion.
 
+# 11.32.6 December 03, 2026
+## Dependencies
+* Update gl-native to [v11.32.6](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.6), common to [v24.32.6](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.6).
+
+
+# 11.32.5 November 20, 2026
 ## Dependencies
 * Update gl-native to [v11.37.0-rc.1](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.0-rc.1), common to [v24.37.0-rc.1](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.0-rc.1).
 

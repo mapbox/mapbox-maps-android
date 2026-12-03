@@ -30,7 +30,7 @@ allprojects {
 
 // In the app build.gradle file
 dependencies {
-  implementation 'com.mapbox.plugin:maps-annotation:11.35.4'
+  implementation 'com.mapbox.plugin:maps-annotation:11.32.6'
 }
 ```
 
