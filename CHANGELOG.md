@@ -10,6 +10,8 @@ Mapbox welcomes participation and contributions from everyone.
 
 # 11.36.1 December 03, 2026
 
+# 11.35.4 December 03, 2026
+
 ## Features ✨ and improvements 🏁
 * Add `MapboxMap.whenStyleReady(onStyleLoaded)`, which works like `getStyle(onStyleLoaded)` (runs the callback when the style is fully loaded, synchronously if it is already loaded) but returns a `Cancelable`. Cancel it to release the callback when it is no longer needed and the style has not loaded yet, for example when its owner is destroyed while the map is offline.
 * `MapboxMap.awaitStyle()` is now cancellable. Cancelling the calling coroutine before the style loads releases the pending style request.
@@ -97,6 +99,10 @@ Mapbox welcomes participation and contributions from everyone.
 
 ## Dependencies
 * Update gl-native to [v11.36.0-rc.1](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.36.0-rc.1), common to [v24.36.0-rc.1](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.36.0-rc.1).
+
+## Dependencies
+* Update gl-native to [v11.35.4](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.35.4), common to [v24.35.4](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.35.4).
+
 
 # 11.35.3 November 26, 2026
 ## Dependencies
