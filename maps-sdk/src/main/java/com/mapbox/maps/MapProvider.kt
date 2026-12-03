@@ -2,13 +2,8 @@ package com.mapbox.maps
 
 import android.content.Context
 import com.mapbox.annotation.module.MapboxModuleType
-import com.mapbox.common.EventsServerOptions
-import com.mapbox.common.EventsService
-import com.mapbox.common.SdkInformation
-import com.mapbox.common.TelemetryService
 import com.mapbox.common.module.provider.MapboxModuleProvider
 import com.mapbox.common.module.provider.ModuleProviderArgument
-import com.mapbox.maps.base.BuildConfig
 import com.mapbox.maps.geofencing.MapGeofencingConsent
 import com.mapbox.maps.module.MapTelemetry
 import com.mapbox.maps.module.telemetry.MapTelemetryMetadata
@@ -83,28 +78,6 @@ internal object MapProvider {
 
   @OptIn(MapboxExperimental::class)
   fun getMapGeofencingConsent(): MapGeofencingConsent = MapGeofencingConsentImpl()
-
-  fun flushPendingEvents() {
-    val eventsServerOptions =
-      EventsServerOptions(
-        SdkInformation(
-          BuildConfig.MAPBOX_SDK_IDENTIFIER,
-          BuildConfig.MAPBOX_SDK_VERSION,
-          null
-        ),
-        null
-      )
-    EventsService.getOrCreate(eventsServerOptions).flush { expected ->
-      expected.error?.let { error ->
-        logW(MapController.TAG, "EventsService flush error: $error")
-      }
-    }
-    TelemetryService.getOrCreate().flush { expected ->
-      expected.error?.let { error ->
-        logW(MapController.TAG, "TelemetryService flush error: $error")
-      }
-    }
-  }
 
   /**
    * Provides parameters for Mapbox default modules, recursively if a module depends on other Mapbox modules.

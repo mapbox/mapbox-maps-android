@@ -4,8 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.view.MotionEvent
 import com.mapbox.common.Cancelable
-import com.mapbox.common.EventsService
-import com.mapbox.common.TelemetryService
 import com.mapbox.maps.plugin.DisabledPlugin
 import com.mapbox.maps.plugin.MapPlugin
 import com.mapbox.maps.plugin.MapPluginRegistry
@@ -50,8 +48,6 @@ class MapControllerTest {
   private val mockContext: Context = mockk()
   private val mockMapView: MapView = mockk()
   private val mockOnStyleDataLoadedListener: StyleDataLoadedCallback = mockk()
-  private val mockEventsService = mockk<EventsService>()
-  private val mockTelemetryService = mockk<TelemetryService>()
 
   private lateinit var testMapController: MapController
   private val cancelable = mockk<Cancelable>(relaxUnitFun = true)
@@ -74,13 +70,6 @@ class MapControllerTest {
     mockkStatic("com.mapbox.maps.MapboxLogger")
     every { logI(any(), any()) } just Runs
 
-    mockkStatic(EventsService::class)
-    every { EventsService.getOrCreate(any()) } returns mockEventsService
-    every { mockEventsService.flush(any()) } just runs
-
-    mockkStatic(TelemetryService::class)
-    every { TelemetryService.getOrCreate() } returns mockTelemetryService
-    every { mockTelemetryService.flush(any()) } just runs
     every { cancelable.cancel() } just runs
   }
 
@@ -141,8 +130,6 @@ class MapControllerTest {
     verifySequence {
       mockRenderer.onStop()
       mockPluginRegistry.onStop()
-      mockEventsService.flush(any())
-      mockTelemetryService.flush(any())
     }
   }
 
