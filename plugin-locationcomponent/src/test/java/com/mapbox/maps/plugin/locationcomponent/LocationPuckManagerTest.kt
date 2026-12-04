@@ -5,9 +5,11 @@ import com.mapbox.bindgen.Value
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraState
 import com.mapbox.maps.EdgeInsets
+import com.mapbox.maps.ImageHolder
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.MapboxStyleManager
 import com.mapbox.maps.logE
+import com.mapbox.maps.plugin.LocationPuck
 import com.mapbox.maps.plugin.LocationPuck2D
 import com.mapbox.maps.plugin.LocationPuck3D
 import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
@@ -15,6 +17,7 @@ import com.mapbox.maps.plugin.delegates.MapDelegateProvider
 import com.mapbox.maps.plugin.locationcomponent.animators.PuckAnimatorManager
 import com.mapbox.maps.plugin.locationcomponent.generated.LocationComponentSettings
 import com.mapbox.maps.util.captureVararg
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -28,6 +31,7 @@ import io.mockk.verify
 import io.mockk.verifyOrder
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -48,6 +52,7 @@ class LocationPuckManagerTest {
   private val animationManager = mockk<PuckAnimatorManager>(relaxed = true)
 
   private lateinit var locationPuckManager: LocationPuckManager
+  private var layerInStyle = false
 
   @Before
   fun setup() {
@@ -416,5 +421,144 @@ class LocationPuckManagerTest {
       arrayOf(180.0, 0.0),
       bearings.toTypedArray()
     )
+  }
+
+  @Test
+  fun updateSettingsSkipsRebuildForConstructionSettings() {
+    trackLayer(locationLayerRenderer)
+    locationPuckManager.initialize(style)
+    clearMocks(locationLayerRenderer, answers = false)
+
+    locationPuckManager.updateSettings(settings)
+
+    verifyNoRebuild()
+  }
+
+  @Test
+  fun updateSettingsSkipsRebuildForEqualSettings() {
+    buildPuck(puckSettings())
+
+    locationPuckManager.updateSettings(puckSettings())
+
+    verifyNoRebuild()
+  }
+
+  @Test
+  fun updateSettingsRebuildsWhenLayerIsMissing() {
+    buildPuck(puckSettings())
+    layerInStyle = false
+
+    locationPuckManager.updateSettings(puckSettings())
+
+    verifyRebuiltOnce()
+  }
+
+  @Test
+  fun updateSettingsRebuildsWhenSettingsChange() {
+    buildPuck(puckSettings())
+    val newSettings = puckSettings().toBuilder().setPulsingEnabled(true).build()
+
+    locationPuckManager.updateSettings(newSettings)
+
+    verifyRebuiltOnce()
+    assertEquals(newSettings, locationPuckManager.settings)
+  }
+
+  @Test
+  fun updateSettingsRebuildsWhenPuck2DChangedInPlace() {
+    val puck = LocationPuck2D(bearingImage = ImageHolder.from(1))
+    val settings = puckSettings(puck)
+    buildPuck(settings)
+
+    // The same puck instance is changed and applied again.
+    puck.opacity = 0.5f
+    locationPuckManager.updateSettings(settings.toBuilder().build())
+
+    verifyRebuiltOnce()
+
+    clearMocks(locationLayerRenderer, answers = false)
+    locationPuckManager.updateSettings(settings.toBuilder().build())
+
+    verifyNoRebuild()
+  }
+
+  @Test
+  fun updateSettingsRebuildsWhenPuck3DChangedInPlace() {
+    stubModelLayerRenderer()
+    val puck = LocationPuck3D(modelUri = "uri")
+    val settings = puckSettings(puck)
+    locationPuckManager.updateSettings(settings)
+    clearMocks(modelLayerRenderer, answers = false)
+
+    puck.modelScale = listOf(2f, 2f, 2f)
+    locationPuckManager.updateSettings(settings.toBuilder().build())
+
+    verify(exactly = 1) { modelLayerRenderer.removeLayers() }
+    verify(exactly = 1) { modelLayerRenderer.initializeComponents(style) }
+  }
+
+  @Test
+  fun updateSettingsRebuildsWhenPuck3DListMutatedInPlace() {
+    stubModelLayerRenderer()
+    val scale = mutableListOf(1f, 1f, 1f)
+    val puck = LocationPuck3D(modelUri = "uri", modelScale = scale)
+    val settings = puckSettings(puck)
+    locationPuckManager.updateSettings(settings)
+    clearMocks(modelLayerRenderer, answers = false)
+
+    scale[0] = 2f
+    locationPuckManager.updateSettings(settings.toBuilder().build())
+
+    verify(exactly = 1) { modelLayerRenderer.removeLayers() }
+    verify(exactly = 1) { modelLayerRenderer.initializeComponents(style) }
+  }
+
+  @Test
+  fun updateSettingsRebuildsWhenPuckTypeChanges() {
+    stubModelLayerRenderer()
+    buildPuck(puckSettings())
+
+    locationPuckManager.updateSettings(puckSettings(LocationPuck3D(modelUri = "uri")))
+
+    verify(exactly = 1) { locationLayerRenderer.removeLayers() }
+    verify(exactly = 1) { modelLayerRenderer.initializeComponents(style) }
+  }
+
+  private fun puckSettings(
+    puck: LocationPuck = LocationPuck2D(bearingImage = ImageHolder.from(1))
+  ) = LocationComponentSettings(puck) { enabled = true }
+
+  private fun buildPuck(settings: LocationComponentSettings) {
+    trackLayer(locationLayerRenderer)
+    locationPuckManager.updateSettings(settings)
+    clearMocks(locationLayerRenderer, answers = false)
+  }
+
+  // Makes the mocked renderer report the layer as present only between addLayers and removeLayers.
+  private fun trackLayer(renderer: LocationLayerRenderer) {
+    every { renderer.isRendererInitialised() } answers { layerInStyle }
+    every { renderer.addLayers(any()) } answers { layerInStyle = true }
+    every { renderer.removeLayers() } answers { layerInStyle = false }
+  }
+
+  private fun stubModelLayerRenderer() {
+    every { modelLayerRenderer.clearBitmaps() } just runs
+    every { modelLayerRenderer.show() } just runs
+    every { modelLayerRenderer.hide() } just runs
+    every { modelLayerRenderer.initializeComponents(any()) } just runs
+    every { modelLayerRenderer.slot(any()) } just runs
+    trackLayer(modelLayerRenderer)
+  }
+
+  private fun verifyNoRebuild() {
+    verify(exactly = 0) { locationLayerRenderer.clearBitmaps() }
+    verify(exactly = 0) { locationLayerRenderer.removeLayers() }
+    verify(exactly = 0) { locationLayerRenderer.initializeComponents(any()) }
+  }
+
+  private fun verifyRebuiltOnce() {
+    verify(exactly = 1) { locationLayerRenderer.clearBitmaps() }
+    verify(exactly = 1) { locationLayerRenderer.removeLayers() }
+    verify(exactly = 1) { locationLayerRenderer.initializeComponents(style) }
   }
 }
