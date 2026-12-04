@@ -8,6 +8,9 @@ import com.mapbox.geojson.Point
 
 /**
  * Interface definition for a callback to be invoked when the map is flinged.
+ *
+ * Called on the Mapbox thread. By default this is the main thread. If a `MapboxThreadProvider`
+ * makes the Mapbox thread a background thread, hop to the main thread before touching views.
  */
 fun interface OnFlingListener {
   /**
@@ -18,6 +21,9 @@ fun interface OnFlingListener {
 
 /**
  * Interface definition for a callback to be invoked when the user clicks on the map view.
+ *
+ * Called on the Mapbox thread. By default this is the main thread. If a `MapboxThreadProvider`
+ * makes the Mapbox thread a background thread, hop to the main thread before touching views.
  */
 fun interface OnMapClickListener {
   /**
@@ -32,6 +38,9 @@ fun interface OnMapClickListener {
 
 /**
  * Interface definition for a callback to be invoked when the user long clicks on the map view.
+ *
+ * Called on the Mapbox thread. By default this is the main thread. If a `MapboxThreadProvider`
+ * makes the Mapbox thread a background thread, hop to the main thread before touching views.
  */
 fun interface OnMapLongClickListener {
   /**
@@ -46,6 +55,9 @@ fun interface OnMapLongClickListener {
 
 /**
  * Interface definition for a callback to be invoked when the map is moved.
+ *
+ * Called on the Mapbox thread. By default this is the main thread. If a `MapboxThreadProvider`
+ * makes the Mapbox thread a background thread, hop to the main thread before touching views.
  */
 interface OnMoveListener {
   /**
@@ -68,6 +80,9 @@ interface OnMoveListener {
 
 /**
  * Interface definition for a callback to be invoked when the map is rotated.
+ *
+ * Called on the Mapbox thread. By default this is the main thread. If a `MapboxThreadProvider`
+ * makes the Mapbox thread a background thread, hop to the main thread before touching views.
  */
 interface OnRotateListener {
   /**
@@ -88,6 +103,13 @@ interface OnRotateListener {
 
 /**
  * Interface definition for a callback to be invoked when the map is scaled.
+ *
+ * Called on the Mapbox thread. By default this is the main thread. If a `MapboxThreadProvider`
+ * makes the Mapbox thread a background thread, hop to the main thread before touching views.
+ *
+ * The zoom animations after a double tap, a two finger tap or a pinch released with velocity call
+ * [onScale] and [onScaleEnd] from the camera animators, on the thread that runs them: the main
+ * thread, unless `AnimationThreadController.useBackgroundThread` is in use.
  */
 interface OnScaleListener {
   /**
@@ -108,6 +130,9 @@ interface OnScaleListener {
 
 /**
  * Interface definition for a callback to be invoked when the map is shoved with two fingers.
+ *
+ * Called on the Mapbox thread. By default this is the main thread. If a `MapboxThreadProvider`
+ * makes the Mapbox thread a background thread, hop to the main thread before touching views.
  */
 interface OnShoveListener {
   /**

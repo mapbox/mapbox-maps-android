@@ -3,6 +3,7 @@ package com.mapbox.maps.plugin.gestures;
 import static com.mapbox.maps.plugin.Plugin.MAPBOX_CAMERA_PLUGIN_ID;
 
 import static io.mockk.MockKKt.every;
+import android.os.Looper;
 import com.mapbox.maps.plugin.animation.CameraAnimationsPlugin;
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider;
 import com.mapbox.maps.plugin.delegates.MapPluginProviderDelegate;
@@ -36,6 +37,8 @@ public class StandardGestureListenerTest {
         .returns(providerDelegate);
     every((matcher) -> providerDelegate.getPlugin(MAPBOX_CAMERA_PLUGIN_ID))
         .returns(cameraAnimationsPlugin);
+    every((matcher) -> delegateProvider.getMapThreadDelegate())
+        .returns(GesturesPluginThreadingTestKt.mapThreadDelegateOn(Looper.getMainLooper()));
     plugin = new GesturesPluginImpl(RuntimeEnvironment.getApplication(), 1.f);
     listener = plugin.new StandardGestureListener(1.f);
     plugin.onDelegateProvider(delegateProvider);

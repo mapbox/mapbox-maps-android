@@ -21,6 +21,7 @@ import com.mapbox.android.gestures.RotateGestureDetector
 import com.mapbox.android.gestures.ShoveGestureDetector
 import com.mapbox.android.gestures.StandardScaleGestureDetector
 import com.mapbox.common.Cancelable
+import com.mapbox.common.runOrDispatch
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.ClickInteraction
@@ -34,6 +35,7 @@ import com.mapbox.maps.ScreenCoordinate
 import com.mapbox.maps.StylePropertyValueKind
 import com.mapbox.maps.logE
 import com.mapbox.maps.logI
+import com.mapbox.maps.logW
 import com.mapbox.maps.plugin.InvalidPluginConfigurationException
 import com.mapbox.maps.plugin.MapStyleObserverPlugin
 import com.mapbox.maps.plugin.Plugin.Companion.MAPBOX_CAMERA_PLUGIN_ID
@@ -48,6 +50,7 @@ import com.mapbox.maps.plugin.delegates.MapDelegateProvider
 import com.mapbox.maps.plugin.delegates.MapInteractionDelegate
 import com.mapbox.maps.plugin.delegates.MapPluginProviderDelegate
 import com.mapbox.maps.plugin.delegates.MapProjectionDelegate
+import com.mapbox.maps.plugin.delegates.MapThreadDelegate
 import com.mapbox.maps.plugin.delegates.MapTransformDelegate
 import com.mapbox.maps.plugin.gestures.generated.GesturesAttributeParser
 import com.mapbox.maps.plugin.gestures.generated.GesturesSettings
@@ -64,7 +67,11 @@ import kotlin.math.pow
 import kotlin.math.sign
 
 /**
- * Manages gestures events on a MapView.
+ * Manages gesture events on a `MapView` or `MapSurface`.
+ *
+ * Touch events arrive on the main thread for `MapView` and on the caller's thread for
+ * `MapSurface`. They are handed to the Mapbox thread, inline when they already arrive on it.
+ * The gesture detectors and all the state below are only used on the Mapbox thread.
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY)
 internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapStyleObserverPlugin {
@@ -91,6 +98,8 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
   @OptIn(MapboxExperimental::class)
   @VisibleForTesting(otherwise = PRIVATE)
   internal lateinit var mapInteractionDelegate: MapInteractionDelegate
+  @OptIn(MapboxExperimental::class)
+  private lateinit var mapThreadDelegate: MapThreadDelegate
   private lateinit var cameraAnimationsPlugin: CameraAnimationsPlugin
 
   private val protectedCameraAnimatorOwners = CopyOnWriteArraySet<String>()
@@ -141,9 +150,18 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
   private lateinit var overScrollerFlingAnimator: OverScrollerFlingAnimator
 
   /**
-   * Cancels scheduled velocity animations if user doesn't lift fingers within [SCHEDULED_ANIMATION_TIMEOUT]
+   * Cancels scheduled velocity animations if user doesn't lift fingers within [SCHEDULED_ANIMATION_TIMEOUT].
+   * Runs on the Mapbox thread, where the animations are scheduled.
    */
-  private val animationsTimeoutHandler: Handler
+  private lateinit var animationsTimeoutHandler: Handler
+
+  /**
+   * Set while the detectors ignore the rest of a gesture they didn't handle; see [predictHandled].
+   */
+  private var ignoringRestOfGesture = false
+  private var loggedHandledNotPredicted = false
+  private var loggedPredictedNotHandled = false
+  private var testAnimationsTimeoutHandler: Handler? = null
   internal var doubleTapRegistered: Boolean = false
 
   override var internalSettings: GesturesSettings
@@ -155,7 +173,6 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
     this.context = context
     this.pixelRatio = pixelRatio
     internalSettings = GesturesAttributeParser.parseGesturesSettings(context, null)
-    animationsTimeoutHandler = Handler(Looper.getMainLooper())
   }
 
   constructor(
@@ -167,7 +184,6 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
     this.pixelRatio = pixelRatio
     internalSettings =
       GesturesAttributeParser.parseGesturesSettings(context, attributeSet)
-    animationsTimeoutHandler = Handler(Looper.getMainLooper())
   }
 
   @VisibleForTesting
@@ -180,7 +196,6 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
     this.pixelRatio = 1.0f
     internalSettings =
       GesturesAttributeParser.parseGesturesSettings(context, attributeSet)
-    animationsTimeoutHandler = Handler(Looper.getMainLooper())
     this.style = style
   }
 
@@ -195,7 +210,7 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
     this.pixelRatio = pixelRatio
     this.internalSettings =
       GesturesAttributeParser.parseGesturesSettings(context, attributeSet)
-    this.animationsTimeoutHandler = animationsTimeoutHandler
+    this.testAnimationsTimeoutHandler = animationsTimeoutHandler
   }
 
   override fun applySettings() {
@@ -315,13 +330,15 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
   /**
    * Called when user touches the screen, all positions are absolute.
    *
-   *
-   * Forwards event to the related gesture detectors.
-   *
+   * Called on the thread that delivers touch events. Forwards the event to the gesture detectors
+   * on the Mapbox thread: inline when called on it, returning the detectors' result. Otherwise a
+   * copy is handled later and the result is [predictHandled], since the detectors haven't seen the
+   * event yet.
    *
    * @param motionEvent the MotionEvent
    * @return True if touch event is handled
    */
+  @OptIn(MapboxExperimental::class)
   override fun onTouchEvent(motionEvent: MotionEvent?): Boolean {
     if (checkCleanedUp("onTouchEvent")) return false
     // Framework can return null motion events in edge cases mapbox-gl-native#9432
@@ -334,6 +351,93 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
       return false
     }
 
+    if (isOnMapboxThread()) {
+      return handleTouchEvent(motionEvent)
+    }
+    // The caller recycles the event once this returns. Copies are handled in the order they
+    // arrive, so the detectors see each gesture's events in sequence.
+    val copy = MotionEvent.obtain(motionEvent)
+    val predicted = predictHandled()
+    mapThreadDelegate.dispatcher.runOrDispatch {
+      try {
+        // A handed-over event can be queued while the plugin is cleaned up.
+        if (!isCleanedUp) {
+          handleHandedOverEvent(copy, predicted)
+        }
+      } finally {
+        copy.recycle()
+      }
+    }
+    return predicted
+  }
+
+  /**
+   * Handles an event that [onTouchEvent] already reported as [predicted]. When the detectors'
+   * result for an ACTION_DOWN differs, keeps their view of the gesture the same as on the main
+   * thread.
+   */
+  private fun handleHandedOverEvent(motionEvent: MotionEvent, predicted: Boolean) {
+    val isDown = motionEvent.actionMasked == MotionEvent.ACTION_DOWN
+    if (isDown) {
+      ignoringRestOfGesture = false
+    } else if (ignoringRestOfGesture) {
+      return
+    }
+    val handled = handleTouchEvent(motionEvent)
+    if (isDown && handled && !predicted) {
+      if (!loggedHandledNotPredicted) {
+        loggedHandledNotPredicted = true
+        logW(
+          TAG,
+          "The gesture detectors handled a touch the map had already reported as not handled, " +
+            "because the Mapbox thread is not the main thread. It went to other views instead. " +
+            "See GesturesPlugin.onTouchEvent."
+        )
+      }
+      cancelGestureGivenAway(motionEvent)
+    } else if (isDown && !handled && predicted) {
+      if (!loggedPredictedNotHandled) {
+        loggedPredictedNotHandled = true
+        logW(
+          TAG,
+          "The gesture detectors didn't handle a touch the map had already reported as handled, " +
+            "because the Mapbox thread is not the main thread. Views below the map won't " +
+            "receive it. See GesturesPlugin.setGesturesManager."
+        )
+      }
+      // The view system sends the rest of this gesture here, but on the main thread the detectors
+      // would only have seen this ACTION_DOWN.
+      ignoringRestOfGesture = true
+    }
+  }
+
+  /**
+   * The detectors handled an ACTION_DOWN that [predictHandled] reported as not handled, so the
+   * view system gave the gesture to another view and the rest of it won't arrive here. Cancels
+   * what the detectors started, as the view system would.
+   */
+  private fun cancelGestureGivenAway(down: MotionEvent) {
+    val cancel = MotionEvent.obtain(down).apply { action = MotionEvent.ACTION_CANCEL }
+    try {
+      handleTouchEvent(cancel)
+    } finally {
+      cancel.recycle()
+    }
+  }
+
+  /**
+   * What [onTouchEvent] returns when the event is handed to another thread, before the detectors
+   * have seen it. The view system decides who receives the gesture from the ACTION_DOWN result,
+   * and the standard detector handles ACTION_DOWN whenever it is enabled, because the default
+   * listener's onDown returns true. The detectors answer differently in two setups: with the
+   * standard detector disabled, the scale detector still handles the second ACTION_DOWN of a
+   * double tap, which starts a quick zoom; and a gestures manager set without the default
+   * listeners answers through its own listeners.
+   */
+  @VisibleForTesting(otherwise = PRIVATE)
+  internal fun predictHandled(): Boolean = gesturesManager.standardGestureDetector.isEnabled
+
+  private fun handleTouchEvent(motionEvent: MotionEvent): Boolean {
     if (motionEvent.actionMasked == MotionEvent.ACTION_DOWN) {
       unregisterScheduledAnimators()
       pinchScaleOccurredInSession = false
@@ -398,55 +502,69 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
   /**
    * Called for events that don't fit the other handlers.
    *
-   *
    * Examples of such events are mouse scroll events, mouse moves, joystick & trackpad.
    *
+   * Called on the main thread. Only mouse scrolls are handled, by zooming on the Mapbox thread.
+   * Whether a scroll is handled depends only on the event and the settings, so the result is the
+   * same whether it is handled inline or later.
    *
    * @param event The MotionEvent occurred
    * @return True is the event is handled
    */
+  @OptIn(MapboxExperimental::class)
   override fun onGenericMotionEvent(event: MotionEvent): Boolean {
     if (checkCleanedUp("onGenericMotionEvent")) return false
-    // Mouse events
-    // if (event.isFromSource(InputDevice.SOURCE_CLASS_POINTER)) { // this is not available before API 18
-    if (event.source and InputDevice.SOURCE_CLASS_POINTER == InputDevice.SOURCE_CLASS_POINTER) {
-      // Choose the action
-      when (event.actionMasked) {
-        // Mouse scrolls
-        MotionEvent.ACTION_SCROLL -> {
-          if (!internalSettings.pinchToZoomEnabled) {
-            return false
-          }
-
-          // Cancel any animation
-          cameraAnimationsPlugin.cancelAllAnimators(protectedCameraAnimatorOwners.toList())
-
-          // Get the vertical scroll amount, one click = 1
-          val scrollDist = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
-
-          // Scale the map by the appropriate power of two factor
-          val currentZoom = mapCameraManagerDelegate.cameraState.zoom
-          val cachedAnchor = cameraAnimationsPlugin.anchor
-          val anchor = event.toScreenCoordinate()
-          val zoom =
-            cameraAnimationsPlugin.calculateScaleBy(scrollDist.toDouble(), currentZoom)
-          cameraAnimationsPlugin.easeTo(
-            CameraOptions.Builder().anchor(anchor).zoom(zoom).build(),
-            IMMEDIATE_ANIMATION_OPTIONS
-          )
-          cameraAnimationsPlugin.anchor = cachedAnchor
-          return true
+    if (!isScrollZoom(event)) {
+      // We are not interested in this event
+      return false
+    }
+    if (isOnMapboxThread()) {
+      handleScrollZoom(event)
+      return true
+    }
+    // The caller recycles the event once this returns.
+    val copy = MotionEvent.obtain(event)
+    mapThreadDelegate.dispatcher.runOrDispatch {
+      try {
+        if (!isCleanedUp) {
+          handleScrollZoom(copy)
         }
-
-        else ->
-          // We are not interested in this event
-          return false
+      } finally {
+        copy.recycle()
       }
     }
-
-    // We are not interested in this event
-    return false
+    return true
   }
+
+  /** A mouse scroll, which zooms the map unless pinch to zoom is disabled. */
+  private fun isScrollZoom(event: MotionEvent): Boolean =
+    // if (event.isFromSource(InputDevice.SOURCE_CLASS_POINTER)) { // this is not available before API 18
+    event.source and InputDevice.SOURCE_CLASS_POINTER == InputDevice.SOURCE_CLASS_POINTER &&
+      event.actionMasked == MotionEvent.ACTION_SCROLL &&
+      internalSettings.pinchToZoomEnabled
+
+  private fun handleScrollZoom(event: MotionEvent) {
+    // Cancel any animation
+    cameraAnimationsPlugin.cancelAllAnimators(protectedCameraAnimatorOwners.toList())
+
+    // Get the vertical scroll amount, one click = 1
+    val scrollDist = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
+
+    // Scale the map by the appropriate power of two factor
+    val currentZoom = mapCameraManagerDelegate.cameraState.zoom
+    val cachedAnchor = cameraAnimationsPlugin.anchor
+    val anchor = event.toScreenCoordinate()
+    val zoom =
+      cameraAnimationsPlugin.calculateScaleBy(scrollDist.toDouble(), currentZoom)
+    cameraAnimationsPlugin.easeTo(
+      CameraOptions.Builder().anchor(anchor).zoom(zoom).build(),
+      IMMEDIATE_ANIMATION_OPTIONS
+    )
+    cameraAnimationsPlugin.anchor = cachedAnchor
+  }
+
+  @OptIn(MapboxExperimental::class)
+  private fun isOnMapboxThread(): Boolean = Looper.myLooper() == mapThreadDelegate.looper
 
   /**
    * Called when the size of the MapView has changed.
@@ -1895,6 +2013,10 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
    * @param pixelRatio The pixel density of the screen.
    */
   override fun bind(context: Context, attrs: AttributeSet?, pixelRatio: Float) {
+    // The detectors' tap and long press timers run on the thread that creates them.
+    if (!isOnMapboxThread()) {
+      logW(TAG, "Gestures manager created off the Mapbox thread, so its tap and long press timers run on this thread.")
+    }
     val gesturesManager = AndroidGesturesManager(context)
     bind(context, gesturesManager, attrs, pixelRatio)
   }
@@ -1918,6 +2040,7 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
   // MapDelegateProvider is @RestrictTo(LIBRARY): plugin-gestures is a first-party Mapbox
   // module consuming it as intended, but lint can't see across the library boundary.
   @SuppressLint("RestrictedApi")
+  @OptIn(MapboxExperimental::class)
   override fun onDelegateProvider(delegateProvider: MapDelegateProvider) {
     if (checkCleanedUp("onDelegateProvider")) return
     styleRequest?.cancel()
@@ -1928,6 +2051,8 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
     this.mapCameraManagerDelegate = delegateProvider.mapCameraManagerDelegate
     this.mapProjectionDelegate = delegateProvider.mapProjectionDelegate
     this.mapInteractionDelegate = delegateProvider.mapInteractionDelegate
+    this.mapThreadDelegate = delegateProvider.mapThreadDelegate
+    animationsTimeoutHandler = testAnimationsTimeoutHandler ?: Handler(mapThreadDelegate.looper)
     this.mapPluginProviderDelegate = delegateProvider.mapPluginProviderDelegate
     this.cameraAnimationsPlugin = delegateProvider.mapPluginProviderDelegate.getPlugin(
       MAPBOX_CAMERA_PLUGIN_ID
@@ -1938,7 +2063,7 @@ internal class GesturesPluginImpl : GesturesPlugin, GesturesSettingsBase, MapSty
     this.cameraAnimationsPlugin.addCameraPaddingChangeListener {
       cameraPaddingChanged = true
     }
-    coreGesturesHandler = CoreGesturesHandler(mapTransformDelegate, mapCameraManagerDelegate)
+    coreGesturesHandler = CoreGesturesHandler(mapTransformDelegate, mapCameraManagerDelegate, mapThreadDelegate)
     overScrollerFlingAnimator = OverScrollerFlingAnimator(context, mapCameraManagerDelegate, maxFpsProvider = delegateProvider::maximumFps).apply {
       val animatorHandler = coreGesturesHandler.coreGestureAnimatorHandler
       onAnimationStart = { animatorHandler.onAnimationStart(noOpAnimator) }

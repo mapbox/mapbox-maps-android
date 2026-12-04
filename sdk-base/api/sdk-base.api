@@ -4075,7 +4075,7 @@ public final class com/mapbox/maps/util/CameraOptionsUtils {
 }
 
 public final class com/mapbox/maps/util/CoreGesturesHandler {
-	public fun <init> (Lcom/mapbox/maps/plugin/delegates/MapTransformDelegate;Lcom/mapbox/maps/plugin/delegates/MapCameraManagerDelegate;)V
+	public fun <init> (Lcom/mapbox/maps/plugin/delegates/MapTransformDelegate;Lcom/mapbox/maps/plugin/delegates/MapCameraManagerDelegate;Lcom/mapbox/maps/plugin/delegates/MapThreadDelegate;)V
 	public final fun getCoreGestureAnimatorHandler ()Landroid/animation/AnimatorListenerAdapter;
 	public final fun notifyCoreGestureStarted ()V
 	public final fun notifyCoreTouchEnded ()V

@@ -19,6 +19,16 @@ interface GesturesPlugin : MapPlugin, ContextBinder, MapSizePlugin, GesturesSett
    *
    * Forwards event to the related gesture detectors.
    *
+   * Called on the thread that delivers touch events: the main thread for `MapView`, the caller's
+   * thread for `MapSurface`. The gesture detectors run on the Mapbox thread. If the calling thread
+   * is the Mapbox thread, the event is handled before this returns. Otherwise it is handled later
+   * on the Mapbox thread, so the result is a prediction: true when the standard gesture detector
+   * is enabled.
+   *
+   * An implementation must hop to the Mapbox thread before any map work, for example through
+   * `MapDelegateProvider.mapThreadDelegate`, and copy the event if it uses it after returning,
+   * because the caller may recycle it.
+   *
    * @param motionEvent the MotionEvent
    * @return True if touch event is handled
    */
@@ -28,6 +38,9 @@ interface GesturesPlugin : MapPlugin, ContextBinder, MapSizePlugin, GesturesSett
    * Called for events that don't fit the other handlers.
    *
    * Examples of such events are mouse scroll events, mouse moves, joystick & trackpad.
+   *
+   * Called on the thread that delivers the event: the main thread for `MapView`, the caller's
+   * thread for `MapSurface`. The map zooms on the Mapbox thread.
    *
    * @param event The MotionEvent occurred
    * @return True is the event is handled
@@ -69,6 +82,14 @@ interface GesturesPlugin : MapPlugin, ContextBinder, MapSizePlugin, GesturesSett
   /**
    * Set internal gesture manager
    *
+   * Call it on the Mapbox thread, and create the manager there too: its detectors run on the
+   * Mapbox thread, and their tap and long press timers run on the thread that creates them.
+   *
+   * When the Mapbox thread is not the main thread, the map reports a touch as handled before the
+   * detectors see it, when the standard gesture detector is enabled. If the manager's own
+   * listeners then don't handle it, the gesture still doesn't reach views below the map, but the
+   * detectors ignore the rest of it, as they would on the main thread.
+   *
    * @param internalGesturesManager The gesture manager to override
    * @param attachDefaultListeners The flag to attach default gesture listeners
    * @param setDefaultMutuallyExclusives The flag to set default mutually exclusive gestures
@@ -81,6 +102,8 @@ interface GesturesPlugin : MapPlugin, ContextBinder, MapSizePlugin, GesturesSett
 
   /**
    * Get the current configured gesture manager
+   *
+   * Its detectors run on the Mapbox thread, so configure them there.
    */
   fun getGesturesManager(): AndroidGesturesManager
 

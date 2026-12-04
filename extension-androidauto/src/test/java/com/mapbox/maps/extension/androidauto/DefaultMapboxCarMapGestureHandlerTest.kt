@@ -11,6 +11,7 @@ import com.mapbox.maps.ScreenCoordinate
 import com.mapbox.maps.logI
 import com.mapbox.maps.plugin.animation.camera
 import io.mockk.*
+import kotlinx.coroutines.Dispatchers
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -31,6 +32,9 @@ class DefaultMapboxCarMapGestureHandlerTest {
         every { cameraForDrag(any(), any()) } returns CameraOptions.Builder().build()
         every { setCamera(any<CameraOptions>()) } just runs
         every { dispatch(any()) } just runs
+        // runOrDispatch runs inline when the map's dispatcher is on the calling thread, so tests
+        // can keep making synchronous assertions.
+        every { dispatcher } returns Dispatchers.Main
       }
       every { camera } returns mockk(relaxed = true)
     }

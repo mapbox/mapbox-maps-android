@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.TypedArray
 import android.graphics.PointF
+import android.os.Looper
 import android.util.AttributeSet
 import android.view.InputDevice.SOURCE_CLASS_POINTER
 import android.view.MotionEvent
@@ -76,6 +77,7 @@ import org.robolectric.annotation.LooperMode
 
 @RunWith(RobolectricTestRunner::class)
 @LooperMode(LooperMode.Mode.PAUSED)
+@OptIn(MapboxExperimental::class)
 class GesturesPluginTest {
 
   private val context: Context = mockk(relaxed = true)
@@ -138,6 +140,7 @@ class GesturesPluginTest {
     every { mapDelegateProvider.mapProjectionDelegate } returns mapProjectionDelegate
 
     every { mapDelegateProvider.mapInteractionDelegate } returns mapInteractionDelegate
+    every { mapDelegateProvider.mapThreadDelegate } returns mapThreadDelegateOn(Looper.getMainLooper())
     every { mapInteractionDelegate.addInteraction(any()) } returns Cancelable { }
     every { mapInteractionDelegate.dispatch(any()) } answers {
       val platformEventInfo = firstArg<PlatformEventInfo>()
@@ -1485,6 +1488,7 @@ class GesturesPluginTest {
 
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @LooperMode(LooperMode.Mode.PAUSED)
+@OptIn(MapboxExperimental::class)
 class IsPointAboveHorizonTest(
   private val testProjectionStylePropertyValue: StylePropertyValue,
   private val testScreenCoordinate: ScreenCoordinate,
@@ -1545,6 +1549,7 @@ class IsPointAboveHorizonTest(
     every { mapDelegateProvider.mapProjectionDelegate } returns mapProjectionDelegate
     every { mapDelegateProvider.mapPluginProviderDelegate } returns mapPluginProviderDelegate
     every { mapDelegateProvider.mapInteractionDelegate } returns mapInteractionDelegate
+    every { mapDelegateProvider.mapThreadDelegate } returns mapThreadDelegateOn(Looper.getMainLooper())
     every { mapInteractionDelegate.addInteraction(any()) } returns Cancelable { }
     every { mapInteractionDelegate.dispatch(any()) } answers {
       val platformEventInfo = firstArg<PlatformEventInfo>()
@@ -1737,6 +1742,7 @@ class IsPointAboveHorizonTest(
 
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @LooperMode(LooperMode.Mode.PAUSED)
+@OptIn(MapboxExperimental::class)
 class FlingGestureTest(
   private val targetPitch: Double,
   private val targetScrollMode: ScrollMode,
@@ -1790,6 +1796,7 @@ class FlingGestureTest(
     every { mapDelegateProvider.mapPluginProviderDelegate } returns mapPluginProviderDelegate
     every { mapDelegateProvider.mapProjectionDelegate } returns mapProjectionDelegate
     every { mapDelegateProvider.mapInteractionDelegate } returns mockk(relaxed = true)
+    every { mapDelegateProvider.mapThreadDelegate } returns mapThreadDelegateOn(Looper.getMainLooper())
     every { mapPluginProviderDelegate.getPlugin<CameraAnimationsPlugin>(Plugin.MAPBOX_CAMERA_PLUGIN_ID) } returns cameraAnimationsPlugin
     every { mapTransformDelegate.getSize() } returns Size(100.0f, 100.0f)
     every { mapCameraManagerDelegate.coordinateForPixel(any()) } returns Point.fromLngLat(1.0, 1.0)

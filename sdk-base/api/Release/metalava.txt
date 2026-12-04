@@ -4087,7 +4087,7 @@ package com.mapbox.maps.util {
   }
 
   @RestrictTo(androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP_PREFIX) public final class CoreGesturesHandler {
-    ctor public CoreGesturesHandler(com.mapbox.maps.plugin.delegates.MapTransformDelegate mapTransformDelegate, com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate mapCameraManagerDelegate);
+    ctor public CoreGesturesHandler(com.mapbox.maps.plugin.delegates.MapTransformDelegate mapTransformDelegate, com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate mapCameraManagerDelegate, com.mapbox.maps.plugin.delegates.MapThreadDelegate mapThreadDelegate);
     method public android.animation.AnimatorListenerAdapter getCoreGestureAnimatorHandler();
     method public void notifyCoreGestureStarted();
     method public void notifyCoreTouchEnded();

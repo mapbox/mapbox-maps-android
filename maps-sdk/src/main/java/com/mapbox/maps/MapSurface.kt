@@ -274,6 +274,11 @@ class MapSurface : MapPluginProviderDelegate, MapControllable {
   /**
    * Called when a touch event has occurred.
    *
+   * Can be called on any thread. If it is called on the Mapbox thread (the main thread by
+   * default), the event is handled before this returns and the result is exact. Otherwise the
+   * event is handled later on the Mapbox thread and the result is a prediction, see
+   * `GesturesPlugin.onTouchEvent`.
+   *
    * @param event the motion event that has occurred
    * @return True if event was handled, false otherwise
    */
@@ -283,6 +288,10 @@ class MapSurface : MapPluginProviderDelegate, MapControllable {
 
   /**
    * Called when a motion event has occurred.
+   *
+   * Can be called on any thread. If it is called on the Mapbox thread (the main thread by
+   * default), the event is handled before this returns. Otherwise it is handled later on the
+   * Mapbox thread.
    *
    * @param event the motion event that has occurred
    * @return True if event was handled, false otherwise

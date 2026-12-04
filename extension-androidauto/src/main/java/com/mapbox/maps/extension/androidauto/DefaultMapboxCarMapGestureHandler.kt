@@ -124,11 +124,13 @@ open class DefaultMapboxCarMapGestureHandler : MapboxCarMapGestureHandler {
     }
   }
 
+  @OptIn(MapboxExperimental::class)
   private fun MapboxMap.notifyCoreGestureStarted() {
     if (coreGestureHandler == null) {
       coreGestureHandler = CoreGesturesHandler(
         mapTransformDelegate = this,
-        mapCameraManagerDelegate = this
+        mapCameraManagerDelegate = this,
+        mapThreadDelegate = this
       )
     }
     coreGestureHandler?.notifyCoreGestureStarted()

@@ -3,11 +3,12 @@ package com.mapbox.maps.util
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import androidx.annotation.RestrictTo
+import com.mapbox.common.runOrDispatch
 import com.mapbox.maps.MapCenterAltitudeMode
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
+import com.mapbox.maps.plugin.delegates.MapThreadDelegate
 import com.mapbox.maps.plugin.delegates.MapTransformDelegate
-import com.mapbox.maps.threading.AnimationThreadController
 
 /**
  * Internal utility to handle gesture interactions with render engine.
@@ -16,8 +17,13 @@ import com.mapbox.maps.threading.AnimationThreadController
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
 class CoreGesturesHandler(
   private val mapTransformDelegate: MapTransformDelegate,
-  private val mapCameraManagerDelegate: MapCameraManagerDelegate
+  private val mapCameraManagerDelegate: MapCameraManagerDelegate,
+  private val mapThreadDelegate: MapThreadDelegate
 ) {
+  // Only read or written inside mapThreadDelegate.dispatcher.runOrDispatch below, except for the
+  // initial cachedCenterAltitudeMode, read in the constructor: build this handler on the Mapbox
+  // thread. So there's no cross-thread visibility or check-then-act race to guard against here,
+  // even though notifyCoreGestureStarted/notifyCoreTouchEnded are called from a mix of threads.
   private var gestureAnimationStarted = false
   private var gestureStarted = false
   private var cachedCenterAltitudeMode = mapCameraManagerDelegate.getCenterAltitudeMode()
@@ -35,8 +41,8 @@ class CoreGesturesHandler(
    * Called when the gesture is started, i.e. the point when a gesture is recognised.
    */
   fun notifyCoreGestureStarted() {
-    if (!gestureStarted) {
-      AnimationThreadController.postOnMainThread {
+    mapThreadDelegate.dispatcher.runOrDispatch {
+      if (!gestureStarted) {
         cachedCenterAltitudeMode = mapCameraManagerDelegate.getCenterAltitudeMode()
         gestureStarted = true
         mapTransformDelegate.setGestureInProgress(true)
@@ -52,13 +58,13 @@ class CoreGesturesHandler(
    * or rotate camera animation might still be in progress.
    */
   fun notifyCoreTouchEnded() {
-    // ACTION_UP or ACTION_CANCEL may be triggered but there was no actual gesture -
-    // then we don't have to call native functions to avoid triggering extra MAP_IDLE event
+    mapThreadDelegate.dispatcher.runOrDispatch {
+      // ACTION_UP or ACTION_CANCEL can arrive without an actual gesture. Native functions are not
+      // called then, to avoid an extra MAP_IDLE event.
 
-    // fling animation starts before ACTION_UP or ACTION_CANCEL so it's important to retain SEA elevation
-    // for the fling to avoid bumpiness
-    if (gestureStarted && !gestureAnimationStarted) {
-      AnimationThreadController.postOnMainThread {
+      // fling animation starts before ACTION_UP or ACTION_CANCEL so it's important to retain SEA elevation
+      // for the fling to avoid bumpiness
+      if (gestureStarted && !gestureAnimationStarted) {
         if (isSetCenterAltitudeModeNeeded()) {
           mapCameraManagerDelegate.setCenterAltitudeMode(cachedCenterAltitudeMode)
         }
@@ -75,7 +81,7 @@ class CoreGesturesHandler(
   val coreGestureAnimatorHandler = object : AnimatorListenerAdapter() {
     override fun onAnimationStart(animation: Animator) {
       super.onAnimationStart(animation)
-      AnimationThreadController.postOnMainThread {
+      mapThreadDelegate.dispatcher.runOrDispatch {
         gestureAnimationStarted = true
         if (isSetCenterAltitudeModeNeeded()) {
           mapCameraManagerDelegate.setCenterAltitudeMode(MapCenterAltitudeMode.SEA)
@@ -85,7 +91,7 @@ class CoreGesturesHandler(
 
     override fun onAnimationEnd(animation: Animator) {
       super.onAnimationEnd(animation)
-      AnimationThreadController.postOnMainThread {
+      mapThreadDelegate.dispatcher.runOrDispatch {
         gestureAnimationStarted = false
         if (isSetCenterAltitudeModeNeeded()) {
           mapCameraManagerDelegate.setCenterAltitudeMode(cachedCenterAltitudeMode)
