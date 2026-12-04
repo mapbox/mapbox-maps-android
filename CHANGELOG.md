@@ -7,20 +7,22 @@ Mapbox welcomes participation and contributions from everyone.
 # main
 
 # 11.32.6 December 03, 2026
+## Bug fixes 🐞
+* Fix GPU page fault errors flooding the system log on some devices with Adreno GPUs (seen on Adreno 610 and 640).
+* Internal fixes and performance improvements.
+
 ## Dependencies
 * Update gl-native to [v11.32.6](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.6), common to [v24.32.6](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.6).
 
 
 # 11.32.5 November 20, 2026
-## Dependencies
-* Update gl-native to [v11.32.5](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.5), common to [v24.32.5](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.5).
-
 ## 💫️ Other
 * Reduce Android binary size by applying size optimizations.
 
+## Dependencies
+* Update gl-native to [v11.32.5](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.5), common to [v24.32.5](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.5).
 
 # 11.32.4 November 18, 2026
-
 ## Bug fixes 🐞
 * Fix the map display cycling through its last few frames instead of updating on devices with older Mali GPUs (Bifrost G31, G51, G52, G71, G72, G76 and earlier), by disabling OpenGL persistent buffer mapping on them.
 
@@ -29,12 +31,11 @@ Mapbox welcomes participation and contributions from everyone.
 
 
 # 11.32.3 October 19, 2026
-## Dependencies
-* Update gl-native to [v11.32.3](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.3), common to [v24.32.3](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.3).
-
-
 ## Bug fixes 🐞
 * Fix a crash that could occur when a raster-array source reports a missing icon after its last requestor is removed.
+
+## Dependencies
+* Update gl-native to [v11.32.3](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.3), common to [v24.32.3](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.3).
 
 # 11.32.2 October 15, 2026
 ## Bug fixes 🐞
