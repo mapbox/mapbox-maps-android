@@ -5,10 +5,8 @@ import android.util.Log
 import androidx.annotation.ColorInt
 import com.mapbox.maps.extension.style.expressions.dsl.generated.rgba
 import com.mapbox.maps.extension.style.expressions.generated.Expression
-import com.mapbox.maps.extension.style.utils.ColorUtils.formatAlpha
-import java.text.DecimalFormat
-import java.text.NumberFormat
-import java.util.Locale
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
@@ -29,11 +27,7 @@ object ColorUtils {
   @ColorInt
   fun rgbaToColor(value: String): Int? {
     // we need to accept R, G and B as float values as well and floor them, as those can come from core
-    val c = Pattern.compile(
-      "rgba?\\s*\\(\\s*(\\d+\\.?\\d*)\\s*,\\s*(\\d+\\.?\\d*)\\s*,\\s*(\\d+\\.?\\d*)\\s*," +
-        "?\\s*(\\d+\\.?\\d*)?\\s*\\)"
-    )
-    val m = c.matcher(value)
+    val m = rgbaStringPattern.matcher(value)
     return matchToColorOrNull(m)
   }
 
@@ -45,12 +39,12 @@ object ColorUtils {
    * @param color Android [Color] int
    * @return [String] `rgba(...)` color
    */
-  fun colorToRgbaString(@ColorInt color: Int): String = formatARGB(
-    alpha = (color shr 24 and 0xFF) / 255.0,
-    red = color shr 16 and 0xFF,
-    green = color shr 8 and 0xFF,
-    blue = color and 0xFF
-  )
+  fun colorToRgbaString(@ColorInt color: Int): String {
+    val red = color shr 16 and 0xFF
+    val green = color shr 8 and 0xFF
+    val blue = color and 0xFF
+    return "rgba($red, $green, $blue, ${alphaToString(color ushr 24)})"
+  }
 
   /**
    * Convert an rgba or rgb [Expression] to a [Color] int.
@@ -65,10 +59,7 @@ object ColorUtils {
   @ColorInt
   fun rgbaExpressionToColorInt(value: Expression): Int? {
     // we need to accept R, G and B as float values as well and floor them, as those can come from core
-    val c = Pattern.compile(
-      "\\[?\\s*rgba?\\s*,?\\s*(\\d+\\.?\\d*)\\s*,\\s*(\\d+\\.?\\d*)\\s*,\\s*(\\d+\\.?\\d*)\\s*,?\\s*(\\d+\\.?\\d*)?\\s*\\]"
-    )
-    val m = c.matcher(value.toString())
+    val m = rgbaExpressionPattern.matcher(value.toString())
     return matchToColorOrNull(m)
   }
 
@@ -84,10 +75,7 @@ object ColorUtils {
    */
   fun rgbaExpressionToColorString(value: Expression): String? {
     // we need to accept R, G and B as float values as well and floor them, as those can come from core
-    val c = Pattern.compile(
-      "\\[?\\s*rgba?\\s*,?\\s*(\\d+\\.?\\d*)\\s*,\\s*(\\d+\\.?\\d*)\\s*,\\s*(\\d+\\.?\\d*)\\s*,?\\s*(\\d+\\.?\\d*)?\\s*\\]"
-    )
-    val m = c.matcher(value.toString())
+    val m = rgbaExpressionPattern.matcher(value.toString())
     return if (m.matches() && m.groupCount() == 4) {
       // Alpha is represented as a value from 0.0F to 1.0F.
       // If alpha was not present (i.e. string was "rgb[red, green, blue]") then set it to 1.0F
@@ -120,7 +108,8 @@ object ColorUtils {
       literal((color shr 16 and 0xFF).toLong())
       literal((color shr 8 and 0xFF).toLong())
       literal((color and 0xFF).toLong())
-      literal(formatAlpha(alpha).toDouble())
+      // Round alpha to 8 decimal places, same result as formatAlpha, without a formatter.
+      literal(Math.round(alpha * 1e8) / 1e8)
     }
   }
 
@@ -190,18 +179,40 @@ object ColorUtils {
     green: Int,
     blue: Int
   ): String {
-    val alphaString = formatAlpha(alpha)
-    return String.format(
-      Locale.US,
-      "rgba(%d, %d, %d, %s)",
-      red, green, blue, alphaString
+    return "rgba($red, $green, $blue, ${formatAlpha(alpha)})"
+  }
+
+  // Rounds alpha to at most 8 fraction digits and removes trailing zeros.
+  // Same output as a number formatter with the "#.########" pattern, without a formatter.
+  private fun formatAlpha(alpha: Double): String {
+    // A value above the Double range cannot be rounded. Return what the formatter returned.
+    if (alpha.isInfinite()) return "\u221E"
+    val rounded = BigDecimal.valueOf(alpha).setScale(8, RoundingMode.HALF_EVEN)
+    return if (rounded.signum() == 0) "0" else rounded.stripTrailingZeros().toPlainString()
+  }
+
+  // Converts alpha in the 0-255 range to a 0-1 decimal string with at most 8 fraction digits.
+  // Same output as formatAlpha(alpha / 255.0), without a formatter.
+  private fun alphaToString(alpha: Int): String {
+    if (alpha == 0) return "0"
+    if (alpha == 255) return "1"
+    // alpha / 255 rounded to 8 decimal places, as a whole number of 1e-8 steps.
+    val scaled = (alpha * 100_000_000L + 127) / 255
+    return "0." + scaled.toString().padStart(8, '0').trimEnd('0')
+  }
+
+  // The patterns are compiled on first use. A Pattern is immutable and safe to share between threads.
+  private val rgbaStringPattern by lazy {
+    Pattern.compile(
+      "rgba?\\s*\\(\\s*(\\d+\\.?\\d*)\\s*,\\s*(\\d+\\.?\\d*)\\s*,\\s*(\\d+\\.?\\d*)\\s*," +
+        "?\\s*(\\d+\\.?\\d*)?\\s*\\)"
     )
   }
 
-  private fun formatAlpha(alpha: Double): String {
-    val decimalFormat = NumberFormat.getNumberInstance(Locale.US) as DecimalFormat
-    decimalFormat.applyPattern("#.########")
-    return decimalFormat.format(alpha)
+  private val rgbaExpressionPattern by lazy {
+    Pattern.compile(
+      "\\[?\\s*rgba?\\s*,?\\s*(\\d+\\.?\\d*)\\s*,\\s*(\\d+\\.?\\d*)\\s*,\\s*(\\d+\\.?\\d*)\\s*,?\\s*(\\d+\\.?\\d*)?\\s*\\]"
+    )
   }
 
   private const val TAG = "ColorUtils"

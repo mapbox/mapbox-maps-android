@@ -140,6 +140,27 @@ class ColorUtilsTest {
   }
 
   @Test
+  fun `rgbaExpressionToColorString rounds alpha to 8 fraction digits`() {
+    val expectedByAlpha = mapOf(
+      0.5 to "0.5",
+      0.001 to "0.001",
+      0.123456784 to "0.12345678",
+      0.123456786 to "0.12345679",
+      0.999999999 to "1",
+      10.0 to "10"
+    )
+    expectedByAlpha.forEach { (alpha, expected) ->
+      val expression = rgba {
+        literal(1.0)
+        literal(2.0)
+        literal(3.0)
+        literal(alpha)
+      }
+      assertEquals("rgba(1, 2, 3, $expected)", ColorUtils.rgbaExpressionToColorString(expression))
+    }
+  }
+
+  @Test
   fun colorIntToRgbaExpressionTest() {
     repeat(255) { value ->
       val expression = rgba {
@@ -166,6 +187,34 @@ class ColorUtilsTest {
         color,
         backToColor
       )
+    }
+  }
+
+  private fun referenceAlphaString(value: Int): String {
+    val decimalFormat = NumberFormat.getNumberInstance(Locale.US) as DecimalFormat
+    decimalFormat.applyPattern("#.########")
+    return decimalFormat.format(value / 255.0)
+  }
+
+  @Test
+  fun `colorIntToRgbaExpression alpha equals formatted alpha for all 256 values`() {
+    repeat(256) { value ->
+      val expected = rgba {
+        literal(value.toLong())
+        literal(value.toLong())
+        literal(value.toLong())
+        literal(referenceAlphaString(value).toDouble())
+      }
+      val result = ColorUtils.colorIntToRgbaExpression(Color.argb(value, value, value, value))
+      assertEquals(expected.toString(), result.toString())
+    }
+  }
+
+  @Test
+  fun `colorToRgbaString alpha equals formatted alpha for all 256 values`() {
+    repeat(256) { value ->
+      val result = ColorUtils.colorToRgbaString(Color.argb(value, 255 - value, value, value))
+      assertEquals("rgba(${255 - value}, $value, $value, ${referenceAlphaString(value)})", result)
     }
   }
 
