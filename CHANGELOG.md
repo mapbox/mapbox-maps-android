@@ -6,6 +6,11 @@ Mapbox welcomes participation and contributions from everyone.
 
 # main
 
+# 11.37.0
+
+## Bug fixes 🐞
+* Fix the location puck decoding its images again on the main thread when location component settings are applied without changes, including a second decode when the location component is first enabled. To update a puck image that was redrawn in place, set a new `ImageHolder`.
+
 # 11.37.0-rc.1 November 30, 2026
 
 # 11.36.1 December 03, 2026

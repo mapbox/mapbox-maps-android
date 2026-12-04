@@ -12,6 +12,7 @@ import com.mapbox.common.location.LocationError
 import com.mapbox.geojson.Point
 import com.mapbox.maps.MapboxStyleManager
 import com.mapbox.maps.logW
+import com.mapbox.maps.plugin.LocationPuck
 import com.mapbox.maps.plugin.LocationPuck2D
 import com.mapbox.maps.plugin.LocationPuck3D
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider
@@ -58,6 +59,22 @@ internal class LocationPuckManager(
 
   @VisibleForTesting(otherwise = PRIVATE)
   internal var locationLayerRenderer = getLocationLayerRenderer(settings)
+
+  // Pucks are mutable. Keep a copy of the puck the renderer was built from, so a puck changed in place still rebuilds.
+  private var builtPuck = copyOf(settings.locationPuck)
+
+  // copy() is shallow: copy the lists too, so a caller's list changed in place does not also change builtPuck.
+  private fun copyOf(puck: LocationPuck): LocationPuck = when (puck) {
+    is LocationPuck2D -> puck.copy()
+    is LocationPuck3D -> puck.copy(
+      position = puck.position.toList(),
+      modelScale = puck.modelScale.toList(),
+      modelTranslation = puck.modelTranslation.toList(),
+      modelRotation = puck.modelRotation.toList(),
+      materialOverrides = puck.materialOverrides.toList(),
+      nodeOverrides = puck.nodeOverrides.toList(),
+    )
+  }
 
   private fun getLocationLayerRenderer(settings: LocationComponentSettings) = when (val puck = settings.locationPuck) {
     is LocationPuck2D -> {
@@ -114,12 +131,17 @@ internal class LocationPuckManager(
   }
 
   fun updateSettings(settings: LocationComponentSettings) {
+    // Rebuilding decodes every puck image on the main thread; skip when nothing would change.
+    if (settings == this.settings && settings.locationPuck == builtPuck && isLayerInitialised()) {
+      return
+    }
     this.settings = settings
     positionManager.layerAbove = settings.layerAbove
     positionManager.layerBelow = settings.layerBelow
     locationLayerRenderer.clearBitmaps()
     locationLayerRenderer.removeLayers()
     locationLayerRenderer = getLocationLayerRenderer(settings)
+    builtPuck = copyOf(settings.locationPuck)
     locationLayerRenderer.slot(settings.slot)
     initialize(delegateProvider.mapStyleManagerDelegate)
   }
