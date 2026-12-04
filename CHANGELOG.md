@@ -8,6 +8,9 @@ Mapbox welcomes participation and contributions from everyone.
 
 # 11.37.0
 
+## Features ✨ and improvements 🏁
+* Reduce CPU time and memory allocations of color conversions in `ColorUtils`, for example when a cluster-enabled annotation manager is created, when annotation colors are set, or when a layer color is read. `ColorUtils` no longer creates a number formatter or compiles a regular expression on every conversion.
+
 ## Bug fixes 🐞
 * Fix the location puck decoding its images again on the main thread when location component settings are applied without changes, including a second decode when the location component is first enabled. To update a puck image that was redrawn in place, set a new `ImageHolder`.
 
