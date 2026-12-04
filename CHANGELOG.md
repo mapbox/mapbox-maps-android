@@ -8,12 +8,13 @@ Mapbox welcomes participation and contributions from everyone.
 
 
 # 11.35.4 December 03, 2026
-
 ## Features ✨ and improvements 🏁
 * Reduce the main-thread cost of the location puck: its location is now sent to the map as a double array instead of a list of boxed values serialized through JSON.
 
 ## Bug fixes 🐞
+* Fix a `ConcurrentModificationException` crash that could occur when the device location mode changes.
 * Stop location puck pulse animations while the puck is hidden or the location component is stopped.
+* Internal fixes and performance improvements.
 
 ## Dependencies
 * Update gl-native to [v11.35.4](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.35.4), common to [v24.35.4](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.35.4).
