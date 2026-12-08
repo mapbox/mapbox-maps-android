@@ -33,7 +33,7 @@ allprojects {
 
 // In the app build.gradle file
 dependencies {
-  implementation 'com.mapbox.plugin:maps-attribution:11.32.6'
+  implementation 'com.mapbox.plugin:maps-attribution:11.37.0-rc.2'
 }
 ```
 
