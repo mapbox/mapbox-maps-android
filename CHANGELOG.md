@@ -6,6 +6,16 @@ Mapbox welcomes participation and contributions from everyone.
 
 # main
 
+# 11.37.0-rc.2 December 08, 2026
+## Dependencies
+* Update gl-native to [v11.37.0-rc.2](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.0-rc.2), common to [v24.37.0-rc.2](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.0-rc.2).
+
+
+## Bug fixes 🐞
+* Fix paint using `is-active-floor` not updating when the active indoor floor changes.
+* Fix a crash when a raster source shares its URL and tile size with a raster-dem source.
+* Fix draped layers whose paint depends on the worldview or active floor not updating on globe and terrain until the camera moves.
+
 # 11.37.0
 
 ## Features ✨ and improvements 🏁
