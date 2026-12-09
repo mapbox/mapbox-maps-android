@@ -12,7 +12,6 @@ Mapbox welcomes participation and contributions from everyone.
 
 
 ## Bug fixes 🐞
-* Fix paint using `is-active-floor` not updating when the active indoor floor changes.
 * Fix a crash when a raster source shares its URL and tile size with a raster-dem source.
 * Fix draped layers whose paint depends on the worldview or active floor not updating on globe and terrain until the camera moves.
 
