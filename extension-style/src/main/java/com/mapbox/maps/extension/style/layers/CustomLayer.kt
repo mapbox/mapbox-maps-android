@@ -1,10 +1,12 @@
 package com.mapbox.maps.extension.style.layers
 
 import androidx.annotation.UiThread
+import com.mapbox.annotation.MapboxExperimental
 import com.mapbox.bindgen.Expected
 import com.mapbox.bindgen.None
 import com.mapbox.bindgen.Value
 import com.mapbox.maps.CustomLayerHost
+import com.mapbox.maps.CustomLayerVulkanHost
 import com.mapbox.maps.LayerPosition
 import com.mapbox.maps.MapboxStyleManager
 import com.mapbox.maps.StyleManager
@@ -18,19 +20,46 @@ import java.util.Locale
 /**
  * Layer with custom rendering implementation.
  *
- * With the power of [CustomLayerHost] you can implement your own Open GL ES rendering behaviour
- * and manipulate layer as a usual one.
+ * With the power of [CustomLayerHost] (OpenGL ES) or [CustomLayerVulkanHost] (Vulkan), you can
+ * implement your own rendering behaviour (depending on the rendering backend artifact in use) and
+ * manipulate the layer as a usual one.
  *
- * @param layerId mandatory custom layer id.
- * @param host an instance of user-defined OpenGL ES renderer.
- *  Note: there is no API to get instance of [CustomLayerHost] from [CustomLayer] after setting it here so
- *  this instance should be cached on user's end if needed.
+ * When using the default OpenGL ES backend (`android-core`), implement [CustomLayerHost]. When
+ * using the Vulkan backend (`android-core-vulkan`), implement [CustomLayerVulkanHost] and forward
+ * the borrowed Vulkan handles to native code via JNI (Android has no Java/Kotlin Vulkan API).
+ *
+ * Note: there is no API to get the host instance from [CustomLayer] after setting it here so
+ * this instance should be cached on user's end if needed.
  */
 @UiThread
-class CustomLayer constructor(
+class CustomLayer private constructor(
   override val layerId: String,
-  private val host: CustomLayerHost,
+  private val host: CustomLayerHost?,
+  private val vulkanHost: CustomLayerVulkanHost?,
 ) : Layer(), CustomLayerDsl {
+
+  /**
+   * Create a [CustomLayer] backed by an OpenGL ES [CustomLayerHost].
+   *
+   * @param layerId mandatory custom layer id.
+   * @param host an instance of user-defined OpenGL ES renderer.
+   */
+  constructor(
+    layerId: String,
+    host: CustomLayerHost,
+  ) : this(layerId, host, null)
+
+  /**
+   * Create a [CustomLayer] backed by a Vulkan [CustomLayerVulkanHost].
+   *
+   * @param layerId mandatory custom layer id.
+   * @param host an instance of user-defined Vulkan renderer.
+   */
+  @MapboxExperimental
+  constructor(
+    layerId: String,
+    host: CustomLayerVulkanHost,
+  ) : this(layerId, null, host)
 
   /**
    * Get the type of this layer
@@ -186,21 +215,31 @@ class CustomLayer constructor(
      */
     get() = getPropertyValue("slot")
 
+  @OptIn(MapboxExperimental::class)
   override fun addPersistentLayer(
     delegate: MapboxStyleManager,
     position: LayerPosition?
   ): Expected<String, None> {
-    val customLayer = delegate.addPersistentStyleCustomLayer(layerId, host, position)
+    val customLayer = if (vulkanHost != null) {
+      delegate.addPersistentStyleCustomLayer(layerId, vulkanHost, position)
+    } else {
+      delegate.addPersistentStyleCustomLayer(layerId, checkNotNull(host), position)
+    }
     delegate.setStyleLayerProperties(layerId, getCachedLayerProperties())
     return customLayer
   }
 
+  @OptIn(MapboxExperimental::class)
   override fun addLayer(
     delegate: MapboxStyleManager,
     propertiesValue: Value,
     position: LayerPosition?
   ): Expected<String, None> {
-    val customLayer = delegate.addStyleCustomLayer(layerId, host, position)
+    val customLayer = if (vulkanHost != null) {
+      delegate.addStyleCustomLayer(layerId, vulkanHost, position)
+    } else {
+      delegate.addStyleCustomLayer(layerId, checkNotNull(host), position)
+    }
     delegate.setStyleLayerProperties(layerId, propertiesValue)
     return customLayer
   }
@@ -320,6 +359,23 @@ interface CustomLayerDsl {
 fun customLayer(
   layerId: String,
   host: CustomLayerHost,
+  block: (CustomLayerDsl.() -> Unit)? = null
+): CustomLayer {
+  return if (block != null) {
+    CustomLayer(layerId, host).apply(block)
+  } else {
+    CustomLayer(layerId, host)
+  }
+}
+
+/**
+ * DSL function for creating a Vulkan [CustomLayer].
+ */
+@MapboxExperimental
+@JvmOverloads
+fun customLayer(
+  layerId: String,
+  host: CustomLayerVulkanHost,
   block: (CustomLayerDsl.() -> Unit)? = null
 ): CustomLayer {
   return if (block != null) {

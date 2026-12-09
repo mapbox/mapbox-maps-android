@@ -48,9 +48,9 @@ class LayerExtTest {
   fun prepareTest() {
     every { style.isStyleLayerPersistent(any()) } returns booleanExpected
     every { style.addPersistentStyleLayer(any(), any()) } returns ExpectedFactory.createNone()
-    every { style.addPersistentStyleCustomLayer(any(), any(), any()) } returns ExpectedFactory.createNone()
+    every { style.addPersistentStyleCustomLayer(any(), any<CustomLayerHost>(), any()) } returns ExpectedFactory.createNone()
     every { style.addStyleLayer(any(), any()) } returns expected
-    every { style.addStyleCustomLayer(any(), any(), any()) } returns expected
+    every { style.addStyleCustomLayer(any(), any<CustomLayerHost>(), any()) } returns expected
     every { style.setStyleLayerProperties(any(), any()) } returns expected
     every { expected.error } returns null
 

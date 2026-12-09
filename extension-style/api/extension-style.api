@@ -1081,6 +1081,7 @@ public final class com/mapbox/maps/extension/style/image/NinePatchUtils {
 public final class com/mapbox/maps/extension/style/layers/CustomLayer : com/mapbox/maps/extension/style/layers/Layer, com/mapbox/maps/extension/style/layers/CustomLayerDsl {
 	public static final field Companion Lcom/mapbox/maps/extension/style/layers/CustomLayer$Companion;
 	public fun <init> (Ljava/lang/String;Lcom/mapbox/maps/CustomLayerHost;)V
+	public fun <init> (Ljava/lang/String;Lcom/mapbox/maps/CustomLayerVulkanHost;)V
 	public fun getLayerId ()Ljava/lang/String;
 	public fun getMaxZoom ()Ljava/lang/Double;
 	public fun getMinZoom ()Ljava/lang/Double;
@@ -1116,7 +1117,10 @@ public abstract interface class com/mapbox/maps/extension/style/layers/CustomLay
 public final class com/mapbox/maps/extension/style/layers/CustomLayerKt {
 	public static final fun customLayer (Ljava/lang/String;Lcom/mapbox/maps/CustomLayerHost;)Lcom/mapbox/maps/extension/style/layers/CustomLayer;
 	public static final fun customLayer (Ljava/lang/String;Lcom/mapbox/maps/CustomLayerHost;Lkotlin/jvm/functions/Function1;)Lcom/mapbox/maps/extension/style/layers/CustomLayer;
+	public static final fun customLayer (Ljava/lang/String;Lcom/mapbox/maps/CustomLayerVulkanHost;)Lcom/mapbox/maps/extension/style/layers/CustomLayer;
+	public static final fun customLayer (Ljava/lang/String;Lcom/mapbox/maps/CustomLayerVulkanHost;Lkotlin/jvm/functions/Function1;)Lcom/mapbox/maps/extension/style/layers/CustomLayer;
 	public static synthetic fun customLayer$default (Ljava/lang/String;Lcom/mapbox/maps/CustomLayerHost;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/mapbox/maps/extension/style/layers/CustomLayer;
+	public static synthetic fun customLayer$default (Ljava/lang/String;Lcom/mapbox/maps/CustomLayerVulkanHost;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/mapbox/maps/extension/style/layers/CustomLayer;
 }
 
 public abstract class com/mapbox/maps/extension/style/layers/Layer : com/mapbox/maps/extension/style/StyleContract$StyleLayerExtension {

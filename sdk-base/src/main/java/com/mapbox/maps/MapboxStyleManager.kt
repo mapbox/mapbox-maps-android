@@ -441,6 +441,9 @@ open class MapboxStyleManager @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
    *
    * Runtime style layers are valid until they are either removed or a new style is loaded.
    *
+   * Supported on both OpenGL ES (`android-core`, via [CustomLayerHost]) and Vulkan
+   * (`android-core-vulkan`, via [CustomLayerVulkanHost]) rendering backends.
+   *
    * @param layerId A style layer identifier.
    * @param layerHost The [CustomLayerHost].
    * @param layerPosition If not empty, the new layer will be positioned according to [LayerPosition] parameters.
@@ -452,6 +455,32 @@ open class MapboxStyleManager @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
   open fun addStyleCustomLayer(
     layerId: String,
     layerHost: CustomLayerHost,
+    layerPosition: LayerPosition?
+  ): Expected<String, None> {
+    threadChecker.throwIfNotMainThread()
+    return styleManager.addStyleCustomLayer(layerId, layerHost, layerPosition)
+  }
+
+  /**
+   * Adds a new Vulkan [style custom layer](https://docs.mapbox.com/mapbox-gl-js/style-spec/#layers).
+   *
+   * Because Android has no Java/Kotlin Vulkan API, the [CustomLayerVulkanHost] implementation must
+   * forward the borrowed Vulkan handles from the callbacks into native code via JNI.
+   *
+   * Runtime style layers are valid until they are either removed or a new style is loaded.
+   *
+   * @param layerId A style layer identifier.
+   * @param layerHost The [CustomLayerVulkanHost].
+   * @param layerPosition If not empty, the new layer will be positioned according to [LayerPosition] parameters.
+   *
+   * @return A string describing an error if the operation was not successful, or empty otherwise.
+   */
+  @com.mapbox.annotation.MapboxExperimental
+  @CallSuper
+  @MainThread
+  open fun addStyleCustomLayer(
+    layerId: String,
+    layerHost: CustomLayerVulkanHost,
     layerPosition: LayerPosition?
   ): Expected<String, None> {
     threadChecker.throwIfNotMainThread()
@@ -508,6 +537,36 @@ open class MapboxStyleManager @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
   open fun addPersistentStyleCustomLayer(
     layerId: String,
     layerHost: CustomLayerHost,
+    layerPosition: LayerPosition?
+  ): Expected<String, None> {
+    threadChecker.throwIfNotMainThread()
+    return styleManager.addPersistentStyleCustomLayer(layerId, layerHost, layerPosition)
+  }
+
+  /**
+   * Adds a new persistent Vulkan [style custom layer](https://docs.mapbox.com/mapbox-gl-js/style-spec/#layers).
+   *
+   * Whenever a new style is being parsed and currently used style has persistent layers,
+   * an engine will try to do following:
+   *   - keep the persistent layer at its relative position
+   *   - keep the source used by a persistent layer
+   *   - keep images added through [addStyleImage] method
+   *
+   * In cases when a new style has the same layer, source or image resource, style's resources would be
+   * used instead and [MapLoadingError] event will be emitted.
+   *
+   * @param layerId A style layer identifier.
+   * @param layerHost The [CustomLayerVulkanHost].
+   * @param layerPosition If not empty, the new layer will be positioned according to [LayerPosition] parameters.
+   *
+   * @return A string describing an error if the operation was not successful, or empty otherwise.
+   */
+  @com.mapbox.annotation.MapboxExperimental
+  @CallSuper
+  @MainThread
+  open fun addPersistentStyleCustomLayer(
+    layerId: String,
+    layerHost: CustomLayerVulkanHost,
     layerPosition: LayerPosition?
   ): Expected<String, None> {
     threadChecker.throwIfNotMainThread()

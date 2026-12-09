@@ -348,6 +348,15 @@ internal class NativeMapImpl(
     return map.addStyleCustomLayer(layerId, layerHost, layerPosition)
   }
 
+  @com.mapbox.annotation.MapboxExperimental
+  fun addStyleCustomLayer(
+    layerId: String,
+    layerHost: CustomLayerVulkanHost,
+    layerPosition: LayerPosition?
+  ): Expected<String, None> {
+    return map.addStyleCustomLayer(layerId, layerHost, layerPosition)
+  }
+
   fun addPersistentStyleLayer(
     properties: Value,
     layerPosition: LayerPosition?
@@ -358,6 +367,15 @@ internal class NativeMapImpl(
   fun addPersistentStyleCustomLayer(
     layerId: String,
     layerHost: CustomLayerHost,
+    layerPosition: LayerPosition?
+  ): Expected<String, None> {
+    return map.addPersistentStyleCustomLayer(layerId, layerHost, layerPosition)
+  }
+
+  @com.mapbox.annotation.MapboxExperimental
+  fun addPersistentStyleCustomLayer(
+    layerId: String,
+    layerHost: CustomLayerVulkanHost,
     layerPosition: LayerPosition?
   ): Expected<String, None> {
     return map.addPersistentStyleCustomLayer(layerId, layerHost, layerPosition)

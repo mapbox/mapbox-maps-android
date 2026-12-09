@@ -4,24 +4,37 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
+import com.mapbox.annotation.MapboxExperimental
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.MapboxMap
 import com.mapbox.maps.Style
+import com.mapbox.maps.extension.style.layers.CustomLayer
 import com.mapbox.maps.extension.style.layers.addLayer
 import com.mapbox.maps.extension.style.layers.customLayer
 import com.mapbox.maps.extension.style.layers.properties.generated.ProjectionName
 import com.mapbox.maps.extension.style.projection.generated.projection
 import com.mapbox.maps.extension.style.style
+import com.mapbox.maps.testapp.BuildConfig
 import com.mapbox.maps.testapp.R
 import com.mapbox.maps.testapp.databinding.ActivityCustomLayerBinding
 
 /**
- * Test activity showcasing the Custom Layer API
+ * Test activity showcasing the Custom Layer API on both OpenGL ES and Vulkan backends.
  */
 class TriangleCustomLayerActivity : AppCompatActivity() {
   private lateinit var mapboxMap: MapboxMap
   private lateinit var binding: ActivityCustomLayerBinding
+
+  private val isVulkanBackend: Boolean = BuildConfig.VULKAN_ENABLED
+
+  @OptIn(MapboxExperimental::class)
+  private fun createCustomLayer(): CustomLayer =
+    if (isVulkanBackend) {
+      customLayer(CUSTOM_LAYER_ID, VulkanTriangleCustomLayer()) { slot("middle") }
+    } else {
+      customLayer(CUSTOM_LAYER_ID, TriangleCustomLayer()) { slot("middle") }
+    }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -30,10 +43,7 @@ class TriangleCustomLayerActivity : AppCompatActivity() {
     mapboxMap = binding.mapView.mapboxMap
     mapboxMap.loadStyle(
       style(Style.STANDARD) {
-        +customLayer(
-          layerId = CUSTOM_LAYER_ID,
-          host = TriangleCustomLayer()
-        ).slot("middle")
+        +createCustomLayer()
         // triangle is floating when using default ProjectionName.GLOBE
         +projection(ProjectionName.MERCATOR)
       }
@@ -44,11 +54,7 @@ class TriangleCustomLayerActivity : AppCompatActivity() {
   }
 
   private fun addCustomLayer(style: Style) {
-    style.addLayer(
-      customLayer(CUSTOM_LAYER_ID, TriangleCustomLayer()) {
-        slot("middle")
-      }
-    )
+    style.addLayer(createCustomLayer())
     binding.fab.setImageResource(R.drawable.ic_layers_clear)
   }
 

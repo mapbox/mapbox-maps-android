@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
+import com.mapbox.annotation.MapboxExperimental
 import com.mapbox.geojson.Point
 import com.mapbox.maps.MapboxMap
 import com.mapbox.maps.Style
@@ -12,15 +13,26 @@ import com.mapbox.maps.extension.style.layers.CustomLayer
 import com.mapbox.maps.extension.style.layers.addLayer
 import com.mapbox.maps.extension.style.layers.customLayer
 import com.mapbox.maps.extension.style.style
+import com.mapbox.maps.testapp.BuildConfig
 import com.mapbox.maps.testapp.R
 import com.mapbox.maps.testapp.databinding.ActivityCustomLayerBinding
 
 /**
- * Test activity showcasing the Custom Layer API
+ * Test activity showcasing the Custom Layer API on both OpenGL ES and Vulkan backends.
  */
 class CustomLayerActivity : AppCompatActivity() {
   private lateinit var mapboxMap: MapboxMap
   private lateinit var binding: ActivityCustomLayerBinding
+
+  private val isVulkanBackend: Boolean = BuildConfig.VULKAN_ENABLED
+
+  @OptIn(MapboxExperimental::class)
+  private fun createCustomLayer(slot: String): CustomLayer =
+    if (isVulkanBackend) {
+      customLayer(CUSTOM_LAYER_ID, VulkanExampleCustomLayer()) { slot(slot) }
+    } else {
+      customLayer(CUSTOM_LAYER_ID, OpenGLExampleCustomLayer()) { slot(slot) }
+    }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -29,10 +41,7 @@ class CustomLayerActivity : AppCompatActivity() {
     mapboxMap = binding.mapView.mapboxMap
     mapboxMap.loadStyle(
       style(Style.STANDARD) {
-        +customLayer(
-          layerId = CUSTOM_LAYER_ID,
-          host = ExampleCustomLayer()
-        ).slot("top")
+        +createCustomLayer("top")
       }
     ) {
       mapboxMap.setCamera(
@@ -59,9 +68,7 @@ class CustomLayerActivity : AppCompatActivity() {
         style.removeStyleLayer(CUSTOM_LAYER_ID)
         binding.fab.setImageResource(R.drawable.ic_layers)
       } else {
-        style.addLayer(
-          CustomLayer(CUSTOM_LAYER_ID, ExampleCustomLayer()).slot("bottom")
-        )
+        style.addLayer(createCustomLayer("bottom"))
         binding.fab.setImageResource(R.drawable.ic_layers_clear)
       }
     }
@@ -84,21 +91,29 @@ class CustomLayerActivity : AppCompatActivity() {
       }
 
       R.id.action_set_color_red -> {
-        ExampleCustomLayer.color = floatArrayOf(1.0f, 0.0f, 0.0f, 1.0f)
+        setLayerColor(floatArrayOf(1.0f, 0.0f, 0.0f, 1.0f))
         true
       }
 
       R.id.action_set_color_green -> {
-        ExampleCustomLayer.color = floatArrayOf(0.0f, 1.0f, 0.0f, 1.0f)
+        setLayerColor(floatArrayOf(0.0f, 1.0f, 0.0f, 1.0f))
         true
       }
 
       R.id.action_set_color_blue -> {
-        ExampleCustomLayer.color = floatArrayOf(0.0f, 0.0f, 1.0f, 1.0f)
+        setLayerColor(floatArrayOf(0.0f, 0.0f, 1.0f, 1.0f))
         true
       }
 
       else -> super.onOptionsItemSelected(item)
+    }
+  }
+
+  private fun setLayerColor(color: FloatArray) {
+    if (isVulkanBackend) {
+      VulkanExampleCustomLayer.color = color
+    } else {
+      OpenGLExampleCustomLayer.color = color
     }
   }
 

@@ -4,18 +4,22 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
+import com.mapbox.annotation.MapboxExperimental
 import com.mapbox.geojson.Point
-import com.mapbox.maps.*
+import com.mapbox.maps.MapboxMap
+import com.mapbox.maps.Style
 import com.mapbox.maps.dsl.cameraOptions
 import com.mapbox.maps.extension.style.layers.CustomLayer
 import com.mapbox.maps.extension.style.layers.addLayer
 import com.mapbox.maps.extension.style.layers.customLayer
 import com.mapbox.maps.extension.style.style
+import com.mapbox.maps.testapp.BuildConfig
 import com.mapbox.maps.testapp.R
 import com.mapbox.maps.testapp.databinding.ActivityCustomLayerBinding
 
 /**
- * Test activity showcasing the Custom Layer API where [CustomLayerHost] is implemented in C++.
+ * Test activity showcasing the Custom Layer API where the host is implemented in C++
+ * on both OpenGL ES and Vulkan backends.
  *
  * Additionally we make use of `slot` here initially placing custom layer in the "middle"
  * and placing it in the "bottom" when turning it on / off.
@@ -23,8 +27,20 @@ import com.mapbox.maps.testapp.databinding.ActivityCustomLayerBinding
 class NativeCustomLayerActivity : AppCompatActivity() {
 
   private lateinit var mapboxMap: MapboxMap
-  private val nativeCustomLayer = NativeExampleCustomLayer()
+  private val isVulkanBackend: Boolean = BuildConfig.VULKAN_ENABLED
+  private val nativeGlCustomLayer: NativeExampleCustomLayer? =
+    if (isVulkanBackend) null else NativeExampleCustomLayer()
+  private val nativeVulkanCustomLayer: NativeVulkanExampleCustomLayer? =
+    if (isVulkanBackend) NativeVulkanExampleCustomLayer() else null
   private lateinit var binding: ActivityCustomLayerBinding
+
+  @OptIn(MapboxExperimental::class)
+  private fun createCustomLayer(slot: String): CustomLayer =
+    if (isVulkanBackend) {
+      customLayer(CUSTOM_LAYER_ID, nativeVulkanCustomLayer!!) { slot(slot) }
+    } else {
+      customLayer(CUSTOM_LAYER_ID, nativeGlCustomLayer!!) { slot(slot) }
+    }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -33,12 +49,7 @@ class NativeCustomLayerActivity : AppCompatActivity() {
     mapboxMap = binding.mapView.mapboxMap
     mapboxMap.loadStyle(
       style(Style.STANDARD) {
-        +customLayer(
-          layerId = CUSTOM_LAYER_ID,
-          host = nativeCustomLayer
-        ) {
-          slot("middle")
-        }
+        +createCustomLayer("middle")
       }
     ) {
       mapboxMap.setCamera(
@@ -65,9 +76,7 @@ class NativeCustomLayerActivity : AppCompatActivity() {
         style.removeStyleLayer(CUSTOM_LAYER_ID)
         binding.fab.setImageResource(R.drawable.ic_layers)
       } else {
-        style.addLayer(
-          CustomLayer(CUSTOM_LAYER_ID, nativeCustomLayer).apply { slot("bottom") },
-        )
+        style.addLayer(createCustomLayer("bottom"))
         binding.fab.setImageResource(R.drawable.ic_layers_clear)
       }
     }
@@ -89,18 +98,26 @@ class NativeCustomLayerActivity : AppCompatActivity() {
         true
       }
       R.id.action_set_color_red -> {
-        nativeCustomLayer.setColor(1.0f, 0.0f, 0.0f, 1.0f)
+        setLayerColor(1.0f, 0.0f, 0.0f, 1.0f)
         true
       }
       R.id.action_set_color_green -> {
-        nativeCustomLayer.setColor(0.0f, 1.0f, 0.0f, 1.0f)
+        setLayerColor(0.0f, 1.0f, 0.0f, 1.0f)
         true
       }
       R.id.action_set_color_blue -> {
-        nativeCustomLayer.setColor(0.0f, 0.0f, 1.0f, 1.0f)
+        setLayerColor(0.0f, 0.0f, 1.0f, 1.0f)
         true
       }
       else -> super.onOptionsItemSelected(item)
+    }
+  }
+
+  private fun setLayerColor(red: Float, green: Float, blue: Float, alpha: Float) {
+    if (isVulkanBackend) {
+      nativeVulkanCustomLayer?.setColor(red, green, blue, alpha)
+    } else {
+      nativeGlCustomLayer?.setColor(red, green, blue, alpha)
     }
   }
 

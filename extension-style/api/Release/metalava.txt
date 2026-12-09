@@ -1121,6 +1121,7 @@ package com.mapbox.maps.extension.style.layers {
 
   @UiThread public final class CustomLayer extends com.mapbox.maps.extension.style.layers.Layer implements com.mapbox.maps.extension.style.layers.CustomLayerDsl {
     ctor public CustomLayer(String layerId, com.mapbox.maps.CustomLayerHost host);
+    ctor @com.mapbox.annotation.MapboxExperimental public CustomLayer(String layerId, com.mapbox.maps.CustomLayerVulkanHost host);
     method public String getLayerId();
     method public Double? getMaxZoom();
     method public Double? getMinZoom();
@@ -1161,6 +1162,8 @@ package com.mapbox.maps.extension.style.layers {
   public final class CustomLayerKt {
     method public static com.mapbox.maps.extension.style.layers.CustomLayer customLayer(String layerId, com.mapbox.maps.CustomLayerHost host, kotlin.jvm.functions.Function1<? super com.mapbox.maps.extension.style.layers.CustomLayerDsl,kotlin.Unit>? block = null);
     method public static com.mapbox.maps.extension.style.layers.CustomLayer customLayer(String layerId, com.mapbox.maps.CustomLayerHost host);
+    method @com.mapbox.annotation.MapboxExperimental public static com.mapbox.maps.extension.style.layers.CustomLayer customLayer(String layerId, com.mapbox.maps.CustomLayerVulkanHost host, kotlin.jvm.functions.Function1<? super com.mapbox.maps.extension.style.layers.CustomLayerDsl,kotlin.Unit>? block = null);
+    method @com.mapbox.annotation.MapboxExperimental public static com.mapbox.maps.extension.style.layers.CustomLayer customLayer(String layerId, com.mapbox.maps.CustomLayerVulkanHost host);
   }
 
   public abstract class Layer implements com.mapbox.maps.extension.style.StyleContract.StyleLayerExtension {

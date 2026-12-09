@@ -10,7 +10,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
 
-class ExampleCustomLayer : CustomLayerHost {
+class OpenGLExampleCustomLayer : CustomLayerHost {
   private var program = 0
   private var positionHandle = 0
   private var colorHandle = 0
@@ -133,7 +133,7 @@ class ExampleCustomLayer : CustomLayerHost {
   }
 
   companion object {
-    private const val TAG = "ExampleCustomLayer"
+    private const val TAG = "OpenGLExampleCustomLayer"
 
     // number of coordinates per vertex in this array
     private const val COORDS_PER_VERTEX = 2

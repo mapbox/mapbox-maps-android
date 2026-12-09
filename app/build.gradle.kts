@@ -32,9 +32,11 @@ android {
     }
   }
   defaultConfig {
-    // vulkanEnabled=true resolves android-core-vulkan, whose minSdk is 31 --
-    // must match or the debug APK fails manifest merging.
-    val vulkanEnabled = (project.findProperty("vulkanEnabled") as String?)?.toBoolean() == true
+    // vulkanEnabled=true (or MAPBOX_SDK_ANDROID_PRESET=vulkan) resolves android-core-vulkan,
+    // whose minSdk is 31 -- must match or the debug APK fails manifest merging.
+    val vulkanEnabled = (project.findProperty("vulkanEnabled") as String?)?.toBoolean() == true ||
+      project.findProperty("MAPBOX_SDK_ANDROID_PRESET")?.toString() == "vulkan"
+    buildConfigField("boolean", "VULKAN_ENABLED", vulkanEnabled.toString())
     minSdk = if (vulkanEnabled) {
       libs.versions.exampleVulkanMinSdkVersion.get().toInt()
     } else {

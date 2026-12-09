@@ -940,8 +940,8 @@ class Style internal constructor(
    *
    * Runtime style layers are valid until they are either removed or a new style is loaded.
    *
-   * Note: Custom layers are only valid on OpenGL rendering backend. Attempting to add a custom layer on Metal
-   * rendering backend results in undefined behavior.
+   * Supported on both OpenGL ES (`android-core`, via [CustomLayerHost]) and Vulkan
+   * (`android-core-vulkan`, via [CustomLayerVulkanHost]) rendering backends.
    *
    * @param layerId Style layer id.
    * @param layerHost Style custom layer host.
@@ -953,6 +953,28 @@ class Style internal constructor(
   override fun addStyleCustomLayer(
     layerId: String,
     layerHost: CustomLayerHost,
+    layerPosition: LayerPosition?
+  ): Expected<String, None> {
+    checkNativeStyle("addStyleCustomLayer")
+    return super.addStyleCustomLayer(layerId, layerHost, layerPosition)
+  }
+
+  /**
+   * Adds a new Vulkan [style custom layer](https://docs.mapbox.com/style-spec/reference/layers/).
+   *
+   * Runtime style layers are valid until they are either removed or a new style is loaded.
+   *
+   * @param layerId Style layer id.
+   * @param layerHost Style custom Vulkan layer host.
+   * @param layerPosition The position of the layer
+   *
+   * @return A string describing an error if the operation was not successful, or empty otherwise.
+   */
+  @com.mapbox.annotation.MapboxExperimental
+  @MainThread
+  override fun addStyleCustomLayer(
+    layerId: String,
+    layerHost: CustomLayerVulkanHost,
     layerPosition: LayerPosition?
   ): Expected<String, None> {
     checkNativeStyle("addStyleCustomLayer")
@@ -1007,6 +1029,35 @@ class Style internal constructor(
   override fun addPersistentStyleCustomLayer(
     layerId: String,
     layerHost: CustomLayerHost,
+    layerPosition: LayerPosition?
+  ): Expected<String, None> {
+    checkNativeStyle("addPersistentStyleCustomLayer")
+    return super.addPersistentStyleCustomLayer(layerId, layerHost, layerPosition)
+  }
+
+  /**
+   * Adds a new persistent Vulkan [style custom layer](https://docs.mapbox.com/style-spec/reference/layers/).
+   *
+   * Whenever a new style is being parsed and currently used style has persistent layers,
+   * an engine will try to do following:
+   *   - keep the persistent layer at its relative position
+   *   - keep the source used by a persistent layer
+   *   - keep images added through `addStyleImage` method
+   *
+   * In cases when a new style has the same layer, source or image resource, style's resources would be
+   * used instead and `MapLoadingError` event will be emitted.
+   *
+   * @param layerId A style layer identifier.
+   * @param layerHost The custom Vulkan layer host.
+   * @param layerPosition If not empty, the new layer will be positioned according to `layer position` parameters.
+   *
+   * @return A string describing an error if the operation was not successful, or empty otherwise.
+   */
+  @com.mapbox.annotation.MapboxExperimental
+  @MainThread
+  override fun addPersistentStyleCustomLayer(
+    layerId: String,
+    layerHost: CustomLayerVulkanHost,
     layerPosition: LayerPosition?
   ): Expected<String, None> {
     checkNativeStyle("addPersistentStyleCustomLayer")
