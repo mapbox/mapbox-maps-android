@@ -85,6 +85,15 @@ class PointAnnotationClusterActivity : AppCompatActivity(), CoroutineScope {
             annotationPlugin.createPointAnnotationManager(annotationConfig).apply {
               // Set the icon image for this point annotation manager, so it will be applied to all annotations
               iconImage = ICON_FIRE_STATION
+
+              // Annotations in this manager are only shown inside a zoom range: they are hidden
+              // below `minZoom` and at or above `maxZoom`.
+              // The range also applies to the cluster bubbles and their count labels. This is the
+              // layer zoom range, not `AnnotationSourceOptions.maxZoom`, which limits the tile
+              // zoom of the source.
+              minZoom = MANAGER_MIN_ZOOM
+              maxZoom = MANAGER_MAX_ZOOM
+
               addClickListener(
                 OnPointAnnotationClickListener {
                   Toast.makeText(
@@ -178,6 +187,12 @@ class PointAnnotationClusterActivity : AppCompatActivity(), CoroutineScope {
     private const val ICON_FIRE_STATION = "fire-station"
     private const val LONGITUDE = -77.00897
     private const val LATITUDE = 38.87031
+
+    /** Annotations are hidden below this zoom level. */
+    private const val MANAGER_MIN_ZOOM = 8.0
+
+    /** Annotations are hidden at and above this zoom level. */
+    private const val MANAGER_MAX_ZOOM = 16.0
     private const val POINTS_URL =
       "https://opendata.arcgis.com/datasets/01d0ff375695466d93d1fa2a976e2bdd_5.geojson"
   }

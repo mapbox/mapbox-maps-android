@@ -6,6 +6,9 @@ Mapbox welcomes participation and contributions from everyone.
 
 # main
 
+## Bug fixes 🐞
+* Fix the `minZoom`, `maxZoom` and `slot` setters on annotation managers not being applied to cluster layers. Previously a clustered annotation manager kept drawing cluster bubbles and their count labels outside the configured zoom range, and left them in the previous slot after `slot` was changed.
+
 # 11.37.0-rc.2 December 08, 2026
 ## Dependencies
 * Update gl-native to [v11.37.0-rc.2](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.0-rc.2), common to [v24.37.0-rc.2](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.0-rc.2).

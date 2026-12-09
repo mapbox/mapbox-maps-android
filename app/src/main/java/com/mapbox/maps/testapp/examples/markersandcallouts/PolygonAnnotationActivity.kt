@@ -51,6 +51,11 @@ class PolygonAnnotationActivity : AppCompatActivity() {
     binding.mapView.mapboxMap.loadStyle(nextStyle) {
       annotationPlugin = binding.mapView.annotations
       polygonAnnotationManager = annotationPlugin.createPolygonAnnotationManager().apply {
+        // Annotations in this manager are only shown inside a zoom range: they are hidden
+        // below `minZoom` and at or above `maxZoom`.
+        minZoom = MANAGER_MIN_ZOOM
+        maxZoom = MANAGER_MAX_ZOOM
+
         addClickListener(
           OnPolygonAnnotationClickListener {
             Toast.makeText(this@PolygonAnnotationActivity, "click ${it.id}", Toast.LENGTH_SHORT)
@@ -134,5 +139,11 @@ class PolygonAnnotationActivity : AppCompatActivity() {
       center(Point.fromLngLat(-88.90136, 25.04579))
       zoom(5.0)
     }
+
+    /** Annotations are hidden below this zoom level. */
+    private const val MANAGER_MIN_ZOOM = 3.0
+
+    /** Annotations are hidden at and above this zoom level. */
+    private const val MANAGER_MAX_ZOOM = 11.0
   }
 }

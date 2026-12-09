@@ -56,6 +56,11 @@ class CircleAnnotationActivity : AppCompatActivity() {
       circleColorInt = Color.YELLOW
       circleRadius = 8.0
 
+      // Annotations in this manager are only shown inside a zoom range: they are hidden
+      // below `minZoom` and at or above `maxZoom`.
+      minZoom = MANAGER_MIN_ZOOM
+      maxZoom = MANAGER_MAX_ZOOM
+
       addClickListener(
         OnCircleAnnotationClickListener {
           Toast.makeText(this@CircleAnnotationActivity, "click: ${it.id}", Toast.LENGTH_SHORT)
@@ -155,5 +160,11 @@ class CircleAnnotationActivity : AppCompatActivity() {
   companion object {
     private const val CIRCLE_LONGITUDE = 0.381457
     private const val CIRCLE_LATITUDE = 6.687337
+
+    /** Annotations are hidden below this zoom level. */
+    private const val MANAGER_MIN_ZOOM = 1.0
+
+    /** Annotations are hidden at and above this zoom level. */
+    private const val MANAGER_MAX_ZOOM = 9.0
   }
 }

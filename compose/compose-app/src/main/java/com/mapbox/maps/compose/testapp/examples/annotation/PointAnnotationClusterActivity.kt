@@ -99,6 +99,14 @@ public class PointAnnotationClusterActivity : ComponentActivity() {
               iconImage = marker
               interactionsState.isDraggable = true
 
+              // Annotations in this group are only shown inside a zoom range: they are hidden
+              // below `minZoom` and at or above `maxZoom`.
+              // The range also applies to the cluster bubbles and their count labels. This is the
+              // layer zoom range, not `AnnotationSourceOptions.maxZoom`, which limits the tile
+              // zoom of the source.
+              minZoom = GROUP_MIN_ZOOM
+              maxZoom = GROUP_MAX_ZOOM
+
               interactionsState.onClicked {
                 Toast.makeText(
                   this@PointAnnotationClusterActivity,
@@ -179,6 +187,12 @@ public class PointAnnotationClusterActivity : ComponentActivity() {
     const val TAG = "PointAnnotationCluster"
     const val ZOOM: Double = 10.0
     const val AMOUNT = 10000
+
+    /** The group is hidden below this zoom level. The camera starts at [ZOOM]. */
+    const val GROUP_MIN_ZOOM: Double = 8.0
+
+    /** The group is hidden at and above this zoom level. */
+    const val GROUP_MAX_ZOOM: Double = 16.0
     private const val POINTS_URL =
       "https://opendata.arcgis.com/datasets/01d0ff375695466d93d1fa2a976e2bdd_5.geojson"
   }

@@ -921,6 +921,19 @@ internal constructor(
       with(delegateProvider.mapStyleManagerDelegate) {
         setStyleLayerProperty(layer.layerId, propertyName, value)
         setStyleLayerProperty(dragLayer.layerId, propertyName, value)
+        if (propertyName in GROUP_WIDE_LAYER_PROPERTIES) {
+          // These properties describe the annotation group as a whole rather than the
+          // appearance of an individual annotation, so they must also reach the cluster
+          // layers. Without this, a clustered manager keeps drawing cluster bubbles and
+          // their count labels outside the configured zoom range, or leaves them behind in
+          // the previous slot. The cluster layers are the associated layers other than
+          // the annotation layer and the drag layer.
+          associatedLayers.forEach {
+            if (it != layer.layerId && it != dragLayer.layerId) {
+              setStyleLayerProperty(it, propertyName, value)
+            }
+          }
+        }
       }
     } catch (e: IllegalArgumentException) {
       throw IllegalArgumentException(
@@ -1056,6 +1069,13 @@ internal constructor(
      */
     private const val TAG = "AnnotationManagerImpl"
     private const val POINT_COUNT = "point_count"
+
+    /**
+     * Layer properties that describe the annotation group as a whole instead of the
+     * appearance of individual annotations, and therefore apply to every layer the manager
+     * owns — including its cluster layers.
+     */
+    private val GROUP_WIDE_LAYER_PROPERTIES = setOf("minzoom", "maxzoom", "slot")
 
     /** At most wait 2 seconds to prevent ANR */
     private const val QUERY_WAIT_TIME = 2L

@@ -141,6 +141,16 @@ public class CircleAnnotationActivity : ComponentActivity() {
               // Apply circle color to the whole CircleAnnotationGroup
               circleColor = groupColor
 
+              // Annotations in this group are only shown inside a zoom range: they are hidden
+              // below `minZoom` and at or above `maxZoom`.
+              // The range also applies to the cluster bubbles and their count labels. This is the
+              // layer zoom range, not `AnnotationSourceOptions.maxZoom`, which limits the tile
+              // zoom of the source.
+              // Contrast with the single CircleAnnotation above, which has no zoom range and
+              // stays visible at every zoom level.
+              minZoom = GROUP_MIN_ZOOM
+              maxZoom = GROUP_MAX_ZOOM
+
               interactionsState.isDraggable = true
               interactionsState.onClicked {
                 Toast.makeText(
@@ -205,6 +215,12 @@ public class CircleAnnotationActivity : ComponentActivity() {
   private companion object {
     const val ZOOM: Double = 10.0
     const val INTERVAL = 0.01
+
+    /** The group is hidden below this zoom level. The camera starts at [ZOOM]. */
+    const val GROUP_MIN_ZOOM: Double = 8.0
+
+    /** The group is hidden at and above this zoom level. */
+    const val GROUP_MAX_ZOOM: Double = 16.0
     val CLUSTER_POINTS: List<Point> by lazy {
       mutableListOf<Point>().apply {
         repeat(10) { x ->

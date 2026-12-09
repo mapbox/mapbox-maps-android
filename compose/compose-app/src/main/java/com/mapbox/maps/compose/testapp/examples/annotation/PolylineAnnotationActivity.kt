@@ -92,7 +92,14 @@ public class PolylineAnnotationActivity : ComponentActivity() {
               annotationConfig = AnnotationConfig(
                 PITCH_OUTLINE, LAYER_ID, SOURCE_ID
               )
-            )
+            ) {
+              // Annotations in this group are only shown inside a zoom range: they are hidden
+              // below `minZoom` and at or above `maxZoom`.
+              // Contrast with the single PolylineAnnotation above, which has no zoom range and
+              // stays visible at every zoom level.
+              minZoom = GROUP_MIN_ZOOM
+              maxZoom = GROUP_MAX_ZOOM
+            }
           }
         }
       }
@@ -108,5 +115,11 @@ public class PolylineAnnotationActivity : ComponentActivity() {
     private const val LAYER_ID = "line_layer"
     private const val SOURCE_ID = "line_source"
     private const val PITCH_OUTLINE = "pitch-outline"
+
+    /** The group is hidden below this zoom level. */
+    private const val GROUP_MIN_ZOOM = 1.0
+
+    /** The group is hidden at and above this zoom level. */
+    private const val GROUP_MAX_ZOOM = 9.0
   }
 }

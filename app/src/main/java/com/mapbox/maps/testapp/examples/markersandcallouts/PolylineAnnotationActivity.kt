@@ -66,6 +66,12 @@ class PolylineAnnotationActivity : AppCompatActivity() {
         it.getLayer(LAYER_ID)?.let { layer ->
           Toast.makeText(this@PolylineAnnotationActivity, layer.layerId, Toast.LENGTH_LONG).show()
         }
+
+        // Annotations in this manager are only shown inside a zoom range: they are hidden
+        // below `minZoom` and at or above `maxZoom`.
+        minZoom = MANAGER_MIN_ZOOM
+        maxZoom = MANAGER_MAX_ZOOM
+
         addClickListener(
           OnPolylineAnnotationClickListener {
             Toast.makeText(this@PolylineAnnotationActivity, "click ${it.id}", Toast.LENGTH_SHORT)
@@ -154,5 +160,11 @@ class PolylineAnnotationActivity : AppCompatActivity() {
     private const val LAYER_ID = "line_layer"
     private const val SOURCE_ID = "line_source"
     private const val PITCH_OUTLINE = "pitch-outline"
+
+    /** Annotations are hidden below this zoom level. */
+    private const val MANAGER_MIN_ZOOM = 2.0
+
+    /** Annotations are hidden at and above this zoom level. */
+    private const val MANAGER_MAX_ZOOM = 10.0
   }
 }

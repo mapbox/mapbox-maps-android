@@ -98,6 +98,11 @@ class PointAnnotationActivity : AppCompatActivity() {
       pointAnnotationManager = annotationPlugin.createPointAnnotationManager().apply {
         textFont = listOf("Arial Unicode MS Bold", "Open Sans Regular")
 
+        // Annotations in this manager are only shown inside a zoom range: they are hidden
+        // below `minZoom` and at or above `maxZoom`.
+        minZoom = MANAGER_MIN_ZOOM
+        maxZoom = MANAGER_MAX_ZOOM
+
         addDragListener(object : OnPointAnnotationDragListener {
           override fun onAnnotationDragStarted(annotation: Annotation<*>) {}
 
@@ -356,5 +361,11 @@ class PointAnnotationActivity : AppCompatActivity() {
     private const val AIRPORT_LATITUDE = 6.687337
     private const val NEARBY_LONGITUDE = 0.367099
     private const val NEARBY_LATITUDE = 6.526384
+
+    /** Annotations are hidden below this zoom level. */
+    private const val MANAGER_MIN_ZOOM = 8.0
+
+    /** Annotations are hidden at and above this zoom level. */
+    private const val MANAGER_MAX_ZOOM = 16.0
   }
 }
