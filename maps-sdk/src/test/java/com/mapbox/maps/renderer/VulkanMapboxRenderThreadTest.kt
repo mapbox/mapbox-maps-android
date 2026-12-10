@@ -1,14 +1,19 @@
 package com.mapbox.maps.renderer
 
+import android.graphics.Bitmap
 import android.util.Log
 import android.view.Surface
+import com.mapbox.bindgen.DataRef
+import com.mapbox.bindgen.Expected
 import com.mapbox.bindgen.ExpectedFactory
 import com.mapbox.common.SettingsService
 import com.mapbox.common.SettingsServiceFactory
 import com.mapbox.common.mapboxThreadProvider
 import com.mapbox.maps.IVulkanManager
+import com.mapbox.maps.Image
 import com.mapbox.maps.MapboxThreadProviderTestRule
 import com.mapbox.maps.NativeMapImpl
+import com.mapbox.maps.VulkanSnapshotCallback
 import com.mapbox.maps.logI
 import com.mapbox.maps.logW
 import com.mapbox.maps.shadows.ShadowLogThrottler
@@ -24,7 +29,11 @@ import io.mockk.unmockkStatic
 import io.mockk.verify
 import io.mockk.verifyOrder
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -32,9 +41,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.LooperMode
 import org.robolectric.shadows.ShadowLog
+import java.nio.ByteBuffer
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.locks.ReentrantLock
 
 @RunWith(RobolectricTestRunner::class)
@@ -47,6 +60,7 @@ import java.util.concurrent.locks.ReentrantLock
   ]
 )
 @LooperMode(LooperMode.Mode.PAUSED)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class VulkanMapboxRenderThreadTest {
 
   @get:Rule
@@ -60,12 +74,16 @@ class VulkanMapboxRenderThreadTest {
   private lateinit var fpsManager: FpsManager
   private lateinit var surface: Surface
 
-  private fun initRenderThread() {
+  private fun initRenderThread(useRealRenderer: Boolean = false) {
     mockkStatic(SettingsServiceFactory::class)
     every { SettingsServiceFactory.getInstance(any()) } returns mockk<SettingsService> {
       every { get(any(), any()) } answers { ExpectedFactory.createValue(secondArg()) }
     }
-    mapboxRenderer = mockk(relaxUnitFun = true)
+    mapboxRenderer = if (useRealRenderer) {
+      MapboxSurfaceRenderer(renderThread = mockk(relaxUnitFun = true))
+    } else {
+      mockk(relaxUnitFun = true)
+    }
     vulkanManager = mockk(relaxUnitFun = true)
     nativeMap = mockk(relaxUnitFun = true)
 
@@ -87,6 +105,11 @@ class VulkanMapboxRenderThreadTest {
       mapboxThread = mapboxThreadProvider.getOrCreate(),
     )
     renderHandlerThread.start(renderThread.handlerCallback)
+    if (useRealRenderer) {
+      mapboxRenderer.renderThread = renderThread
+      mapboxRenderer.map = nativeMap
+      every { nativeMap.getVulkanManager() } returns vulkanManager
+    }
 
     mockkStatic("com.mapbox.maps.MapboxLogger")
     ShadowLog.stream = System.out
@@ -400,5 +423,226 @@ class VulkanMapboxRenderThreadTest {
       vulkanManager.removeWidget(1L)
       vulkanManager.render(any())
     }
+  }
+
+  // ---- Vulkan snapshot dispatch (real MapboxRenderer + real render thread, mocked IVulkanManager) ----
+
+  private val callLog = mutableListOf<String>()
+
+  // 2x2 RGBA, rows top-down: red, green / blue, white; alpha 255
+  private val rgbaPayloadBytes = byteArrayOf(
+    -1, 0, 0, -1, 0, -1, 0, -1,
+    0, 0, -1, -1, -1, -1, -1, -1,
+  )
+
+  private fun rgbaPayload(): Image {
+    val buffer = ByteBuffer.allocateDirect(rgbaPayloadBytes.size).apply { put(rgbaPayloadBytes); rewind() }
+    return Image(2, 2, DataRef(buffer))
+  }
+
+  private val pendingSnapshotCallbacks = mutableListOf<VulkanSnapshotCallback>()
+
+  /**
+   * Mocks the native manager: a request is rejected with [requestError] if set, otherwise it is
+   * completed with [result] after the next frame, as the native manager does after `render()`.
+   */
+  private fun setupSnapshotRenderer(
+    requestError: String? = null,
+    result: Expected<String, Image> = ExpectedFactory.createValue(rgbaPayload()),
+  ) {
+    initRenderThread(useRealRenderer = true)
+    callLog.clear()
+    pendingSnapshotCallbacks.clear()
+    every { vulkanManager.render(any()) } answers {
+      callLog.add("frame")
+      val callbacks = pendingSnapshotCallbacks.toList()
+      pendingSnapshotCallbacks.clear()
+      callbacks.forEach {
+        callLog.add("callback")
+        it.run(result)
+      }
+    }
+    every { vulkanManager.snapshot(any()) } answers {
+      callLog.add("snapshot")
+      val callback = firstArg<VulkanSnapshotCallback>()
+      if (requestError != null) {
+        callback.run(ExpectedFactory.createError(requestError))
+      } else {
+        pendingSnapshotCallbacks.add(callback)
+      }
+    }
+    provideValidSurface()
+    mapboxRenderer.readyForSnapshot.set(true)
+  }
+
+  private fun assertRgbaPayloadBitmap(bitmap: Bitmap?) {
+    assertNotNull(bitmap)
+    assertEquals(2, bitmap!!.width)
+    assertEquals(2, bitmap.height)
+    // Bytes, not getPixel(): how Robolectric's native Bitmap decodes ARGB_8888 memory can differ per host OS.
+    val bytes = ByteBuffer.allocate(bitmap.byteCount).also { bitmap.copyPixelsToBuffer(it) }.array()
+    assertArrayEquals(rgbaPayloadBytes, bytes)
+  }
+
+  private fun takeAsyncSnapshot(): Pair<AtomicReference<Bitmap?>, AtomicBoolean> {
+    val result = AtomicReference<Bitmap?>(null)
+    val called = AtomicBoolean(false)
+    mapboxRenderer.snapshot {
+      result.set(it)
+      called.set(true)
+    }
+    idleHandler(200)
+    return result to called
+  }
+
+  /** Runs the blocking snapshot() on its own thread; the paused render looper is idled from here. */
+  private fun startSyncSnapshot(result: AtomicReference<Bitmap?>): Thread =
+    Thread { result.set(mapboxRenderer.snapshot()) }.apply { start() }
+
+  private fun idleUntilFinished(thread: Thread) {
+    repeat(100) {
+      thread.join(20)
+      if (!thread.isAlive) return
+      idleHandler(50)
+    }
+    thread.join()
+  }
+
+  @Test
+  fun vulkanSnapshotListenerGetsBitmapFromRenderedFrame() {
+    setupSnapshotRenderer()
+
+    val (result, called) = takeAsyncSnapshot()
+
+    assertTrue(called.get())
+    assertRgbaPayloadBitmap(result.get())
+    assertNull(mapboxRenderer.pixelReader)
+    // the request is made between frames and completed right after the next frame was drawn
+    assertEquals(listOf("snapshot", "frame", "callback"), callLog.takeLast(3))
+  }
+
+  @Test
+  fun vulkanSnapshotListenerGetsNullWhenPrepareFails() {
+    setupSnapshotRenderer(requestError = "not supported")
+
+    val (result, called) = takeAsyncSnapshot()
+
+    assertTrue(called.get())
+    assertNull(result.get())
+    assertFalse(callLog.contains("callback"))
+  }
+
+  @Test
+  fun vulkanSnapshotListenerGetsNullWhenReadReturnsNothing() {
+    setupSnapshotRenderer(result = ExpectedFactory.createError("frame was not presented"))
+
+    val (result, called) = takeAsyncSnapshot()
+
+    assertTrue(called.get())
+    assertNull(result.get())
+  }
+
+  @Test
+  fun vulkanSnapshotListenerGetsNullAndNoFrameIsRequestedWhenTheRequestThrows() {
+    setupSnapshotRenderer()
+    every { vulkanManager.snapshot(any()) } throws RuntimeException("request failed")
+    idleHandler(200)
+    callLog.clear()
+
+    val (result, called) = takeAsyncSnapshot()
+
+    assertTrue(called.get())
+    assertNull(result.get())
+    assertFalse(callLog.contains("frame"))
+  }
+
+  @Test
+  fun vulkanSnapshotListenersRequestedBeforeTheSameFrameAllGetBitmaps() {
+    setupSnapshotRenderer()
+    val first = AtomicReference<Bitmap?>(null)
+    val second = AtomicReference<Bitmap?>(null)
+
+    mapboxRenderer.snapshot { first.set(it) }
+    mapboxRenderer.snapshot { second.set(it) }
+    idleHandler(200)
+
+    assertRgbaPayloadBitmap(first.get())
+    assertRgbaPayloadBitmap(second.get())
+  }
+
+  @Test
+  fun vulkanSnapshotListenerExceptionDoesNotReachTheNativeCallback() {
+    setupSnapshotRenderer()
+
+    mapboxRenderer.snapshot { throw RuntimeException("listener failed") }
+    idleHandler(200)
+
+    // the mocked native render() would have thrown if the exception had reached the callback caller
+    assertTrue(callLog.contains("callback"))
+  }
+
+  @Test
+  fun vulkanSnapshotListenerGetsNullWhenNotReady() {
+    setupSnapshotRenderer()
+    mapboxRenderer.readyForSnapshot.set(false)
+
+    val (result, called) = takeAsyncSnapshot()
+
+    assertTrue(called.get())
+    assertNull(result.get())
+    assertFalse(callLog.contains("snapshot"))
+  }
+
+  @Test
+  fun vulkanSyncSnapshotReturnsBitmapFromRenderedFrame() {
+    setupSnapshotRenderer()
+    val result = AtomicReference<Bitmap?>(null)
+
+    idleUntilFinished(startSyncSnapshot(result))
+
+    assertRgbaPayloadBitmap(result.get())
+    assertNull(mapboxRenderer.pixelReader)
+  }
+
+  @Test
+  fun vulkanSyncSnapshotReturnsNullWhenPrepareFails() {
+    setupSnapshotRenderer(requestError = "not supported")
+    val result = AtomicReference<Bitmap?>(null)
+
+    idleUntilFinished(startSyncSnapshot(result))
+
+    assertNull(result.get())
+  }
+
+  @Test
+  fun vulkanSyncSnapshotReturnsNullWhenReadReturnsNothing() {
+    setupSnapshotRenderer(result = ExpectedFactory.createError("frame was not presented"))
+    val result = AtomicReference<Bitmap?>(null)
+
+    idleUntilFinished(startSyncSnapshot(result))
+
+    assertNull(result.get())
+  }
+
+  @Test
+  fun vulkanSyncSnapshotTimesOutAfterOneSecondAndNextCallSucceeds() {
+    setupSnapshotRenderer()
+    val first = AtomicReference<Bitmap?>(null)
+    Shadows.shadowOf(renderHandlerThread.handler?.looper).pause()
+
+    // render looper is paused, so the read cannot complete within the 1s wait
+    val started = System.nanoTime()
+    val firstThread = startSyncSnapshot(first)
+    firstThread.join(5000)
+    val elapsedMs = (System.nanoTime() - started) / 1_000_000
+
+    assertFalse(firstThread.isAlive)
+    assertNull(first.get())
+    assertTrue("returned after ${elapsedMs}ms", elapsedMs in 900..4000)
+
+    val second = AtomicReference<Bitmap?>(null)
+    idleUntilFinished(startSyncSnapshot(second))
+
+    assertRgbaPayloadBitmap(second.get())
   }
 }

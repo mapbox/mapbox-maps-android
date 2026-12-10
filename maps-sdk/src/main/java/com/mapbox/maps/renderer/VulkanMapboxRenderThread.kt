@@ -3,9 +3,11 @@ package com.mapbox.maps.renderer
 import android.annotation.SuppressLint
 import android.view.Surface
 import androidx.annotation.VisibleForTesting
+import com.mapbox.bindgen.ExpectedFactory
 import com.mapbox.common.MapboxThread
 import com.mapbox.maps.IVulkanManager
 import com.mapbox.maps.RenderCallback
+import com.mapbox.maps.VulkanSnapshotCallback
 import com.mapbox.maps.logI
 import com.mapbox.maps.logW
 import java.util.concurrent.locks.Condition
@@ -194,6 +196,20 @@ internal class VulkanMapboxRenderThread : MapboxRenderThread {
       logI(TAG, "Applying cached resize($w, $h)")
       nativeVulkanManager?.resize(w, h)
       cachedSize = null
+    }
+  }
+
+  /**
+   * Requests a snapshot of the next presented frame. [callback] is called exactly once on the render
+   * thread: with the frame once it was rendered, or with an error. A frame is not rendered by this call.
+   */
+  @RenderThread
+  internal fun snapshot(callback: VulkanSnapshotCallback) {
+    val manager = nativeVulkanManager
+    if (manager == null) {
+      callback.run(ExpectedFactory.createError("Vulkan is not initialized"))
+    } else {
+      manager.snapshot(callback)
     }
   }
 

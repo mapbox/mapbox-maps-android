@@ -6,8 +6,10 @@ import androidx.annotation.AnyThread
 import androidx.annotation.MainThread
 import androidx.annotation.UiThread
 import androidx.annotation.VisibleForTesting
+import com.mapbox.bindgen.Expected
 import com.mapbox.common.Cancelable
 import com.mapbox.maps.DelegatingMapClient
+import com.mapbox.maps.Image
 import com.mapbox.maps.Map
 import com.mapbox.maps.MapView.OnSnapshotReady
 import com.mapbox.maps.MapboxExperimental
@@ -16,6 +18,7 @@ import com.mapbox.maps.RenderBackendType
 import com.mapbox.maps.RenderFrameFinishedCallback
 import com.mapbox.maps.RenderModeType
 import com.mapbox.maps.Size
+import com.mapbox.maps.logI
 import com.mapbox.maps.logW
 import com.mapbox.maps.renderer.gl.PixelReader
 import java.util.concurrent.TimeUnit
@@ -175,19 +178,29 @@ internal abstract class MapboxRenderer(
     val lock = ReentrantLock()
     val waitCondition = lock.newCondition()
     val legacyMode = snapshotLegacyModeEnabled
+    val vulkanThread = renderThread as? VulkanMapboxRenderThread
     lock.withLock {
       var snapshot: Bitmap? = null
-      renderThread.queueRenderEvent(
-        RenderEvent(
-          runnable = {
-            lock.withLock {
-              snapshot = performSnapshot(legacyMode)
-              waitCondition.signal()
-            }
-          },
-          needRender = true,
+      if (vulkanThread != null) {
+        performVulkanSnapshot(vulkanThread) { bitmap ->
+          lock.withLock {
+            snapshot = bitmap
+            waitCondition.signal()
+          }
+        }
+      } else {
+        renderThread.queueRenderEvent(
+          RenderEvent(
+            runnable = {
+              lock.withLock {
+                snapshot = performSnapshot(legacyMode)
+                waitCondition.signal()
+              }
+            },
+            needRender = true,
+          )
         )
-      )
+      }
       waitCondition.await(1, TimeUnit.SECONDS)
       return snapshot
     }
@@ -200,12 +213,84 @@ internal abstract class MapboxRenderer(
       listener.onSnapshotReady(null)
     } else {
       val legacyMode = snapshotLegacyModeEnabled
+      val vulkanThread = renderThread as? VulkanMapboxRenderThread
+      if (vulkanThread != null) {
+        performVulkanSnapshot(vulkanThread) { listener.onSnapshotReady(it) }
+        return
+      }
       renderThread.queueRenderEvent(
         RenderEvent(
           runnable = { listener.onSnapshotReady(performSnapshot(legacyMode)) },
           needRender = true,
         )
       )
+    }
+  }
+
+  /**
+   * Vulkan presents inside the native render call, so the presented image can not be read from a
+   * render event of the same frame. The request is made between frames; the native renderer then
+   * copies the next frame and calls back once it was rendered. [onResult] is called exactly once on
+   * the render thread, with `null` on any failure.
+   */
+  @AnyThread
+  private fun performVulkanSnapshot(
+    vulkanThread: VulkanMapboxRenderThread,
+    onResult: (Bitmap?) -> Unit,
+  ) {
+    vulkanThread.queueRenderEvent(
+      RenderEvent(
+        runnable = {
+          logI(TAG, "Vulkan snapshot requested")
+          val requested = try {
+            vulkanThread.snapshot { result ->
+              // The native code does not expect an exception from the callback.
+              try {
+                onResult(vulkanSnapshotToBitmap(result))
+              } catch (e: Throwable) {
+                logW(TAG, "Exception ${e.localizedMessage} happened in the Vulkan snapshot listener")
+              }
+            }
+            true
+          } catch (e: Throwable) {
+            logW(TAG, "Exception ${e.localizedMessage} happened when requesting Vulkan snapshot")
+            onResult(null)
+            false
+          }
+          if (requested) {
+            // The request does not render a frame, so one is requested for it to be copied.
+            vulkanThread.queueRenderEvent(RenderEvent(runnable = null, needRender = true))
+          }
+        },
+        needRender = false,
+      )
+    )
+  }
+
+  @RenderThread
+  private fun vulkanSnapshotToBitmap(result: Expected<String, Image>): Bitmap? {
+    try {
+      if (result.isError) {
+        logW(TAG, "Could not take map snapshot: ${result.error}")
+        return null
+      }
+      val image = result.value!!
+      val buffer = image.data.buffer
+      if (image.width <= 0 || image.height <= 0 || buffer.remaining() < image.width.toLong() * image.height * 4) {
+        logW(
+          TAG,
+          "Could not take map snapshot because Vulkan image data is invalid: " +
+            "${image.width}x${image.height}, ${buffer.remaining()} bytes."
+        )
+        return null
+      }
+      // Vulkan rows are top-down and alpha is already opaque: no flip needed
+      return Bitmap.createBitmap(image.width, image.height, Bitmap.Config.ARGB_8888).apply {
+        copyPixelsFromBuffer(buffer)
+      }
+    } catch (e: Throwable) {
+      logW(TAG, "Exception ${e.localizedMessage} happened when reading Vulkan snapshot")
+      return null
     }
   }
 
