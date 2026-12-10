@@ -55,6 +55,9 @@ internal class BitmapWidgetRenderer(
   private var updateBitmap: Boolean = true
   private var updateMatrix: Boolean = true
 
+  private var bitmapVersion: Long = 1L
+  private var transformVersion: Long = 1L
+
   private val vertexPositionBuffer = FloatArray(8).toFloatBuffer()
   private val texturePositionBuffer = floatArrayOf(
     0f, 0f,
@@ -100,17 +103,9 @@ internal class BitmapWidgetRenderer(
     )
   }
 
-  private fun topY() = position.offsetY + when (position.verticalAlignment) {
-    WidgetPosition.Vertical.TOP -> halfBitmapHeight
-    WidgetPosition.Vertical.CENTER -> surfaceHeight.toFloat() / 2
-    WidgetPosition.Vertical.BOTTOM -> surfaceHeight.toFloat() - halfBitmapHeight
-  }
+  private fun topY() = computeCenterY(position, surfaceHeight, halfBitmapHeight)
 
-  private fun leftX() = position.offsetX + when (position.horizontalAlignment) {
-    WidgetPosition.Horizontal.LEFT -> halfBitmapWidth
-    WidgetPosition.Horizontal.CENTER -> surfaceWidth.toFloat() / 2
-    WidgetPosition.Horizontal.RIGHT -> surfaceWidth.toFloat() - halfBitmapWidth
-  }
+  private fun leftX() = computeCenterX(position, surfaceWidth, halfBitmapWidth)
 
   @RenderThread
   override fun prepare() {
@@ -289,6 +284,8 @@ internal class BitmapWidgetRenderer(
       updateVertexBuffer()
       updateBitmap = true
       updateMatrix = true
+      bitmapVersion++
+      transformVersion++
       needRender = true
     }
   }
@@ -300,6 +297,7 @@ internal class BitmapWidgetRenderer(
       Matrix.setIdentityM(rotationMatrix, 0)
       Matrix.setRotateM(rotationMatrix, 0, angleDegrees, 0f, 0f, 1f)
       updateMatrix = true
+      transformVersion++
       needRender = true
     }
   }
@@ -313,6 +311,7 @@ internal class BitmapWidgetRenderer(
   override fun setPosition(widgetPosition: WidgetPosition) {
     lock.withLock {
       this.position = widgetPosition
+      transformVersion++
       updateTranslateMatrix()
     }
   }
@@ -321,6 +320,46 @@ internal class BitmapWidgetRenderer(
   override fun getPosition(): WidgetPosition {
     return position
   }
+
+  @AnyThread
+  internal fun <T> withLockedSnapshot(
+    syncedBitmapVersion: Long,
+    bitmapConverter: (Bitmap) -> T,
+  ): LockedSnapshot<T>? = lock.withLock {
+    val currentBitmap = bitmap
+    if (currentBitmap == null || currentBitmap.isRecycled) {
+      return null
+    }
+    val bitmapWidth = currentBitmap.width
+    val bitmapHeight = currentBitmap.height
+    if (bitmapWidth <= 0 || bitmapHeight <= 0) {
+      return null
+    }
+    val convertedImage = if (syncedBitmapVersion != bitmapVersion) {
+      bitmapConverter(currentBitmap)
+    } else {
+      null
+    }
+    LockedSnapshot(
+      convertedImage = convertedImage,
+      bitmapVersion = bitmapVersion,
+      bitmapWidth = bitmapWidth,
+      bitmapHeight = bitmapHeight,
+      position = position,
+      rotationDegrees = rotationDegrees,
+      transformVersion = transformVersion,
+    )
+  }
+
+  internal data class LockedSnapshot<T>(
+    val convertedImage: T?,
+    val bitmapVersion: Long,
+    val bitmapWidth: Int,
+    val bitmapHeight: Int,
+    val position: WidgetPosition,
+    val rotationDegrees: Float,
+    val transformVersion: Long,
+  )
 
   private fun updateTranslateMatrix() {
     Matrix.setIdentityM(translateMatrix, 0)
@@ -336,11 +375,31 @@ internal class BitmapWidgetRenderer(
     needRender = true
   }
 
-  private companion object {
+  internal companion object {
     const val COORDS_PER_VERTEX = 2
     const val BYTES_PER_FLOAT = 4
     const val VERTEX_STRIDE = COORDS_PER_VERTEX * BYTES_PER_FLOAT
     const val VERTEX_COUNT = 4
+
+    internal fun computeCenterX(
+      position: WidgetPosition,
+      surfaceWidth: Int,
+      halfBitmapWidth: Float,
+    ): Float = position.offsetX + when (position.horizontalAlignment) {
+      WidgetPosition.Horizontal.LEFT -> halfBitmapWidth
+      WidgetPosition.Horizontal.CENTER -> surfaceWidth.toFloat() / 2f
+      WidgetPosition.Horizontal.RIGHT -> surfaceWidth.toFloat() - halfBitmapWidth
+    }
+
+    internal fun computeCenterY(
+      position: WidgetPosition,
+      surfaceHeight: Int,
+      halfBitmapHeight: Float,
+    ): Float = position.offsetY + when (position.verticalAlignment) {
+      WidgetPosition.Vertical.TOP -> halfBitmapHeight
+      WidgetPosition.Vertical.CENTER -> surfaceHeight.toFloat() / 2f
+      WidgetPosition.Vertical.BOTTOM -> surfaceHeight.toFloat() - halfBitmapHeight
+    }
 
     val VERTEX_SHADER_CODE = """
       precision highp float;

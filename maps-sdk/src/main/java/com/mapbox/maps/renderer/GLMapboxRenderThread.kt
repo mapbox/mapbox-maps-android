@@ -28,6 +28,7 @@ internal class GLMapboxRenderThread : MapboxRenderThread {
 
   private var widgetRenderCreated = false
   private val widgetTextureRenderer: TextureRenderer
+  private val glWidgetRenderer: MapboxWidgetRenderer
 
   private val contextMode: ContextMode
 
@@ -44,6 +45,7 @@ internal class GLMapboxRenderThread : MapboxRenderThread {
     mapName: String,
     mapboxThread: MapboxThread,
   ) : super(mapboxRenderer, mapboxWidgetRenderer, mapName, "GL", mapboxThread) {
+    this.glWidgetRenderer = mapboxWidgetRenderer
     this.eglCore = EGLCore(translucentSurface, antialiasingSampleCount, mapName = mapName)
     this.eglSurface = eglCore.eglNoSurface
     this.widgetTextureRenderer = TextureRenderer()
@@ -74,6 +76,7 @@ internal class GLMapboxRenderThread : MapboxRenderThread {
     destroyCondition,
     mapboxThread
   ) {
+    this.glWidgetRenderer = mapboxWidgetRenderer
     this.translucentSurface = false
     this.eglCore = eglCore
     this.widgetTextureRenderer = widgetTextureRenderer
@@ -143,14 +146,14 @@ internal class GLMapboxRenderThread : MapboxRenderThread {
   }
 
   override fun renderWithWidgets() {
-    if (widgetRenderer?.needRender == true) {
-      widgetRenderer.renderToFrameBuffer()
+    if (glWidgetRenderer.needRender) {
+      glWidgetRenderer.renderToFrameBuffer()
       eglCore.makeCurrent(eglSurface)
     }
     render()
     resetGlState()
-    if (widgetRenderer?.hasTexture() == true) {
-      widgetTextureRenderer.render(widgetRenderer.getTexture())
+    if (glWidgetRenderer.hasTexture()) {
+      widgetTextureRenderer.render(glWidgetRenderer.getTexture())
     }
   }
 
@@ -163,8 +166,8 @@ internal class GLMapboxRenderThread : MapboxRenderThread {
   }
 
   override fun prepareWidgetRender() {
-    if (eglContextCreated && !widgetRenderCreated && widgetRenderer?.hasWidgets() == true) {
-      widgetRenderer.setSharedContext(eglCore.eglContext)
+    if (eglContextCreated && !widgetRenderCreated && glWidgetRenderer.hasWidgets()) {
+      glWidgetRenderer.setSharedContext(eglCore.eglContext)
       widgetRenderCreated = true
     }
   }
@@ -261,7 +264,7 @@ internal class GLMapboxRenderThread : MapboxRenderThread {
       isRendererReady = false
       eglSurface = eglCore.eglNoSurface
       widgetRenderCreated = false
-      widgetRenderer?.release()
+      glWidgetRenderer.release()
     }
   }
 

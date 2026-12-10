@@ -10,7 +10,7 @@ internal open class MapboxSurfaceRenderer : MapboxRenderer {
 
   private var createSurface = false
 
-  override val widgetRenderer: MapboxWidgetRenderer
+  override val widgetRenderer: MapboxWidgetManager
 
   constructor(
     antialiasingSampleCount: Int,
@@ -18,26 +18,34 @@ internal open class MapboxSurfaceRenderer : MapboxRenderer {
     mapName: String,
     mapboxThread: MapboxThread,
   ) : super(mapName) {
-    widgetRenderer = MapboxWidgetRenderer(
-      antialiasingSampleCount = antialiasingSampleCount,
-      mapName = mapName,
-    )
-    renderThread = when (supportedRenderBackend) {
-      RenderBackendType.VULKAN -> VulkanMapboxRenderThread(
-        mapboxRenderer = this,
-        antialiasingSampleCount = antialiasingSampleCount,
-        mapName = mapName,
-        mapboxThread = mapboxThread,
-      )
-      RenderBackendType.OPEN_GL -> GLMapboxRenderThread(
-        mapboxRenderer = this,
-        mapboxWidgetRenderer = widgetRenderer,
-        translucentSurface = false,
-        antialiasingSampleCount = antialiasingSampleCount,
-        contextMode = contextMode,
-        mapName = mapName,
-        mapboxThread = mapboxThread,
-      )
+    when (supportedRenderBackend) {
+      RenderBackendType.VULKAN -> {
+        val vkWidgetRenderer = MapboxVkWidgetRenderer()
+        widgetRenderer = vkWidgetRenderer
+        renderThread = VulkanMapboxRenderThread(
+          mapboxRenderer = this,
+          mapboxWidgetRenderer = vkWidgetRenderer,
+          antialiasingSampleCount = antialiasingSampleCount,
+          mapName = mapName,
+          mapboxThread = mapboxThread,
+        )
+      }
+      RenderBackendType.OPEN_GL -> {
+        val glWidgetRenderer = MapboxWidgetRenderer(
+          antialiasingSampleCount = antialiasingSampleCount,
+          mapName = mapName,
+        )
+        widgetRenderer = glWidgetRenderer
+        renderThread = GLMapboxRenderThread(
+          mapboxRenderer = this,
+          mapboxWidgetRenderer = glWidgetRenderer,
+          translucentSurface = false,
+          antialiasingSampleCount = antialiasingSampleCount,
+          contextMode = contextMode,
+          mapName = mapName,
+          mapboxThread = mapboxThread,
+        )
+      }
     }
   }
 

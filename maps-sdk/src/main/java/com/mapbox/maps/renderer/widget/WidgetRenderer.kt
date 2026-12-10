@@ -4,6 +4,13 @@ import androidx.annotation.AnyThread
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.renderer.RenderThread
 
+/**
+ * Internal renderer interface for [Widget] implementations.
+ *
+ * Note: OpenGL renders any [WidgetRenderer] in a shared EGL context, whereas the Vulkan backend
+ * (`MapboxVkWidgetRenderer`) only supports [BitmapWidgetRenderer] and logs a warning once for
+ * other implementations.
+ */
 internal interface WidgetRenderer {
 
   @get:AnyThread

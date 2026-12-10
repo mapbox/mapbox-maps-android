@@ -12,7 +12,7 @@ import com.mapbox.maps.RenderBackendType
 @RestrictTo(RestrictTo.Scope.LIBRARY)
 internal class MapboxTextureViewRenderer : MapboxRenderer, TextureView.SurfaceTextureListener {
 
-  override val widgetRenderer: MapboxWidgetRenderer
+  override val widgetRenderer: MapboxWidgetManager
 
   constructor(
     textureView: TextureView,
@@ -21,27 +21,34 @@ internal class MapboxTextureViewRenderer : MapboxRenderer, TextureView.SurfaceTe
     mapName: String,
     mapboxThread: MapboxThread,
   ) : super(mapName) {
-    val widgetRenderer = MapboxWidgetRenderer(
-      antialiasingSampleCount = antialiasingSampleCount,
-      mapName = mapName,
-    )
-    this.widgetRenderer = widgetRenderer
-    renderThread = when (supportedRenderBackend) {
-      RenderBackendType.VULKAN -> VulkanMapboxRenderThread(
-        mapboxRenderer = this,
-        antialiasingSampleCount = antialiasingSampleCount,
-        mapName = mapName,
-        mapboxThread = mapboxThread,
-      )
-      RenderBackendType.OPEN_GL -> GLMapboxRenderThread(
-        mapboxRenderer = this,
-        mapboxWidgetRenderer = widgetRenderer,
-        translucentSurface = true,
-        antialiasingSampleCount = antialiasingSampleCount,
-        contextMode = contextMode,
-        mapName = mapName,
-        mapboxThread = mapboxThread,
-      )
+    when (supportedRenderBackend) {
+      RenderBackendType.VULKAN -> {
+        val vkWidgetRenderer = MapboxVkWidgetRenderer()
+        this.widgetRenderer = vkWidgetRenderer
+        renderThread = VulkanMapboxRenderThread(
+          mapboxRenderer = this,
+          mapboxWidgetRenderer = vkWidgetRenderer,
+          antialiasingSampleCount = antialiasingSampleCount,
+          mapName = mapName,
+          mapboxThread = mapboxThread,
+        )
+      }
+      RenderBackendType.OPEN_GL -> {
+        val glWidgetRenderer = MapboxWidgetRenderer(
+          antialiasingSampleCount = antialiasingSampleCount,
+          mapName = mapName,
+        )
+        this.widgetRenderer = glWidgetRenderer
+        renderThread = GLMapboxRenderThread(
+          mapboxRenderer = this,
+          mapboxWidgetRenderer = glWidgetRenderer,
+          translucentSurface = true,
+          antialiasingSampleCount = antialiasingSampleCount,
+          contextMode = contextMode,
+          mapName = mapName,
+          mapboxThread = mapboxThread,
+        )
+      }
     }
     textureView.let {
       it.isOpaque = false

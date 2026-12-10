@@ -28,7 +28,7 @@ internal abstract class MapboxRenderer(
 ) : DelegatingMapClient {
 
   internal lateinit var renderThread: MapboxRenderThread
-  internal abstract val widgetRenderer: MapboxWidgetRenderer
+  internal abstract val widgetRenderer: MapboxWidgetManager
 
   internal var map: NativeMapImpl? = null
 

@@ -358,4 +358,47 @@ class VulkanMapboxRenderThreadTest {
     // surface reference is stale (isValid may still be true) and must not be re-attached
     verifyOnce { vulkanManager.init(any()) }
   }
+
+  @Test
+  @OptIn(com.mapbox.maps.MapboxExperimental::class)
+  fun renderWithWidgetsSyncsAndRenders() {
+    initRenderThread()
+    every { fpsManager.preRender(any(), any()) } returns true
+    val mockImage = mockk<com.mapbox.maps.Image>(relaxed = true)
+    val widgetRenderer = MapboxVkWidgetRenderer(bitmapConverter = { mockImage })
+    val surfaceProcessingLock = ReentrantLock()
+    renderThread = VulkanMapboxRenderThread(
+      mapboxRenderer = mapboxRenderer,
+      antialiasingSampleCount = 1,
+      handlerThread = renderHandlerThread,
+      fpsManager = fpsManager,
+      surfaceProcessingLock = surfaceProcessingLock,
+      createCondition = surfaceProcessingLock.newCondition(),
+      destroyCondition = surfaceProcessingLock.newCondition(),
+      mapboxThread = mapboxThreadProvider.getOrCreate(),
+      mapboxWidgetRenderer = widgetRenderer,
+    )
+    setupVulkanManagerAvailable()
+    provideValidSurface()
+
+    val bitmap = android.graphics.Bitmap.createBitmap(20, 10, android.graphics.Bitmap.Config.ARGB_8888)
+    val widget = com.mapbox.maps.renderer.widget.BitmapWidget(bitmap = bitmap)
+    renderThread.addWidget(widget)
+
+    renderThread.doFrame(0L)
+
+    verifyOrder {
+      vulkanManager.setWidgetImage(1L, mockImage)
+      vulkanManager.setWidgetTransform(1L, 10f, 5f, 20f, 10f, 0f)
+      vulkanManager.render(any())
+    }
+
+    assertTrue(renderThread.removeWidget(widget))
+    renderThread.doFrame(16_000_000L)
+
+    verifyOrder {
+      vulkanManager.removeWidget(1L)
+      vulkanManager.render(any())
+    }
+  }
 }

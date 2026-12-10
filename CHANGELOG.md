@@ -18,6 +18,8 @@ Mapbox welcomes participation and contributions from everyone.
 * Fix paint using `is-active-floor` not updating when the active indoor floor changes.
 * Fix a crash when a raster source shares its URL and tile size with a raster-dem source.
 * Fix draped layers whose paint depends on the worldview or active floor not updating on globe and terrain until the camera moves.
+## Features ✨ and improvements 🏁
+* Support rendering widgets added with `MapView.addWidget` and `MapSurface.addWidget`, such as `BitmapWidget`, when using the Vulkan render backend.
 
 # 11.37.0
 

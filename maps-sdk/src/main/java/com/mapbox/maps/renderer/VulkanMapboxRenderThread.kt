@@ -19,6 +19,7 @@ internal class VulkanMapboxRenderThread : MapboxRenderThread {
   private val antialiasingSampleCount: Int
   private var nativeVulkanManager: IVulkanManager? = null
   private val surfaceWrapper: SurfaceWrapper = SurfaceWrapper()
+  private val vkWidgetRenderer: MapboxVkWidgetRenderer
 
   /**
    * Latest resize dimensions received before [nativeVulkanManager] was available.
@@ -31,17 +32,19 @@ internal class VulkanMapboxRenderThread : MapboxRenderThread {
 
   constructor(
     mapboxRenderer: MapboxRenderer,
+    mapboxWidgetRenderer: MapboxVkWidgetRenderer,
     antialiasingSampleCount: Int,
     mapName: String,
     mapboxThread: MapboxThread,
   ) : super(
     mapboxRenderer = mapboxRenderer,
-    widgetRenderer = null,
+    widgetRenderer = mapboxWidgetRenderer,
     mapName = mapName,
     rendererName = "Vulkan",
     mapboxThread = mapboxThread
   ) {
     this.antialiasingSampleCount = antialiasingSampleCount
+    this.vkWidgetRenderer = mapboxWidgetRenderer
   }
 
   @SuppressLint("VisibleForTests")
@@ -55,9 +58,10 @@ internal class VulkanMapboxRenderThread : MapboxRenderThread {
     createCondition: Condition,
     destroyCondition: Condition,
     mapboxThread: MapboxThread,
+    mapboxWidgetRenderer: MapboxVkWidgetRenderer = MapboxVkWidgetRenderer(),
   ) : super(
     mapboxRenderer,
-    null,
+    mapboxWidgetRenderer,
     handlerThread,
     fpsManager,
     surfaceProcessingLock,
@@ -66,6 +70,7 @@ internal class VulkanMapboxRenderThread : MapboxRenderThread {
     mapboxThread
   ) {
     this.antialiasingSampleCount = antialiasingSampleCount
+    this.vkWidgetRenderer = mapboxWidgetRenderer
   }
 
   init {
@@ -113,8 +118,14 @@ internal class VulkanMapboxRenderThread : MapboxRenderThread {
 
   private val renderCallback: RenderCallback = RenderCallback(mapboxRenderer::render)
 
+  private fun renderFrame() {
+    val mgr = nativeVulkanManager ?: return
+    vkWidgetRenderer.syncToNative(mgr)
+    mgr.render(renderCallback)
+  }
+
   override fun renderWithoutWidgets() {
-    nativeVulkanManager?.render(renderCallback)
+    renderFrame()
   }
 
   override fun presentFrame() {
@@ -122,16 +133,18 @@ internal class VulkanMapboxRenderThread : MapboxRenderThread {
   }
 
   override fun preRenderWithSharedContext() {
-    // no-op for now
+    // Vulkan pipelines and render passes are self-contained inside the command buffer,
+    // so no shared context or offscreen FBO pre-render pass is needed.
   }
 
   override fun renderWithWidgets() {
-    TODO("Not yet supported in Vulkan")
+    renderFrame()
   }
 
   override fun releaseResources() {
     isRendererReady = false
     surfaceWrapper.releaseSurface()
+    vkWidgetRenderer.resetNativeSyncState()
     nativeVulkanManager?.release()
   }
 

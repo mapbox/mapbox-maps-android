@@ -16,7 +16,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 internal class MapboxWidgetRenderer(
   private val antialiasingSampleCount: Int,
   private val mapName: String,
-) {
+) : MapboxWidgetManager {
   private var eglCore: EGLCore? = null
   private var eglContextCreated = false
   private var eglSurface: EGLSurface? = null
@@ -36,7 +36,7 @@ internal class MapboxWidgetRenderer(
   val needRender: Boolean
     get() = widgets.any { it.renderer.needRender }
 
-  fun hasWidgets() = widgets.isNotEmpty()
+  override fun hasWidgets() = widgets.isNotEmpty()
 
   fun hasTexture() = textures[0] != 0
 
@@ -54,7 +54,7 @@ internal class MapboxWidgetRenderer(
     )
   }
 
-  fun onSurfaceChanged(width: Int, height: Int) {
+  override fun onSurfaceChanged(width: Int, height: Int) {
     sizeChanged = true
     this.width = width
     this.height = height
@@ -200,12 +200,12 @@ internal class MapboxWidgetRenderer(
     }
   }
 
-  fun addWidget(widget: Widget) {
+  override fun addWidget(widget: Widget) {
     widget.renderer.onSurfaceChanged(width, height)
     widgets.add(widget)
   }
 
-  fun removeWidget(widget: Widget): Boolean {
+  override fun removeWidget(widget: Widget): Boolean {
     val removed = widgets.remove(widget)
     if (removed) {
       widget.setTriggerRepaintAction(null)
@@ -213,7 +213,7 @@ internal class MapboxWidgetRenderer(
     return removed
   }
 
-  fun cleanUpAllWidgets() {
+  override fun cleanUpAllWidgets() {
     widgets.forEach { it.setTriggerRepaintAction(null) }
     widgets.clear()
   }
