@@ -32,7 +32,7 @@ allprojects {
 
 // In the app build.gradle file
 dependencies {
-  implementation 'com.mapbox.extension:maps-style:11.37.0'
+  implementation 'com.mapbox.extension:maps-style:11.35.5'
 }
 ```
 
