@@ -36,6 +36,7 @@ If this PR introduces user-facing changes, please note them here.
  - [ ] Run `make update-api` to update generated api files, if there's public API changes, otherwise the `verify-api-*` CI steps might fail.
  - [ ] Update [CHANGELOG.md](../CHANGELOG.md) or use the label 'skip changelog', otherwise `check changelog` CI step will fail.
  - [ ] If this PR is a `v10.[version]` release branch fix / enhancement, merge it to `main` firstly and then port to `v10.[version]` release branch.
+ - [ ] I guarantee that this contribution was not authored in Russia, Belarus, or China. See [Restricted locations](https://github.com/mapbox/mapbox-maps-android/blob/main/CONTRIBUTING.md#restricted-locations).
 
 Fixes: < Link to related issues that will be fixed by this pull request, if they exist >
 
