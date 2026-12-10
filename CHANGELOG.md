@@ -7,10 +7,11 @@ Mapbox welcomes participation and contributions from everyone.
 # main
 
 # 11.35.5 December 09, 2026
+## Bug fixes 🐞
+* Internal fixes and performance improvements.
+
 ## Dependencies
 * Update gl-native to [v11.35.5](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.35.5), common to [v24.35.5](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.35.5).
-
-
 
 # 11.35.4 December 03, 2026
 ## Features ✨ and improvements 🏁
