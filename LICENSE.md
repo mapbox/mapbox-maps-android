@@ -1,6 +1,6 @@
 ### License
 
-Mapbox Maps for Android version 11.38.0-SNAPSHOT-12-09--09-43.git-97babe7
+Mapbox Maps for Android version 11.38.0-SNAPSHOT-12-10--01-31.git-2b5ca69
 Mapbox Maps Android SDK
 
 Copyright &copy; 2021 - 2026 Mapbox, Inc. All rights reserved.
@@ -488,7 +488,7 @@ License: [The Apache Software License, Version 2.0](http://www.apache.org/licens
 
 ===========================================================================
 
-### MapboxCoreMaps,11.38.0-SNAPSHOT-12-09--09-43.git-97babe7,Mapbox ToS,Mapbox,https://www.mapbox.com/
+### MapboxCoreMaps,11.38.0-SNAPSHOT-12-10--01-31.git-2b5ca69,Mapbox ToS,Mapbox,https://www.mapbox.com/
 
 ```
 Mapbox Core Maps version 11.0

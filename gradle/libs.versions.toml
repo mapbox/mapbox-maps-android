@@ -37,8 +37,8 @@ japicmp = "0.4.6"
 # Dependencies
 
 # GlNative and Common are used by the convention plugin
-mapboxGlNative = "11.38.0-SNAPSHOT-12-09--09-43.git-97babe7"
-mapboxCommon = "24.38.0-SNAPSHOT-12-09--09-43.git-97babe7"
+mapboxGlNative = "11.38.0-SNAPSHOT-12-10--01-31.git-2b5ca69"
+mapboxCommon = "24.38.0-SNAPSHOT-12-10--01-31.git-2b5ca69"
 
 mapboxBase = "0.12.0"
 mapboxGestures = "0.10.0"
