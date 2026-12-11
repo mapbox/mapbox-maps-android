@@ -20,6 +20,27 @@ Mapbox welcomes participation and contributions from everyone.
 # 11.37.0-rc.2 December 08, 2026
 ## Dependencies
 * Update gl-native to [v11.37.0-rc.2](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.0-rc.2), common to [v24.37.0-rc.2](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.0-rc.2).
+
+
+## Bug fixes 🐞
+* Fix paint using `is-active-floor` not updating when the active indoor floor changes.
+* Fix a crash when a raster source shares its URL and tile size with a raster-dem source.
+* Fix draped layers whose paint depends on the worldview or active floor not updating on globe and terrain until the camera moves.
+## Features ✨ and improvements 🏁
+* Support rendering widgets added with `MapView.addWidget` and `MapSurface.addWidget`, such as `BitmapWidget`, when using the Vulkan render backend.
+
+# 11.37.0
+
+## Features ✨ and improvements 🏁
+* Reduce CPU time and memory allocations of color conversions in `ColorUtils`, for example when a cluster-enabled annotation manager is created, when annotation colors are set, or when a layer color is read. `ColorUtils` no longer creates a number formatter or compiles a regular expression on every conversion.
+
+## Bug fixes 🐞
+* Fix the location puck decoding its images again on the main thread when location component settings are applied without changes, including a second decode when the location component is first enabled. To update a puck image that was redrawn in place, set a new `ImageHolder`.
+
+# 11.37.0-rc.1 November 30, 2026
+
+# 11.36.1 December 03, 2026
+
 # 11.35.5 December 09, 2026
 ## Dependencies
 * Update gl-native to [v11.35.5](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.35.5), common to [v24.35.5](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.35.5).

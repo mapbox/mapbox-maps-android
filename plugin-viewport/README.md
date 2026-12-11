@@ -50,7 +50,7 @@ allprojects {
 }
 // In the app build.gradle file
 dependencies {
-  implementation 'com.mapbox.plugin:maps-viewport:11.35.5'
+  implementation 'com.mapbox.plugin:maps-viewport:11.37.0'
 }
 ```
 
