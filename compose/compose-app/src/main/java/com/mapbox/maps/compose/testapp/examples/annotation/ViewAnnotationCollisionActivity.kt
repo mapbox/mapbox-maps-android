@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mapbox.geojson.Point
-import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.ViewAnnotationAnchor
 import com.mapbox.maps.compose.testapp.ExampleScaffold
 import com.mapbox.maps.compose.testapp.examples.utils.CityLocations.HELSINKI
@@ -54,7 +53,6 @@ import com.mapbox.maps.viewannotation.viewAnnotationOptions
  *
  * This mirrors the view-based `ViewAnnotationCollisionActivity` in the `app` module.
  */
-@OptIn(MapboxExperimental::class)
 public class ViewAnnotationCollisionActivity : ComponentActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {

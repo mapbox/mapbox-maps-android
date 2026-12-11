@@ -179,7 +179,6 @@ public class ViewAnnotationTest {
     composeTestRule.onNodeWithText(VIEW_ANNOTATION_TEXT).assertDoesNotExist()
   }
 
-  @OptIn(MapboxExperimental::class)
   @Test
   public fun testMarker() {
     var viewAnnotationCount = 0
@@ -222,7 +221,6 @@ public class ViewAnnotationTest {
     composeTestRule.onNodeWithTag(MAP_TEST_TAG).assertExists()
   }
 
-  @OptIn(MapboxExperimental::class)
   @Test
   public fun testMarkerClickGesture() {
     var clicked = false

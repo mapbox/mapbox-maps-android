@@ -9,7 +9,6 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.ScreenBox
 import com.mapbox.maps.ScreenCoordinate
 import com.mapbox.maps.viewannotation.ViewAnnotationManager
@@ -71,7 +70,6 @@ internal val LocalViewAnnotationCollisionBoxRegistry =
  *
  * Has no effect outside a [ViewAnnotation].
  */
-@MapboxExperimental
 public fun Modifier.mbxViewAnnotationCollisionBox(enabled: Boolean = true): Modifier =
   // Modifier.composed, and not the newer Modifier.Node: reading a CompositionLocal from a node
   // needs compose-ui 1.5, and this module is held at 1.3.3 by the Compose BOM.
@@ -105,7 +103,6 @@ public fun Modifier.mbxViewAnnotationCollisionBox(enabled: Boolean = true): Modi
  * re-read, and it does not work here: the request stops at Compose's AndroidView instead of
  * reaching the window, so the layout pass never runs.
  */
-@OptIn(MapboxExperimental::class)
 internal class ViewAnnotationCollisionBoxRegistry(
   private val host: View,
   private val manager: ViewAnnotationManager,

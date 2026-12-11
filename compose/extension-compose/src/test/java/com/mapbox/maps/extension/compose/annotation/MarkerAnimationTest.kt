@@ -1,6 +1,5 @@
 package com.mapbox.maps.extension.compose.annotation
 
-import com.mapbox.maps.MapboxExperimental
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -9,7 +8,6 @@ import org.junit.Test
 /**
  * Tests for Marker animation API.
  */
-@OptIn(MapboxExperimental::class)
 internal class MarkerAnimationTest {
 
   // MARK: - Animation Effects

@@ -6,7 +6,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.test.core.app.ApplicationProvider
-import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.ScreenBox
 import com.mapbox.maps.viewannotation.ViewAnnotationManager
 import io.mockk.every
@@ -23,7 +22,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-@OptIn(MapboxExperimental::class)
 @RunWith(RobolectricTestRunner::class)
 internal class ViewAnnotationCollisionBoxRegistryTest {
 

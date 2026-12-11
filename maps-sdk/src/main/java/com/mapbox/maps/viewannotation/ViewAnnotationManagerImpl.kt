@@ -857,7 +857,6 @@ internal class ViewAnnotationManagerImpl(
       if (subviewDebugFrames) refreshDebugFrames(viewAnnotation)
     }
 
-  @MapboxExperimental
   override fun setCollisionBoxes(view: View, boxes: List<ScreenBox>): Boolean {
     val viewAnnotation = viewAnnotations.values.find { it.view == view } ?: return false
     viewAnnotation.overrideCollisionBoxes = boxes

@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.sp
 import com.mapbox.geojson.Feature
 import com.mapbox.geojson.FeatureCollection
 import com.mapbox.geojson.Point
-import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.ScreenBox
 import com.mapbox.maps.ScreenCoordinate
 import com.mapbox.maps.ViewAnnotationAnchor
@@ -73,7 +72,6 @@ import com.mapbox.maps.viewannotation.viewAnnotationOptions
  * screen is to turn the modifier off, so that is what this switch does, and the circle stays
  * where it is. The result on the map is the same as removing it, by a different route.
  */
-@OptIn(MapboxExperimental::class)
 public class ViewAnnotationCollisionObservingActivity : ComponentActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {

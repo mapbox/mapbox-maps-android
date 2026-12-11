@@ -15,7 +15,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.mapbox.maps.AnnotatedLayerFeature
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.EdgeInsets
-import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.ScreenBox
 import com.mapbox.maps.ViewAnnotationOptions
 import com.mapbox.maps.viewannotation.OnViewAnnotationUpdatedListener
@@ -38,7 +37,6 @@ import org.junit.Test
  * Only the first of the two tests fails if the modifier's `DisposableEffect` is removed. See
  * the note on the second.
  */
-@OptIn(MapboxExperimental::class)
 internal class ViewAnnotationCollisionBoxModifierTest {
 
   @get:Rule

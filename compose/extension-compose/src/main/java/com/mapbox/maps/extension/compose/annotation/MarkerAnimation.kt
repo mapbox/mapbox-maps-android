@@ -1,5 +1,3 @@
-@file:OptIn(MapboxExperimental::class)
-
 package com.mapbox.maps.extension.compose.annotation
 
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -15,7 +13,8 @@ import kotlinx.coroutines.delay
  * Use the companion object factory methods to create predefined effects:
  * - [wiggle]: Pendulum rotation effect (20° → -20° → 8° → -8° → 0°)
  * - [scale]: Scale animation (default: from 0 to 1)
- * - [fade]: Fade animation (default: from 0 to 1)
+ * - [fadeIn]: Fade in animation (0 to 1 opacity)
+ * - [fadeOut]: Fade out animation (1 to 0 opacity)
  *
  * Effects can be customized with parameters:
  * - [scale(from, to)]: Custom scale range
@@ -28,11 +27,10 @@ import kotlinx.coroutines.delay
  * Marker(
  *   point = point,
  *   appearAnimation = listOf(MarkerAnimationEffect.wiggle, MarkerAnimationEffect.scale),
- *   disappearAnimation = listOf(MarkerAnimationEffect.fade)
+ *   disappearAnimation = listOf(MarkerAnimationEffect.fadeOut)
  * )
  * ```
  */
-@MapboxExperimental
 public sealed class MarkerAnimationEffect {
   internal abstract val value: Effect
 

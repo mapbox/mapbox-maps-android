@@ -92,9 +92,9 @@ import com.mapbox.maps.viewannotation.viewAnnotationOptions
  * @param disappearAnimation Effects to play when marker disappears
  * @param onClick Optional callback to be invoked when the marker is clicked
  */
+@OptIn(MapboxExperimental::class)
 @Composable
 @MapboxMapComposable
-@MapboxExperimental
 public fun Marker(
   point: Point,
   color: Color = Color(0xffcfdaf7),

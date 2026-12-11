@@ -1160,7 +1160,6 @@ class ViewAnnotationManagerTest {
     assertEquals(emptyList<ScreenBox>(), capturedUpdates[1].collisionBoxes)
   }
 
-  @OptIn(MapboxExperimental::class)
   @Test
   fun setCollisionBoxesPushesWithoutALayoutPass() {
     val capturedUpdates = mutableListOf<ViewAnnotationOptions>()
@@ -1191,7 +1190,6 @@ class ViewAnnotationManagerTest {
     assertEquals(override, capturedUpdates[0].collisionBoxes)
   }
 
-  @OptIn(MapboxExperimental::class)
   @Test
   fun setCollisionBoxesSendsNothingWhenTheBoxesDidNotChange() {
     every {
@@ -1214,7 +1212,6 @@ class ViewAnnotationManagerTest {
     verify(exactly = 0) { mapboxMap.updateViewAnnotation(any(), any()) }
   }
 
-  @OptIn(MapboxExperimental::class)
   @Test
   fun setCollisionBoxesIgnoresAViewThatIsNotAnAnnotation() {
     // False tells the caller nothing was recorded, so it can hand the boxes over again later.

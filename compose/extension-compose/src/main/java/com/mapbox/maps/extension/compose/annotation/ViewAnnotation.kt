@@ -21,7 +21,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.mapbox.geojson.Point
-import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.ScreenCoordinate
 import com.mapbox.maps.ViewAnnotationAnchorConfig
 import com.mapbox.maps.ViewAnnotationOptions
@@ -107,7 +106,6 @@ internal class ViewAnnotationNode(
     cleanUp()
   }
 
-  @OptIn(MapboxExperimental::class)
   private fun animateDisappear(
     view: View,
     config: MarkerAnimationConfig,

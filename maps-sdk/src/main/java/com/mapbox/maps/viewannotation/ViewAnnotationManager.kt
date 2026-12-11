@@ -10,7 +10,6 @@ import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.EdgeInsets
 import com.mapbox.maps.MapView
 import com.mapbox.maps.MapboxDelicateApi
-import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.ScreenBox
 import com.mapbox.maps.ViewAnnotationOptions
 
@@ -269,7 +268,6 @@ interface ViewAnnotationManager {
    * @return false if [view] is not a view annotation, in which case nothing was recorded and the
    *   caller should hand the boxes over again once the annotation has been added.
    */
-  @MapboxExperimental
   @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
   fun setCollisionBoxes(view: View, boxes: List<ScreenBox>): Boolean
 
