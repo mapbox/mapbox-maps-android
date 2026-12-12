@@ -13,7 +13,7 @@ import com.mapbox.maps.extension.style.utils.silentUnwrap
 import java.util.*
 
 /**
- * Layer that removes 3D content from map.
+ * Layer that removes 3D content from map. By default, a clip layer removes landmarks and buildings (`building` layers and fill-extrusions used for buildings) below it, plus the layer types in `clip-layer-types`.
  *
  * @see [The online documentation](https://docs.mapbox.com/style-spec/reference/layers/#clip)
  *
@@ -232,11 +232,11 @@ class ClipLayer(override val layerId: String, val sourceId: String) : ClipLayerD
   // Property getters and setters
 
   /**
-   * Removes content from layers with the specified scope. By default all layers are affected. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
+   * Removes content from layers with the specified scope. By default, layers in all scopes are affected. Only applies to the layer types in `clip-layer-types`: landmarks and buildings are removed regardless of scope. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
    */
   val clipLayerScope: List<String>?
     /**
-     * Removes content from layers with the specified scope. By default all layers are affected. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
+     * Removes content from layers with the specified scope. By default, layers in all scopes are affected. Only applies to the layer types in `clip-layer-types`: landmarks and buildings are removed regardless of scope. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
      *
      * Use static method [ClipLayer.defaultClipLayerScope] to get the default property.
      *
@@ -247,7 +247,7 @@ class ClipLayer(override val layerId: String, val sourceId: String) : ClipLayerD
     }
 
   /**
-   * Removes content from layers with the specified scope. By default all layers are affected. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
+   * Removes content from layers with the specified scope. By default, layers in all scopes are affected. Only applies to the layer types in `clip-layer-types`: landmarks and buildings are removed regardless of scope. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
    *
    * Use static method [ClipLayer.defaultClipLayerScope] to set the default property.
    *
@@ -259,14 +259,14 @@ class ClipLayer(override val layerId: String, val sourceId: String) : ClipLayerD
   }
 
   /**
-   * Removes content from layers with the specified scope. By default all layers are affected. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
+   * Removes content from layers with the specified scope. By default, layers in all scopes are affected. Only applies to the layer types in `clip-layer-types`: landmarks and buildings are removed regardless of scope. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
    *
    * This is an Expression representation of "clip-layer-scope".
    *
    */
   val clipLayerScopeAsExpression: Expression?
     /**
-     * Removes content from layers with the specified scope. By default all layers are affected. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
+     * Removes content from layers with the specified scope. By default, layers in all scopes are affected. Only applies to the layer types in `clip-layer-types`: landmarks and buildings are removed regardless of scope. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
      *
      * Get the ClipLayerScope property as an Expression
      *
@@ -276,7 +276,7 @@ class ClipLayer(override val layerId: String, val sourceId: String) : ClipLayerD
       getPropertyValueAsExpressionOrLiteralExpression("clip-layer-scope")
 
   /**
-   * Removes content from layers with the specified scope. By default all layers are affected. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
+   * Removes content from layers with the specified scope. By default, layers in all scopes are affected. Only applies to the layer types in `clip-layer-types`: landmarks and buildings are removed regardless of scope. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
    *
    * Use static method [ClipLayer.defaultClipLayerScopeAsExpression] to set the default property.
    *
@@ -403,11 +403,11 @@ class ClipLayer(override val layerId: String, val sourceId: String) : ClipLayerD
       get() = StyleManager.getStyleLayerPropertyDefaultValue("clip", "maxzoom").silentUnwrap()
 
     /**
-     * Removes content from layers with the specified scope. By default all layers are affected. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
+     * Removes content from layers with the specified scope. By default, layers in all scopes are affected. Only applies to the layer types in `clip-layer-types`: landmarks and buildings are removed regardless of scope. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
      */
     val defaultClipLayerScope: List<String>?
       /**
-       * Removes content from layers with the specified scope. By default all layers are affected. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
+       * Removes content from layers with the specified scope. By default, layers in all scopes are affected. Only applies to the layer types in `clip-layer-types`: landmarks and buildings are removed regardless of scope. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
        *
        * Get the default value of ClipLayerScope property
        *
@@ -418,7 +418,7 @@ class ClipLayer(override val layerId: String, val sourceId: String) : ClipLayerD
       }
 
     /**
-     * Removes content from layers with the specified scope. By default all layers are affected. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
+     * Removes content from layers with the specified scope. By default, layers in all scopes are affected. Only applies to the layer types in `clip-layer-types`: landmarks and buildings are removed regardless of scope. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
      *
      * This is an Expression representation of "clip-layer-scope".
      *
@@ -554,14 +554,14 @@ interface ClipLayerDsl {
   // Property getters and setters
 
   /**
-   * Removes content from layers with the specified scope. By default all layers are affected. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
+   * Removes content from layers with the specified scope. By default, layers in all scopes are affected. Only applies to the layer types in `clip-layer-types`: landmarks and buildings are removed regardless of scope. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
    *
    * @param clipLayerScope value of clipLayerScope
    */
   fun clipLayerScope(clipLayerScope: List<String> = listOf("")): ClipLayer
 
   /**
-   * Removes content from layers with the specified scope. By default all layers are affected. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
+   * Removes content from layers with the specified scope. By default, layers in all scopes are affected. Only applies to the layer types in `clip-layer-types`: landmarks and buildings are removed regardless of scope. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
    *
    * @param clipLayerScope value of clipLayerScope as Expression
    */

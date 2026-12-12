@@ -57,7 +57,7 @@ private constructor(
 
   private val clipLayerScopeState: MutableState<StringListValue> = mutableStateOf(initialClipLayerScope)
   /**
-   *  Removes content from layers with the specified scope. By default all layers are affected. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
+   *  Removes content from layers with the specified scope. By default, layers in all scopes are affected. Only applies to the layer types in `clip-layer-types`: landmarks and buildings are removed regardless of scope. For example specifying `basemap` will only remove content from the Mapbox Standard style layers which have the same scope Default value: [].
    */
   public var clipLayerScope: StringListValue by clipLayerScopeState
 

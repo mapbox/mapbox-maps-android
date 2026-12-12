@@ -16,7 +16,7 @@ import com.mapbox.maps.extension.compose.style.layers.internal.LayerNode
 import com.mapbox.maps.extension.compose.style.sources.SourceState
 
 /**
- * Layer that removes 3D content from map.
+ * Layer that removes 3D content from map. By default, a clip layer removes landmarks and buildings (`building` layers and fill-extrusions used for buildings) below it, plus the layer types in `clip-layer-types`.
  *
  * This composable function inserts a [ClipLayer] to the map. For convenience, if there's
  * no need to hoist the [clipLayerState], use `ClipLayer(sourceState, layerId, init)` with trailing lambda instead.
@@ -77,7 +77,7 @@ public fun ClipLayer(
 }
 
 /**
- * Layer that removes 3D content from map.
+ * Layer that removes 3D content from map. By default, a clip layer removes landmarks and buildings (`building` layers and fill-extrusions used for buildings) below it, plus the layer types in `clip-layer-types`.
  *
  * This composable function inserts a [ClipLayer] to the map.
  *
