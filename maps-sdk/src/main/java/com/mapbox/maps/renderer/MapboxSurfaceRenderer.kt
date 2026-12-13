@@ -29,6 +29,7 @@ internal open class MapboxSurfaceRenderer : MapboxRenderer {
           mapName = mapName,
           mapboxThread = mapboxThread,
         )
+        RendererTelemetryEvents.vulkan.increment()
       }
       RenderBackendType.OPEN_GL -> {
         val glWidgetRenderer = MapboxWidgetRenderer(
@@ -45,6 +46,7 @@ internal open class MapboxSurfaceRenderer : MapboxRenderer {
           mapName = mapName,
           mapboxThread = mapboxThread,
         )
+        RendererTelemetryEvents.openGl.increment()
       }
     }
   }
