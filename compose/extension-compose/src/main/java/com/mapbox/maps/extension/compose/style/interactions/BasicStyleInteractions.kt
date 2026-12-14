@@ -30,7 +30,10 @@ public abstract class BasicStyleInteractions {
   // so that user can update feature state directly on the FeaturesetFeature in this scope.
   protected var featuresetFeatureScope: FeaturesetFeatureScope? = null
 
-  // Update interactions with the import id from the context
+  // Update interactions with the import id from the context.
+  // The effect is keyed on the `entries` list instance, which does not change when items are added.
+  // So entries added after binding are applied only on the next bind: a new state instance
+  // (key(state) at the call site), a style change, or leaving and re-entering composition.
   @Composable
   protected fun UpdateInteractions(map: MapboxMap, importId: String?) {
     val cancelables = remember {

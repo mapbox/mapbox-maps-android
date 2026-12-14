@@ -29,6 +29,12 @@ public inline fun rememberStyleImportInteractionsState(crossinline init: StyleIm
 
 /**
  * [StyleImportInteractionsState] manages the map interactions defined for the style import.
+ *
+ * Note: interaction handlers are added to the map when this state is bound to the map.
+ * Handlers added after that (for example conditionally, or from inside another handler) are not
+ * applied until the state is bound again. To change handlers, assign a new
+ * [StyleImportInteractionsState] to the style import state. To change what a handler does, read remembered
+ * state inside the handler.
  */
 @Stable
 public class StyleImportInteractionsState : BasicStyleInteractions() {
