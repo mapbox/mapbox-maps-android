@@ -6,13 +6,30 @@ Mapbox welcomes participation and contributions from everyone.
 
 # main
 
+# 11.38.0-rc.1 December 14, 2026
+
 ## Features ✨ and improvements 🏁
 * Support `MapView.snapshot()` on the Vulkan rendering backend. The first snapshot recreates the swapchain once; apps that never take a snapshot are not affected.
 * [compose] Promote `Marker`, `MarkerAnimationEffect` and `Modifier.mbxViewAnnotationCollisionBox` to stable.
+* Add support for `MapView.snapshot()` on the Vulkan rendering backend.
+* Support rendering widgets, such as the compass, logo, speed limit, and road label, when using the Vulkan render backend.
+* Add experimental Vulkan custom layer support.
+* Add public `HttpSslConfig` API (`set`/`get`/`clear`) to configure a custom SSL socket factory and trust manager for Mapbox HTTP and WebSocket connections. While a configuration is set, HTTP requests use OkHttp instead of Cronet.
 
 ## Bug fixes 🐞
 * Fix the `minZoom`, `maxZoom` and `slot` setters on annotation managers not being applied to cluster layers. Previously a clustered annotation manager kept drawing cluster bubbles and their count labels outside the configured zoom range, and left them in the previous slot after `slot` was changed.
 * Fix crash when acquiring `PerformanceHintManager` system service.
+* Fix `clip` layers ignoring all but the two largest holes of their source polygons.
+* Fix a crash that could occur when terrain and indoor data are shown during a camera animation.
+* Fix filters and layout properties using the worldview expression on fill, line, circle, and other non-symbol layers not updating after the worldview changes.
+* Fix point queries on 3D landmarks returning incorrect or unsorted results by testing the actual model geometry instead of only its bounding box.
+* Fix zoom overrides, null value handling, and localized name filtering for vector tile feature properties.
+* Fix an issue where updating a filter to add or remove a collator (case/diacritic-sensitivity setting) on a comparison could be ignored, leaving the old filter behavior in effect.
+* Fix `queryRenderedFeatures` and tap interactions on 3D landmarks: reported positions were wrong, and landmarks that use `model-translation` were not found where they are drawn. Fix `model-scale` scaling 3D landmarks away from their center.
+
+
+## Dependencies
+* Update gl-native to [v11.38.0-rc.1](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.38.0-rc.1), common to [v24.38.0-rc.1](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.38.0-rc.1).
 
 
 # 11.37.0 December 10, 2026
