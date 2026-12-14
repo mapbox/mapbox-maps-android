@@ -129,13 +129,18 @@ internal class PerformanceHintReporter @VisibleForTesting constructor(
         logI(tag, "Performance hint reporting is disabled")
         return null
       }
-      val performanceHintManager: PerformanceHintManager? =
-        MapboxSDKCommon.getContext().getSystemService(PerformanceHintManager::class.java)
-      if (performanceHintManager == null) {
-        logW(tag, "Performance hint manager not available")
+      try {
+        val performanceHintManager: PerformanceHintManager? =
+          MapboxSDKCommon.getContext().getSystemService(PerformanceHintManager::class.java)
+        if (performanceHintManager == null) {
+          logW(tag, "Performance hint manager not available")
+          return null
+        }
+        return PerformanceHintReporter(performanceHintManager, tag)
+      } catch (t: Throwable) {
+        logW(tag, "Performance hint manager not available: ${t.message}")
         return null
       }
-      return PerformanceHintReporter(performanceHintManager, tag)
     }
   }
 }
