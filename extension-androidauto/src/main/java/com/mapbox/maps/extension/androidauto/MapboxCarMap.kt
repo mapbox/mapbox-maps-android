@@ -120,6 +120,9 @@ class MapboxCarMap @JvmOverloads constructor(
   /**
    * Accessor to the visible area calculated by the car library. It is recommended to
    * use the values returned by [MapboxCarMapObserver.onVisibleAreaChanged].
+   * When the host reports an unknown (empty) area, this keeps the last known area, or the whole
+   * surface if no area is known yet. Returns null until the host reports an area. When the host
+   * has reported only an unknown area, this stays null until the surface is available.
    */
   val visibleArea: Rect?
     get() {
@@ -129,6 +132,9 @@ class MapboxCarMap @JvmOverloads constructor(
   /**
    * Accessor to the edgeInsets calculated by the car library. It is recommended to
    * use the values returned by [MapboxCarMapObserver.onVisibleAreaChanged].
+   * When the host reports an unknown (empty) area, this keeps the last known area, or the whole
+   * surface if no area is known yet. Returns null when there is no area yet, or no surface to
+   * compute the insets against.
    */
   val visibleEdgeInsets: EdgeInsets?
     get() {
@@ -138,6 +144,9 @@ class MapboxCarMap @JvmOverloads constructor(
   /**
    * Accessor to the stable area calculated by the car library. It is recommended to
    * use the values returned by [MapboxCarMapObserver.onStableAreaChanged].
+   * When the host reports an unknown (empty) area, this keeps the last known area, or the whole
+   * surface if no area is known yet. Returns null until the host reports an area. When the host
+   * has reported only an unknown area, this stays null until the surface is available.
    */
   val stableArea: Rect?
     get() {
@@ -147,6 +156,9 @@ class MapboxCarMap @JvmOverloads constructor(
   /**
    * Accessor to the stableEdgeInsets calculated by the car library. It is recommended to
    * use the values returned by [MapboxCarMapObserver.onStableAreaChanged].
+   * When the host reports an unknown (empty) area, this keeps the last known area, or the whole
+   * surface if no area is known yet. Returns null when there is no area yet, or no surface to
+   * compute the insets against.
    */
   val stableEdgeInsets: EdgeInsets?
     get() {

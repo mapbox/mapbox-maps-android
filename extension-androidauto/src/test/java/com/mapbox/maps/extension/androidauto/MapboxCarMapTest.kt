@@ -23,8 +23,11 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 @OptIn(MapboxExperimental::class)
+@RunWith(RobolectricTestRunner::class)
 class MapboxCarMapTest {
 
   private val surfaceCallbackSlot = slot<SurfaceCallback>()

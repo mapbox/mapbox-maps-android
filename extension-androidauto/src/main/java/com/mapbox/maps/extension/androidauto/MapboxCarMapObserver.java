@@ -47,8 +47,11 @@ public interface MapboxCarMapObserver {
    * is triggered when the action buttons come in and out of visibility.
    * You can assume this will be called after {@link #onAttached}.
    *
-   * @see SurfaceCallback#onVisibleAreaChanged(Rect) for more details.
+   * <p>The host may report an empty visible area, which means the area is unknown. Then this is
+   * not called again with the empty area: the last known area stays, or, when no area is known
+   * yet, this is called with the whole surface. A known area is clipped to the surface.
    *
+   * @see SurfaceCallback#onVisibleAreaChanged(Rect) for more details.
    * @param visibleArea the visible area provided by the host
    * @param edgeInsets distance from each side of the screen that creates the visibleArea
    */
@@ -60,8 +63,11 @@ public interface MapboxCarMapObserver {
    * Called when the car library updates the stable region for the surface. This area will remain
    * constant while the visible area changes when views come in and out of view.
    *
-   * @see SurfaceCallback#onStableAreaChanged(Rect) for more details.
+   * <p>The host may report an empty stable area, which means the area is unknown. Then this is
+   * not called again with the empty area: the last known area stays, or, when no area is known
+   * yet, this is called with the whole surface. A known area is clipped to the surface.
    *
+   * @see SurfaceCallback#onStableAreaChanged(Rect) for more details.
    * @param stableArea the stable area provided by the host
    * @param edgeInsets distance from each side of the screen that creates the stableArea
    */

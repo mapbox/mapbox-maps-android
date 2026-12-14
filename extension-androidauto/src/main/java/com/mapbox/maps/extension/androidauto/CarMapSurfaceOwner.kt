@@ -37,6 +37,11 @@ internal class CarMapSurfaceOwner(
 
   internal var mapboxCarMapSurface: MapboxCarMapSurface? = null
     private set
+  // An empty Rect from the host means the area is unknown (SurfaceCallback contract), not that
+  // nothing is visible. These keep the host's reports; visibleArea and stableArea hold the area
+  // that observers get.
+  private val hostVisibleArea = HostArea()
+  private val hostStableArea = HostArea()
   internal var visibleArea: Rect? = null
     private set
   internal var visibleEdgeInsets: EdgeInsets? = null
@@ -272,11 +277,17 @@ internal class CarMapSurfaceOwner(
    */
   override fun onVisibleAreaChanged(visibleArea: Rect) {
     logI(TAG, "onVisibleAreaChanged visibleArea:$visibleArea $visibleEdgeInsets")
-    this.visibleArea = visibleArea
-    notifyVisibleAreaChanged()
+    if (hostVisibleArea.update(visibleArea)) {
+      notifyVisibleAreaChanged()
+    } else {
+      logI(TAG, "visible area is unknown, keeping ${this.visibleArea}")
+    }
   }
 
   private fun notifyVisibleAreaChanged() {
+    // Without a surface (MAP_VIEW display pending) an unknown area can't be resolved yet, so the
+    // previous area is kept until the next surface attaches.
+    this.visibleArea = hostVisibleArea.resolve(mapboxCarMapSurface) ?: visibleArea
     this.visibleEdgeInsets = visibleArea?.edgeInsets()
     this.visibleCenter = visibleCenter()
     ifNonNull(mapboxCarMapSurface, visibleArea, visibleEdgeInsets) { _, area, edge ->
@@ -295,11 +306,15 @@ internal class CarMapSurfaceOwner(
    */
   override fun onStableAreaChanged(stableArea: Rect) {
     logI(TAG, "onStableAreaChanged stableArea:$stableArea $stableEdgeInsets")
-    this.stableArea = stableArea
-    notifyStableAreaChanged()
+    if (hostStableArea.update(stableArea)) {
+      notifyStableAreaChanged()
+    } else {
+      logI(TAG, "stable area is unknown, keeping ${this.stableArea}")
+    }
   }
 
   private fun notifyStableAreaChanged() {
+    this.stableArea = hostStableArea.resolve(mapboxCarMapSurface) ?: stableArea
     this.stableEdgeInsets = stableArea?.edgeInsets()
     ifNonNull(mapboxCarMapSurface, stableArea, stableEdgeInsets) { _, area, edge ->
       logD(TAG) { "notifyStableAreaChanged $area $edge" }
@@ -379,6 +394,53 @@ internal class CarMapSurfaceOwner(
     return visibleArea?.run(rectCenterMapper)
       ?: mapboxCarMapSurface?.run(surfaceContainerCenterMapper)
       ?: ScreenCoordinate(0.0, 0.0)
+  }
+
+  /**
+   * An area the host reports through [SurfaceCallback]. An empty [Rect] means the host does not
+   * know the area. The last known area is kept then, or the whole surface is used when the host
+   * has not reported one yet. The resolved area is clipped to the current surface, because a
+   * known area can outlive a surface replacement with a smaller size.
+   */
+  private class HostArea {
+    private var lastKnownArea: Rect? = null
+    private var unknownReported = false
+
+    /**
+     * Returns false when the update can't change the resolved area, so there is nothing to
+     * notify: an unknown area after a known one, or a repeated unknown area.
+     */
+    fun update(area: Rect): Boolean {
+      if (area.isEmpty) {
+        val firstUnknown = !unknownReported
+        unknownReported = true
+        return lastKnownArea == null && firstUnknown
+      }
+      // Copy, so that changes to the host's or an observer's Rect don't leak into the kept area.
+      lastKnownArea = Rect(area)
+      return true
+    }
+
+    /**
+     * Returns a new [Rect] for the current surface, or null when there is no area to report yet.
+     */
+    fun resolve(carMapSurface: MapboxCarMapSurface?): Rect? {
+      val container = carMapSurface?.surfaceContainer
+      val knownArea = lastKnownArea
+      return when {
+        knownArea != null && container == null -> Rect(knownArea)
+        knownArea != null && container != null -> {
+          val clipped = Rect(knownArea)
+          if (clipped.intersect(0, 0, container.width, container.height)) {
+            clipped
+          } else {
+            Rect(0, 0, container.width, container.height)
+          }
+        }
+        unknownReported && container != null -> Rect(0, 0, container.width, container.height)
+        else -> null
+      }
+    }
   }
 
   private companion object {

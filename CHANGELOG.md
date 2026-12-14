@@ -13,6 +13,7 @@ Mapbox welcomes participation and contributions from everyone.
 ## Bug fixes 🐞
 * Fix the `minZoom`, `maxZoom` and `slot` setters on annotation managers not being applied to cluster layers. Previously a clustered annotation manager kept drawing cluster bubbles and their count labels outside the configured zoom range, and left them in the previous slot after `slot` was changed.
 * Fix crash when acquiring `PerformanceHintManager` system service.
+* [androidauto] Fix the map content and widgets moving to the top-left corner when the host reports an empty visible or stable area, which means the area is unknown. `MapboxCarMap` now keeps the last known area, or uses the whole surface when no area is known yet. An area that extends past the surface, for example after the surface is replaced by a smaller one, is clipped to the surface.
 
 
 # 11.37.0 December 10, 2026

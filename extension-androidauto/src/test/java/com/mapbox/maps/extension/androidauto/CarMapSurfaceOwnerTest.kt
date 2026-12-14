@@ -986,6 +986,291 @@ class CarMapSurfaceOwnerTest {
     every { mapView } returns testMapView
   }
 
+  @Test
+  fun `empty visible area before a known one is treated as the whole surface`() {
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(observer)
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+
+    carMapSurfaceOwner.onVisibleAreaChanged(Rect())
+
+    val fullSurface = Rect(0, 0, 800, 400)
+    val noInsets = EdgeInsets(0.0, 0.0, 0.0, 0.0)
+    verify(exactly = 1) { observer.onVisibleAreaChanged(fullSurface, noInsets) }
+    assertEquals(fullSurface, carMapSurfaceOwner.visibleArea)
+    assertEquals(noInsets, carMapSurfaceOwner.visibleEdgeInsets)
+    assertEquals(400.0, carMapSurfaceOwner.visibleCenter.x, 0.0001)
+    assertEquals(200.0, carMapSurfaceOwner.visibleCenter.y, 0.0001)
+  }
+
+  @Test
+  fun `empty visible area keeps the last known visible area`() {
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(observer)
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+    val knownArea = Rect(30, 112, 779, 381)
+    val knownInsets = EdgeInsets(112.0, 30.0, 19.0, 21.0)
+    carMapSurfaceOwner.onVisibleAreaChanged(knownArea)
+
+    carMapSurfaceOwner.onVisibleAreaChanged(Rect())
+
+    verify(exactly = 1) { observer.onVisibleAreaChanged(any(), any()) }
+    verify(exactly = 1) { observer.onVisibleAreaChanged(knownArea, knownInsets) }
+    assertEquals(knownArea, carMapSurfaceOwner.visibleArea)
+    assertEquals(knownInsets, carMapSurfaceOwner.visibleEdgeInsets)
+    assertEquals(404.5, carMapSurfaceOwner.visibleCenter.x, 0.0001)
+    assertEquals(246.5, carMapSurfaceOwner.visibleCenter.y, 0.0001)
+  }
+
+  @Test
+  fun `known visible area after an empty one is applied`() {
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(observer)
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+    carMapSurfaceOwner.onVisibleAreaChanged(Rect())
+    val knownArea = Rect(30, 112, 779, 381)
+
+    carMapSurfaceOwner.onVisibleAreaChanged(knownArea)
+
+    val knownInsets = EdgeInsets(112.0, 30.0, 19.0, 21.0)
+    verifyOrder {
+      observer.onVisibleAreaChanged(Rect(0, 0, 800, 400), EdgeInsets(0.0, 0.0, 0.0, 0.0))
+      observer.onVisibleAreaChanged(knownArea, knownInsets)
+    }
+    assertEquals(knownInsets, carMapSurfaceOwner.visibleEdgeInsets)
+  }
+
+  @Test
+  fun `empty visible area received before the surface uses the surface once it is available`() {
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(observer)
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+
+    carMapSurfaceOwner.onVisibleAreaChanged(Rect())
+    verify(exactly = 0) { observer.onVisibleAreaChanged(any(), any()) }
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+
+    val fullSurface = Rect(0, 0, 800, 400)
+    val noInsets = EdgeInsets(0.0, 0.0, 0.0, 0.0)
+    verify(exactly = 1) { observer.onVisibleAreaChanged(fullSurface, noInsets) }
+    val lateObserver: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(lateObserver)
+    verify(exactly = 1) { lateObserver.onVisibleAreaChanged(fullSurface, noInsets) }
+  }
+
+  @Test
+  fun `empty stable area before a known one is treated as the whole surface`() {
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(observer)
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+
+    carMapSurfaceOwner.onStableAreaChanged(Rect())
+
+    val fullSurface = Rect(0, 0, 800, 400)
+    val noInsets = EdgeInsets(0.0, 0.0, 0.0, 0.0)
+    verify(exactly = 1) { observer.onStableAreaChanged(fullSurface, noInsets) }
+    assertEquals(fullSurface, carMapSurfaceOwner.stableArea)
+    assertEquals(noInsets, carMapSurfaceOwner.stableEdgeInsets)
+  }
+
+  @Test
+  fun `empty stable area keeps the last known stable area`() {
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(observer)
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+    val knownArea = Rect(30, 20, 750, 350)
+    val knownInsets = EdgeInsets(20.0, 30.0, 50.0, 50.0)
+    carMapSurfaceOwner.onStableAreaChanged(knownArea)
+
+    carMapSurfaceOwner.onStableAreaChanged(Rect())
+
+    verify(exactly = 1) { observer.onStableAreaChanged(any(), any()) }
+    assertEquals(knownArea, carMapSurfaceOwner.stableArea)
+    assertEquals(knownInsets, carMapSurfaceOwner.stableEdgeInsets)
+  }
+
+  @Test
+  fun `repeated empty visible area notifies observers once`() {
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(observer)
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+
+    carMapSurfaceOwner.onVisibleAreaChanged(Rect())
+    carMapSurfaceOwner.onVisibleAreaChanged(Rect())
+    carMapSurfaceOwner.onVisibleAreaChanged(Rect())
+
+    verify(exactly = 1) { observer.onVisibleAreaChanged(any(), any()) }
+  }
+
+  @Test
+  fun `unknown visible area follows the size of a replacement surface`() {
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(observer)
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+    carMapSurfaceOwner.onVisibleAreaChanged(Rect())
+
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 1000, height = 600))
+
+    val noInsets = EdgeInsets(0.0, 0.0, 0.0, 0.0)
+    verifyOrder {
+      observer.onVisibleAreaChanged(Rect(0, 0, 800, 400), noInsets)
+      observer.onVisibleAreaChanged(Rect(0, 0, 1000, 600), noInsets)
+    }
+    assertEquals(500.0, carMapSurfaceOwner.visibleCenter.x, 0.0001)
+    assertEquals(300.0, carMapSurfaceOwner.visibleCenter.y, 0.0001)
+  }
+
+  @Test
+  fun `known visible area is clipped to a smaller replacement surface and kept when unknown`() {
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(observer)
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 1920, height = 1080))
+    carMapSurfaceOwner.onVisibleAreaChanged(Rect(30, 112, 1879, 1001))
+
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+    carMapSurfaceOwner.onVisibleAreaChanged(Rect())
+
+    val clipped = Rect(30, 112, 800, 400)
+    val clippedInsets = EdgeInsets(112.0, 30.0, 0.0, 0.0)
+    verify(exactly = 1) { observer.onVisibleAreaChanged(clipped, clippedInsets) }
+    verify(exactly = 2) { observer.onVisibleAreaChanged(any(), any()) }
+    assertEquals(clipped, carMapSurfaceOwner.visibleArea)
+    assertEquals(clippedInsets, carMapSurfaceOwner.visibleEdgeInsets)
+  }
+
+  @Test
+  fun `known visible area outside a replacement surface falls back to the whole surface`() {
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(observer)
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 1920, height = 1080))
+    carMapSurfaceOwner.onVisibleAreaChanged(Rect(900, 500, 1800, 1000))
+
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+
+    verify(exactly = 1) {
+      observer.onVisibleAreaChanged(Rect(0, 0, 800, 400), EdgeInsets(0.0, 0.0, 0.0, 0.0))
+    }
+  }
+
+  @Test
+  fun `changes to the host Rect after the report do not change the kept area`() {
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+    val hostRect = Rect(30, 112, 779, 381)
+    carMapSurfaceOwner.onVisibleAreaChanged(hostRect)
+
+    hostRect.setEmpty()
+    val lateObserver: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(lateObserver)
+
+    val expected = Rect(30, 112, 779, 381)
+    assertEquals(expected, carMapSurfaceOwner.visibleArea)
+    verify(exactly = 1) {
+      lateObserver.onVisibleAreaChanged(expected, EdgeInsets(112.0, 30.0, 19.0, 21.0))
+    }
+  }
+
+  @Test
+  fun `changes to the Rect an observer receives do not change the next replay`() {
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    every { observer.onVisibleAreaChanged(any(), any()) } answers { firstArg<Rect>().setEmpty() }
+    carMapSurfaceOwner.registerObserver(observer)
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+    carMapSurfaceOwner.onVisibleAreaChanged(Rect(30, 112, 779, 381))
+
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+
+    verify(exactly = 2) {
+      observer.onVisibleAreaChanged(any(), EdgeInsets(112.0, 30.0, 19.0, 21.0))
+    }
+  }
+
+  @Test
+  fun `known stable area after an empty one is applied`() {
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(observer)
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+    carMapSurfaceOwner.onStableAreaChanged(Rect())
+    val knownArea = Rect(30, 20, 750, 350)
+
+    carMapSurfaceOwner.onStableAreaChanged(knownArea)
+
+    val knownInsets = EdgeInsets(20.0, 30.0, 50.0, 50.0)
+    verifyOrder {
+      observer.onStableAreaChanged(Rect(0, 0, 800, 400), EdgeInsets(0.0, 0.0, 0.0, 0.0))
+      observer.onStableAreaChanged(knownArea, knownInsets)
+    }
+    assertEquals(knownInsets, carMapSurfaceOwner.stableEdgeInsets)
+  }
+
+  @Test
+  fun `empty stable area received before the surface uses the surface once it is available`() {
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    carMapSurfaceOwner.registerObserver(observer)
+    carMapSurfaceOwner.setup(carContext, mapInitOptions)
+
+    carMapSurfaceOwner.onStableAreaChanged(Rect())
+    verify(exactly = 0) { observer.onStableAreaChanged(any(), any()) }
+    carMapSurfaceOwner.onSurfaceAvailable(surfaceContainer(testSurface, width = 800, height = 400))
+
+    verify(exactly = 1) {
+      observer.onStableAreaChanged(Rect(0, 0, 800, 400), EdgeInsets(0.0, 0.0, 0.0, 0.0))
+    }
+  }
+
+  @Test
+  fun `MAP_VIEW empty visible area while the view surface is pending uses the surface once created`() {
+    val owner = mapViewOwner()
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    owner.registerObserver(observer)
+    owner.onSurfaceAvailable(mapViewSurfaceContainer())
+
+    owner.onVisibleAreaChanged(Rect())
+    verify(exactly = 0) { observer.onVisibleAreaChanged(any(), any()) }
+    mapViewSurfaceCallback.captured.surfaceCreated(mapViewSurfaceHolder)
+
+    verify(exactly = 1) {
+      observer.onVisibleAreaChanged(Rect(0, 0, 800, 400), EdgeInsets(0.0, 0.0, 0.0, 0.0))
+    }
+  }
+
+  @Test
+  fun `MAP_VIEW keeps the unknown area while a replacement is pending and resizes it once created`() {
+    val owner = mapViewOwner()
+    val observer: MapboxCarMapObserver = mockk(relaxed = true)
+    owner.registerObserver(observer)
+    owner.onSurfaceAvailable(mapViewSurfaceContainer())
+    mapViewSurfaceCallback.captured.surfaceCreated(mapViewSurfaceHolder)
+    owner.onVisibleAreaChanged(Rect())
+
+    owner.onSurfaceAvailable(mapViewSurfaceContainer(width = 1000, height = 600))
+
+    assertEquals(Rect(0, 0, 800, 400), owner.visibleArea)
+    mapViewSurfaceCallback.captured.surfaceCreated(mapViewSurfaceHolder)
+    assertEquals(Rect(0, 0, 1000, 600), owner.visibleArea)
+    verifyOrder {
+      observer.onVisibleAreaChanged(Rect(0, 0, 800, 400), EdgeInsets(0.0, 0.0, 0.0, 0.0))
+      observer.onVisibleAreaChanged(Rect(0, 0, 1000, 600), EdgeInsets(0.0, 0.0, 0.0, 0.0))
+    }
+  }
+
+  private fun surfaceContainer(surface: Surface, width: Int, height: Int): SurfaceContainer = mockk {
+    every { this@mockk.width } returns width
+    every { this@mockk.height } returns height
+    every { this@mockk.surface } returns surface
+  }
+
   private fun mapViewOwner(options: MapInitOptions = mapInitOptions): CarMapSurfaceOwner {
     every { mapInitOptions.plugins } returns listOf(Plugin.Mapbox(Plugin.MAPBOX_LIFECYCLE_PLUGIN_ID))
     every { MapSurfaceProvider.createMapViewDisplay(any(), any(), any()) } returns testMapViewDisplay
