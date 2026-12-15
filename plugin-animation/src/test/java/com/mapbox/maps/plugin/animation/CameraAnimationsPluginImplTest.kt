@@ -8,6 +8,8 @@ import android.animation.ValueAnimator
 import android.os.Handler
 import android.os.Looper.getMainLooper
 import androidx.core.animation.addListener
+import com.mapbox.common.MainMapboxThreadProvider
+import com.mapbox.common.mapboxThreadProvider
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.CameraPositionPoint
@@ -16,6 +18,7 @@ import com.mapbox.maps.CameraViewPoint
 import com.mapbox.maps.CameraViewPointFollowsPositionPoint
 import com.mapbox.maps.CameraViewPointState
 import com.mapbox.maps.EdgeInsets
+import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.ScreenCoordinate
 import com.mapbox.maps.dsl.cameraOptions
 import com.mapbox.maps.logE
@@ -31,7 +34,9 @@ import com.mapbox.maps.plugin.animation.animator.CameraPitchAnimator
 import com.mapbox.maps.plugin.animation.animator.CameraViewPointAnimator
 import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider
+import com.mapbox.maps.plugin.delegates.MapThreadDelegate
 import com.mapbox.maps.plugin.delegates.MapTransformDelegate
+import com.mapbox.maps.threading.AnimationThreadController
 import com.mapbox.maps.toCameraOptions
 import io.mockk.Runs
 import io.mockk.every
@@ -46,6 +51,7 @@ import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import io.mockk.verifyOrder
+import kotlinx.coroutines.Dispatchers
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -60,6 +66,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.LooperMode
 import org.robolectric.shadows.ShadowLog
 import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @LooperMode(LooperMode.Mode.PAUSED)
@@ -109,6 +117,10 @@ class CameraAnimationsPluginImplTest {
     every { logE(any(), any()) } just Runs
     every { delegateProvider.mapCameraManagerDelegate } returns mapCameraManagerDelegate
     every { delegateProvider.mapTransformDelegate } returns mapTransformDelegate
+    val mapThreadDelegate = mockk<MapThreadDelegate>(relaxed = true)
+    every { mapThreadDelegate.looper } returns getMainLooper()
+    every { mapThreadDelegate.dispatcher } returns Dispatchers.Main
+    every { delegateProvider.mapThreadDelegate } returns mapThreadDelegate
     cameraAnimationsPluginImpl = CameraAnimationsPluginImpl().apply {
       onDelegateProvider(delegateProvider)
     }
@@ -127,7 +139,7 @@ class CameraAnimationsPluginImplTest {
     )
     cameraAnimationsPluginImpl.registerAnimators(*animators)
     animators.forEach {
-      verify { it.addInternalListener(any()) }
+      verify { it.addInternalListener(any(), any()) }
     }
     animators.forEach {
       assertTrue(cameraAnimationsPluginImpl.animators.contains(it))
@@ -143,7 +155,7 @@ class CameraAnimationsPluginImplTest {
     cameraAnimationsPluginImpl.unregisterAnimators(*animators)
     animators.forEach {
       verify {
-        it.addInternalListener(any())
+        it.addInternalListener(any(), any())
         it.removeInternalListener()
       }
     }
@@ -159,10 +171,135 @@ class CameraAnimationsPluginImplTest {
     cameraAnimationsPluginImpl.unregisterAllAnimators()
     animators.forEach {
       verify {
-        it.addInternalListener(any())
+        it.addInternalListener(any(), any())
         it.removeInternalListener()
       }
     }
+  }
+
+  @OptIn(MapboxExperimental::class)
+  @Test
+  fun `registerAnimators from the background animation thread completes on the Mapbox thread`() {
+    withBackgroundAnimationThread {
+      onBackgroundAnimationThread {
+        cameraAnimationsPluginImpl.registerAnimators(centerAnimator, bearingAnimator)
+      }
+
+      assertTrue(MAPBOX_THREAD_ONLY, cameraAnimationsPluginImpl.animators.isEmpty())
+      shadowOf(getMainLooper()).idle()
+      assertEquals(setOf(centerAnimator, bearingAnimator), cameraAnimationsPluginImpl.animators)
+    }
+  }
+
+  @OptIn(MapboxExperimental::class)
+  @Test
+  fun `unregisterAnimators from the background animation thread completes on the Mapbox thread`() {
+    withBackgroundAnimationThread {
+      cameraAnimationsPluginImpl.registerAnimators(centerAnimator, bearingAnimator)
+
+      onBackgroundAnimationThread {
+        cameraAnimationsPluginImpl.unregisterAnimators(centerAnimator, bearingAnimator)
+      }
+
+      assertEquals(MAPBOX_THREAD_ONLY, 2, cameraAnimationsPluginImpl.animators.size)
+      shadowOf(getMainLooper()).idle()
+      assertTrue(cameraAnimationsPluginImpl.animators.isEmpty())
+    }
+  }
+
+  @OptIn(MapboxExperimental::class)
+  @Test
+  fun `cancelAllAnimators from the background animation thread completes on the Mapbox thread`() {
+    withBackgroundAnimationThread {
+      cameraAnimationsPluginImpl.registerAnimators(centerAnimator, bearingAnimator)
+      val ownerReads = mutableListOf<Thread>()
+      listOf(centerAnimator, bearingAnimator).forEach { animator ->
+        every { animator.owner } answers {
+          synchronized(ownerReads) { ownerReads.add(Thread.currentThread()) }
+          null
+        }
+      }
+
+      onBackgroundAnimationThread {
+        cameraAnimationsPluginImpl.cancelAllAnimators()
+      }
+
+      assertTrue(MAPBOX_THREAD_ONLY, synchronized(ownerReads) { ownerReads.isEmpty() })
+      shadowOf(getMainLooper()).idle()
+      assertEquals(listOf(getMainLooper().thread, getMainLooper().thread), synchronized(ownerReads) { ownerReads.toList() })
+    }
+  }
+
+  @OptIn(MapboxExperimental::class)
+  @Test
+  fun `playAnimatorsTogether from the background animation thread completes on the Mapbox thread`() {
+    val pitch = createPitchAnimator(15.0, 0, 5)
+    val bearing = createBearingAnimator(10.0, 0, 5)
+    var startedOn: Thread? = null
+    pitch.addListener(onStart = { startedOn = Thread.currentThread() })
+    withBackgroundAnimationThread {
+      onBackgroundAnimationThread {
+        cameraAnimationsPluginImpl.playAnimatorsTogether(pitch, bearing)
+      }
+
+      assertTrue(MAPBOX_THREAD_ONLY, cameraAnimationsPluginImpl.animators.isEmpty())
+      // Without the background thread, the set starts right where it's played: on the Mapbox thread.
+      AnimationThreadController.useMainThread()
+      shadowOf(getMainLooper()).idle()
+      assertEquals(getMainLooper().thread, startedOn)
+    }
+  }
+
+  @OptIn(MapboxExperimental::class)
+  @Test
+  fun `playAnimatorsSequentially from the background animation thread completes on the Mapbox thread`() {
+    val pitch = createPitchAnimator(15.0, 0, 5)
+    val bearing = createBearingAnimator(10.0, 0, 5)
+    var startedOn: Thread? = null
+    pitch.addListener(onStart = { startedOn = Thread.currentThread() })
+    withBackgroundAnimationThread {
+      onBackgroundAnimationThread {
+        cameraAnimationsPluginImpl.playAnimatorsSequentially(pitch, bearing)
+      }
+
+      assertTrue(MAPBOX_THREAD_ONLY, cameraAnimationsPluginImpl.animators.isEmpty())
+      // Without the background thread, the set starts right where it's played: on the Mapbox thread.
+      AnimationThreadController.useMainThread()
+      shadowOf(getMainLooper()).idle()
+      assertEquals(getMainLooper().thread, startedOn)
+    }
+  }
+
+  @OptIn(MapboxExperimental::class, com.mapbox.annotation.MapboxExperimental::class)
+  private fun withBackgroundAnimationThread(block: () -> Unit) {
+    // useBackgroundThread only starts the thread when the Mapbox thread is main.
+    mapboxThreadProvider = MainMapboxThreadProvider()
+    AnimationThreadController.useBackgroundThread()
+    try {
+      block()
+    } finally {
+      AnimationThreadController.useMainThread()
+    }
+  }
+
+  /**
+   * Calls [block] on the background animation thread, where animator listeners fire when it's in
+   * use, and rethrows what it threw.
+   */
+  @OptIn(MapboxExperimental::class)
+  private fun onBackgroundAnimationThread(block: () -> Unit) {
+    var error: Throwable? = null
+    val called = CountDownLatch(1)
+    AnimationThreadController.jumpToAnimatorThreadIfNeeded {
+      try {
+        block()
+      } catch (t: Throwable) {
+        error = t
+      }
+      called.countDown()
+    }
+    assertTrue(called.await(5, TimeUnit.SECONDS))
+    error?.let { throw it }
   }
 
   @Test
@@ -216,8 +353,8 @@ class CameraAnimationsPluginImplTest {
       mapAnimationOptions { duration(DURATION) }
     )
     verify {
-      centerAnimator.addInternalListener(any())
-      bearingAnimator.addInternalListener(any())
+      centerAnimator.addInternalListener(any(), any())
+      bearingAnimator.addInternalListener(any(), any())
     }
   }
 
@@ -229,8 +366,8 @@ class CameraAnimationsPluginImplTest {
       mapAnimationOptions { duration(DURATION) }
     )
     verify {
-      centerAnimator.addInternalListener(any())
-      bearingAnimator.addInternalListener(any())
+      centerAnimator.addInternalListener(any(), any())
+      bearingAnimator.addInternalListener(any(), any())
     }
   }
 
@@ -243,8 +380,8 @@ class CameraAnimationsPluginImplTest {
       mapAnimationOptions { duration(DURATION) }
     )
     verify {
-      centerAnimator.addInternalListener(any())
-      bearingAnimator.addInternalListener(any())
+      centerAnimator.addInternalListener(any(), any())
+      bearingAnimator.addInternalListener(any(), any())
     }
   }
 
@@ -257,8 +394,8 @@ class CameraAnimationsPluginImplTest {
       mapAnimationOptions { duration(DURATION) }
     )
     verify {
-      centerAnimator.addInternalListener(any())
-      bearingAnimator.addInternalListener(any())
+      centerAnimator.addInternalListener(any(), any())
+      bearingAnimator.addInternalListener(any(), any())
     }
   }
 
@@ -267,8 +404,8 @@ class CameraAnimationsPluginImplTest {
     cameraAnimationsPluginImpl.cameraAnimationsFactory = cameraAnimatorsFactory
     cameraAnimationsPluginImpl.pitchBy(VALUE, mapAnimationOptions { duration(DURATION) })
     verify {
-      centerAnimator.addInternalListener(any())
-      bearingAnimator.addInternalListener(any())
+      centerAnimator.addInternalListener(any(), any())
+      bearingAnimator.addInternalListener(any(), any())
     }
   }
 
@@ -2044,6 +2181,7 @@ class CameraAnimationsPluginImplTest {
 
   companion object {
     private const val DURATION = 3000L
+    private const val MAPBOX_THREAD_ONLY = "this must only run on the Mapbox thread"
     const val VALUE = 10.0
     val cameraState: CameraState = CameraState(
       Point.fromLngLat(VALUE, VALUE),
@@ -2093,6 +2231,10 @@ class RegisterCameraCenterAnimatorUsingShortestPathTest(
     every { logE(any(), any()) } just Runs
     every { delegateProvider.mapCameraManagerDelegate } returns mapCameraManagerDelegate
     every { delegateProvider.mapTransformDelegate } returns mapTransformDelegate
+    val mapThreadDelegate = mockk<MapThreadDelegate>(relaxed = true)
+    every { mapThreadDelegate.looper } returns getMainLooper()
+    every { mapThreadDelegate.dispatcher } returns Dispatchers.Main
+    every { delegateProvider.mapThreadDelegate } returns mapThreadDelegate
     cameraAnimationsPluginImpl = CameraAnimationsPluginImpl().apply {
       onDelegateProvider(delegateProvider)
     }
@@ -2116,7 +2258,7 @@ class RegisterCameraCenterAnimatorUsingShortestPathTest(
       0.0
     )
     val cameraCenterAnimator = mockk<CameraCenterAnimator> {
-      every { addInternalListener(capture(internalListenerSlot)) } just runs
+      every { addInternalListener(capture(internalListenerSlot), any()) } just runs
       every { canceled } returns false
       every { skipped } returns true
       every { targets } returns testTargets

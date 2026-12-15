@@ -155,8 +155,8 @@ class CameraAnimatorThreadRaceTest {
     val reads = AtomicLong()
     val stopReader = AtomicBoolean(false)
     val readerDone = CountDownLatch(1)
-    AnimationThreadController.postOnAnimatorThread {
-      // Re-post through the looper handler because postOnAnimatorThread would run inline here.
+    AnimationThreadController.jumpToAnimatorThreadIfNeeded {
+      // Re-post through the looper handler because jumpToAnimatorThreadIfNeeded would run inline here.
       val animatorHandler = Handler(Looper.myLooper()!!)
       var fraction = 0f
       lateinit var chunk: Runnable
@@ -195,7 +195,7 @@ class CameraAnimatorThreadRaceTest {
         finished.countDown()
       } else {
         // Wait until this batch's posted writes have run on the animator thread.
-        AnimationThreadController.postOnAnimatorThread { mainHandler.post(batch) }
+        AnimationThreadController.jumpToAnimatorThreadIfNeeded { mainHandler.post(batch) }
       }
     }
     mainHandler.post(batch)

@@ -12,6 +12,19 @@ import com.mapbox.maps.plugin.MapPlugin
 
 /**
  * Interface to interact with Camera Animations plugin
+ *
+ * Call it on the Mapbox thread, which is the main thread by default. The same applies to the
+ * [com.mapbox.common.Cancelable] returned by high-level animations such as [easeTo] and [flyTo], and to registered
+ * [CameraAnimator]s.
+ *
+ * Animator listeners and camera change listeners are called on the Mapbox thread. If a `MapboxThreadProvider` makes
+ * the Mapbox thread a background thread, hop to the main thread before touching views.
+ *
+ * When [com.mapbox.maps.threading.AnimationThreadController.useBackgroundThread] is in use, animator listeners
+ * are called on the background animation thread instead. From there, [registerAnimators], [unregisterAnimators],
+ * [cancelAllAnimators], [playAnimatorsTogether] and [playAnimatorsSequentially] can be called too. They then
+ * complete later, on the Mapbox thread. High-level animations such as [easeTo] and [flyTo] must still be started
+ * on the Mapbox thread.
  */
 interface CameraAnimationsPlugin : MapPlugin {
 

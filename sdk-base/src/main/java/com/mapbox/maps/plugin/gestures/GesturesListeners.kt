@@ -108,7 +108,7 @@ interface OnRotateListener {
  * makes the Mapbox thread a background thread, hop to the main thread before touching views.
  *
  * The zoom animations after a double tap, a two finger tap or a pinch released with velocity call
- * [onScale] and [onScaleEnd] from the camera animators, on the thread that runs them: the main
+ * [onScale] and [onScaleEnd] from the camera animators, on the thread that runs them: the Mapbox
  * thread, unless `AnimationThreadController.useBackgroundThread` is in use.
  */
 interface OnScaleListener {

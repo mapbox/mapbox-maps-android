@@ -20,10 +20,11 @@ class PuckAccuracyRadiusAnimatorTest {
   private lateinit var userConfiguredAnimator: ValueAnimator
 
   private val accuracyRadiusChangedListener = mockk<OnIndicatorAccuracyRadiusChangedListener>(relaxed = true)
+  private val mapThreadDelegate = FakeMapThreadDelegate()
 
   @Before
   fun setUp() {
-    val animator = PuckAccuracyRadiusAnimator(accuracyRadiusChangedListener)
+    val animator = PuckAccuracyRadiusAnimator(accuracyRadiusChangedListener, mapThreadDelegate)
     userConfiguredAnimator = spyk(animator.clone())
     animator.userConfiguredAnimator = userConfiguredAnimator
     accuracyRadiusAnimator = spyk(animator)

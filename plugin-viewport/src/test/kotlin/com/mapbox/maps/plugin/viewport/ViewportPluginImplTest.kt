@@ -1,8 +1,11 @@
 package com.mapbox.maps.plugin.viewport
 
 import android.os.Handler
+import android.os.HandlerThread
+import android.os.Looper
 import com.mapbox.common.Cancelable
 import com.mapbox.geojson.Point
+import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.MapboxStyleManager
 import com.mapbox.maps.plugin.animation.CameraAnimationsPlugin
 import com.mapbox.maps.plugin.animation.camera
@@ -10,6 +13,7 @@ import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider
 import com.mapbox.maps.plugin.delegates.MapListenerDelegate
 import com.mapbox.maps.plugin.delegates.MapPluginProviderDelegate
+import com.mapbox.maps.plugin.delegates.MapThreadDelegate
 import com.mapbox.maps.plugin.locationcomponent.LocationComponentPlugin
 import com.mapbox.maps.plugin.locationcomponent.location
 import com.mapbox.maps.plugin.viewport.data.DefaultViewportTransitionOptions
@@ -31,12 +35,14 @@ import io.mockk.verifyOrder
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
+@OptIn(MapboxExperimental::class)
 @RunWith(RobolectricTestRunner::class)
 class ViewportPluginImplTest {
   private val delegateProvider = mockk<MapDelegateProvider>()
@@ -46,6 +52,9 @@ class ViewportPluginImplTest {
   private val cameraPlugin = mockk<CameraAnimationsPlugin>()
   private val locationPlugin = mockk<LocationComponentPlugin>()
   private val handler = mockk<Handler>()
+  private val mapThreadDelegate = mockk<MapThreadDelegate>()
+  private val mapboxThread = HandlerThread("TestMapboxThread").apply { start() }
+  private var handlerLooper: Looper? = null
   private val completeSlot = slot<CompletionListener>()
   private val runnableSlot = mutableListOf<Runnable>()
   private val statusObserver = mockk<ViewportStatusObserver>()
@@ -60,6 +69,8 @@ class ViewportPluginImplTest {
     every { delegateProvider.mapPluginProviderDelegate } returns mapPluginProviderDelegate
     every { delegateProvider.mapCameraManagerDelegate } returns mapCameraManagerDelegate
     every { delegateProvider.mapListenerDelegate } returns mapListenerDelegate
+    every { delegateProvider.mapThreadDelegate } returns mapThreadDelegate
+    every { mapThreadDelegate.looper } returns mapboxThread.looper
     every { mapListenerDelegate.subscribeRenderFrameStarted(any()) } returns mockk()
     mockkStatic(CAMERA_ANIMATIONS_UTILS)
     mockkStatic(LOCATION_COMPONENT_UTILS)
@@ -79,7 +90,10 @@ class ViewportPluginImplTest {
       firstArg<(MapboxStyleManager) -> Unit>().invoke(mockk(relaxed = true))
       Cancelable { }
     }
-    viewportPlugin = ViewportPluginImpl(handler)
+    viewportPlugin = ViewportPluginImpl { looper ->
+      handlerLooper = looper
+      handler
+    }
     viewportPlugin.onDelegateProvider(delegateProvider)
     viewportPlugin.addStatusObserver(statusObserver)
   }
@@ -89,6 +103,12 @@ class ViewportPluginImplTest {
     unmockkStatic(CAMERA_ANIMATIONS_UTILS)
     unmockkStatic(LOCATION_COMPONENT_UTILS)
     unmockkAll()
+    mapboxThread.quitSafely()
+  }
+
+  @Test
+  fun `status observers are notified on the Mapbox thread`() {
+    assertSame(mapboxThread.looper, handlerLooper)
   }
 
   @Test

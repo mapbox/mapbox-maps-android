@@ -7,6 +7,7 @@ import androidx.annotation.RestrictTo
 import androidx.annotation.VisibleForTesting
 import androidx.annotation.VisibleForTesting.Companion.PRIVATE
 import com.mapbox.common.location.LocationError
+import com.mapbox.common.runOrDispatch
 import com.mapbox.geojson.Point
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.MapboxLocationComponentException
@@ -213,6 +214,7 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
         return
       }
       if (locationPuckManager == null) {
+        @OptIn(MapboxExperimental::class)
         locationPuckManager = LocationPuckManager(
           settings = internalSettings,
           weakContext = weakContext,
@@ -226,7 +228,8 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
             indicatorPositionChangedListener,
             indicatorBearingChangedListener,
             indicatorAccuracyRadiusChangedListener,
-            style.pixelRatio
+            style.pixelRatio,
+            delegateProvider.mapThreadDelegate
           )
         )
       }
@@ -297,7 +300,7 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
    * @param options if specified explicitly will apply current animator option to single location update animation.
    *  Otherwise default animator options will be used.
    */
-  override fun onLocationUpdated(vararg location: Point, options: (ValueAnimator.() -> Unit)?) {
+  override fun onLocationUpdated(vararg location: Point, options: (ValueAnimator.() -> Unit)?) = onMapboxThread {
     locationPuckManager?.updateCurrentPosition(*location, options = options)
   }
 
@@ -308,7 +311,7 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
    * @param options if specified explicitly will apply current animator option to single location bearing animation.
    *  Otherwise default animator options will be used.
    */
-  override fun onBearingUpdated(vararg bearing: Double, options: (ValueAnimator.() -> Unit)?) {
+  override fun onBearingUpdated(vararg bearing: Double, options: (ValueAnimator.() -> Unit)?) = onMapboxThread {
     locationPuckManager?.updateCurrentBearing(*bearing, options = options)
   }
 
@@ -322,7 +325,7 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
   override fun onHorizontalAccuracyRadiusUpdated(
     vararg radius: Double,
     options: (ValueAnimator.() -> Unit)?
-  ) {
+  ) = onMapboxThread {
     locationPuckManager?.updateHorizontalAccuracyRadius(*radius, options = options)
   }
 
@@ -330,7 +333,7 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
    * Update [ValueAnimator] options that will be used to animate between [Point] updates by default.
    * This will apply to all upcoming updates.
    */
-  override fun onPuckLocationAnimatorDefaultOptionsUpdated(options: ValueAnimator.() -> Unit) {
+  override fun onPuckLocationAnimatorDefaultOptionsUpdated(options: ValueAnimator.() -> Unit) = onMapboxThread {
     locationPuckManager?.updateLocationAnimator(options)
   }
 
@@ -338,7 +341,7 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
    * Update [ValueAnimator] options that will be used to animate between bearing [Double] updates by default.
    * This will apply to all upcoming updates.
    */
-  override fun onPuckBearingAnimatorDefaultOptionsUpdated(options: ValueAnimator.() -> Unit) {
+  override fun onPuckBearingAnimatorDefaultOptionsUpdated(options: ValueAnimator.() -> Unit) = onMapboxThread {
     locationPuckManager?.updateBearingAnimator(options)
   }
 
@@ -346,7 +349,7 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
    * Called whenever there is an error with the location provider.
    * @param error The actual [LocationError]
    */
-  override fun onError(error: LocationError) {
+  override fun onError(error: LocationError) = onMapboxThread {
     locationPuckManager?.onLocationError(error)
   }
 
@@ -354,7 +357,7 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
    * Update [ValueAnimator] options that will be used to animate between accuracy radius [Double] updates by default.
    * This will apply to all upcoming updates.
    */
-  override fun onPuckAccuracyRadiusAnimatorDefaultOptionsUpdated(options: ValueAnimator.() -> Unit) {
+  override fun onPuckAccuracyRadiusAnimatorDefaultOptionsUpdated(options: ValueAnimator.() -> Unit) = onMapboxThread {
     locationPuckManager?.updateAccuracyRadiusAnimator(options)
   }
 
@@ -363,6 +366,17 @@ internal class LocationComponentPluginImpl : LocationComponentPlugin, LocationCo
    */
   override fun onDelegateProvider(delegateProvider: MapDelegateProvider) {
     this.delegateProvider = delegateProvider
+  }
+
+  /**
+   * Runs [block] on the Mapbox Thread, inline when already there.
+   *
+   * [LocationConsumer] documents no thread, so a [LocationProvider] can call it from any thread,
+   * including one without a Looper. [LocationPuckManager] must run on the Mapbox Thread: it reads
+   * the camera, keeps the last location and bearing, and starts the puck's animators from there.
+   */
+  private inline fun onMapboxThread(crossinline block: () -> Unit) {
+    delegateProvider.mapThreadDelegate.dispatcher.runOrDispatch { block() }
   }
 
   /**

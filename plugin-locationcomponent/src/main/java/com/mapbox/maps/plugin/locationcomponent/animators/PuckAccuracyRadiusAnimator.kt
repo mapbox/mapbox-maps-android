@@ -3,14 +3,20 @@ package com.mapbox.maps.plugin.locationcomponent.animators
 import android.graphics.Color
 import androidx.annotation.ColorInt
 import androidx.annotation.RestrictTo
+import com.mapbox.maps.MapboxExperimental
+import com.mapbox.maps.plugin.delegates.MapThreadDelegate
 import com.mapbox.maps.plugin.locationcomponent.OnIndicatorAccuracyRadiusChangedListener
 
+@OptIn(MapboxExperimental::class)
 @RestrictTo(RestrictTo.Scope.LIBRARY)
-internal class PuckAccuracyRadiusAnimator(private val accuracyRadiusChangedListener: OnIndicatorAccuracyRadiusChangedListener) :
-  PuckAnimator<Double>(Evaluators.DOUBLE) {
+internal class PuckAccuracyRadiusAnimator(
+  private val accuracyRadiusChangedListener: OnIndicatorAccuracyRadiusChangedListener,
+  mapThreadDelegate: MapThreadDelegate,
+) : PuckAnimator<Double>(Evaluators.DOUBLE, mapThreadDelegate) {
 
   @ColorInt
   internal var accuracyCircleColor = Color.BLUE
+
   @ColorInt
   internal var accuracyCircleBorderColor = Color.BLUE
 

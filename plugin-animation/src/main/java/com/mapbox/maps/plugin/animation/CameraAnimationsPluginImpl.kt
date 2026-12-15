@@ -9,6 +9,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.annotation.VisibleForTesting.Companion.PRIVATE
 import com.mapbox.common.Cancelable
 import com.mapbox.common.MapboxTracing
+import com.mapbox.common.runOrDispatch
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.CameraPositionPoint
@@ -17,6 +18,7 @@ import com.mapbox.maps.CameraViewPointFollowsPositionPoint
 import com.mapbox.maps.CameraViewPointState
 import com.mapbox.maps.EdgeInsets
 import com.mapbox.maps.MAPS_SDK_TRACE_PREFIX
+import com.mapbox.maps.MapThreadChecker
 import com.mapbox.maps.MapboxCameraAnimationException
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.ScreenCoordinate
@@ -36,9 +38,10 @@ import com.mapbox.maps.plugin.animation.animator.isSameAs
 import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider
 import com.mapbox.maps.plugin.delegates.MapProjectionDelegate
+import com.mapbox.maps.plugin.delegates.MapThreadDelegate
 import com.mapbox.maps.plugin.delegates.MapTransformDelegate
-import com.mapbox.maps.threading.AnimationThreadController.postOnAnimatorThread
-import com.mapbox.maps.threading.AnimationThreadController.postOnMainThread
+import com.mapbox.maps.threading.AnimationThreadController.isOnBackgroundAnimationThread
+import com.mapbox.maps.threading.AnimationThreadController.jumpToAnimatorThreadIfNeeded
 import com.mapbox.maps.threading.AnimationThreadController.usingBackgroundThread
 import com.mapbox.maps.util.isEmpty
 import java.util.concurrent.CopyOnWriteArraySet
@@ -56,8 +59,7 @@ import kotlin.properties.Delegates
  *     That actually means that animation start order matters. High-level animations [flyTo] and [easeTo]
  *     will always trigger camera center animator first.
  *
- * [CameraAnimationsPluginImpl] is NOT thread-safe meaning all animations must be started from one thread.
- * However, it doesn't have to be the UI thread.
+ * [CameraAnimationsPluginImpl] is NOT thread-safe. Use it on the Mapbox thread, see [CameraAnimationsPlugin].
  */
 @OptIn(MapboxExperimental::class)
 @RestrictTo(RestrictTo.Scope.LIBRARY)
@@ -172,9 +174,20 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
   private var cameraOptionsBuilder = CameraOptions.Builder()
 
   private lateinit var mapDelegateProvider: MapDelegateProvider
+  /**
+   * Asserts that control-API entry points (registerAnimators, unregisterAnimators,
+   * cancelAllAnimators, the high-level animation builders) are actually called from this map
+   * instance's own Mapbox Thread, as callers are required to. These entry points don't hop
+   * themselves, except from the background animation thread (see [onMapboxThread]), so this
+   * catches a caller that forgot to.
+   */
+  private lateinit var animatorMapThreadChecker: MapThreadChecker
   private lateinit var mapCameraManagerDelegate: MapCameraManagerDelegate
   private lateinit var mapTransformDelegate: MapTransformDelegate
   private lateinit var mapProjectionDelegate: MapProjectionDelegate
+
+  @OptIn(MapboxExperimental::class)
+  private lateinit var mapThreadDelegate: MapThreadDelegate
   private val getCurrentCameraState = {
     mapCameraManagerDelegate.cameraState
   }
@@ -194,10 +207,27 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
    */
   override fun onDelegateProvider(delegateProvider: MapDelegateProvider) {
     mapDelegateProvider = delegateProvider
+    animatorMapThreadChecker = MapThreadChecker(delegateProvider.mapThreadDelegate.looper)
     mapCameraManagerDelegate = mapDelegateProvider.mapCameraManagerDelegate
     mapTransformDelegate = mapDelegateProvider.mapTransformDelegate
     mapProjectionDelegate = mapDelegateProvider.mapProjectionDelegate
     cameraAnimationsFactory = CameraAnimatorsFactory(mapDelegateProvider)
+    mapThreadDelegate = mapDelegateProvider.mapThreadDelegate
+  }
+
+  /**
+   * Runs [block] on the Mapbox Thread for the entry points that change the registered animators.
+   * Callers must be on the Mapbox Thread, which [animatorMapThreadChecker] asserts. The one
+   * exception is the background animation thread: animator listeners fire there when it's in use,
+   * and can register, unregister or cancel animators. Those calls are posted to the Mapbox Thread.
+   */
+  private inline fun onMapboxThread(crossinline block: () -> Unit) {
+    if (isOnBackgroundAnimationThread()) {
+      mapThreadDelegate.dispatcher.runOrDispatch { block() }
+    } else {
+      animatorMapThreadChecker.throwIfNotMainThread()
+      block()
+    }
   }
 
   /**
@@ -319,8 +349,8 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
   }
 
   private fun registerInternalListener(animator: CameraAnimator<*>) {
-    postOnAnimatorThread {
-      animator.addInternalListener(object : Animator.AnimatorListener {
+    jumpToAnimatorThreadIfNeeded {
+      val internalListener = object : Animator.AnimatorListener {
 
         override fun onAnimationStart(animation: Animator) {
           // Hack needed to register update listener earlier for 0 duration animators
@@ -330,7 +360,10 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
           if (usingBackgroundThread && animation.duration == 0L) {
             registerInternalUpdateListener(animation as CameraAnimator<*>)
           }
-          postOnMainThread {
+          // With usingBackgroundThread this fires on the background animation thread, so it's
+          // posted to the Mapbox thread. Otherwise the animator was started on the Mapbox thread
+          // and this runs inline.
+          mapThreadDelegate.dispatcher.runOrDispatch {
             onAnimationStartInternal(animation)
           }
         }
@@ -365,7 +398,7 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
                     startingAnimator.owner
                   )
                 }
-                postOnAnimatorThread {
+                jumpToAnimatorThreadIfNeeded {
                   existingAnimator.cancel()
                 }
               }
@@ -375,7 +408,7 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
             if (!usingBackgroundThread || startingAnimator.duration != 0L) {
               // Register after updateObjectValues() on the animator thread so early frames
               // can't observe the animator before its real animation values are installed.
-              postOnAnimatorThread {
+              jumpToAnimatorThreadIfNeeded {
                 registerInternalUpdateListener(startingAnimator)
               }
             }
@@ -391,11 +424,11 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
         }
 
         override fun onAnimationEnd(animation: Animator) {
-          postOnMainThread { finishAnimation(animation, AnimationFinishStatus.ENDED) }
+          mapThreadDelegate.dispatcher.runOrDispatch { finishAnimation(animation, AnimationFinishStatus.ENDED) }
         }
 
         override fun onAnimationCancel(animation: Animator) {
-          postOnMainThread { finishAnimation(animation, AnimationFinishStatus.CANCELED) }
+          mapThreadDelegate.dispatcher.runOrDispatch { finishAnimation(animation, AnimationFinishStatus.CANCELED) }
         }
 
         override fun onAnimationRepeat(animation: Animator) {}
@@ -446,7 +479,8 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
             "Could not finish animation as it must be an instance of CameraAnimator and not null!"
           )
         }
-      })
+      }
+      animator.addInternalListener(internalListener, animatorMapThreadChecker)
     }
   }
 
@@ -461,10 +495,12 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
   }
 
   private fun registerInternalUpdateListener(animator: CameraAnimator<*>) {
-    // Since we have the `animator` we can constructor the update listener once here instead of
-    // every time the animator is updated.
-    val updateInternalFun = { onAnimationUpdateInternal(animator) }
-    animator.addInternalUpdateListener { postOnMainThread(updateInternalFun) }
+    animator.addInternalUpdateListener {
+      // Fires on the background animation thread when usingBackgroundThread, otherwise on the
+      // Mapbox thread. runOrDispatch is inline, so this block splices into this listener, which
+      // is created once here rather than per frame.
+      mapThreadDelegate.dispatcher.runOrDispatch { onAnimationUpdateInternal(animator) }
+    }
   }
 
   private fun onAnimationUpdateInternal(animator: CameraAnimator<*>) {
@@ -505,7 +541,7 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
 
   private fun cancelAnimatorSet() {
     highLevelAnimatorSet?.let {
-      postOnAnimatorThread {
+      jumpToAnimatorThreadIfNeeded {
         it.animatorSet.cancel()
         it.animatorSet.removeAllListeners()
       }
@@ -521,20 +557,18 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
    */
   override fun registerAnimators(
     vararg cameraAnimators: ValueAnimator
-  ) {
-    postOnMainThread {
-      for (animator in cameraAnimators) {
-        if (animator is CameraAnimator<*>) {
-          registerInternalListener(animator)
-        } else {
-          logW(TAG, "All animators must be CameraAnimator's to be registered!")
-          return@postOnMainThread
-        }
+  ) = onMapboxThread {
+    for (animator in cameraAnimators) {
+      if (animator is CameraAnimator<*>) {
+        registerInternalListener(animator)
+      } else {
+        logW(TAG, "All animators must be CameraAnimator's to be registered!")
+        return@onMapboxThread
       }
-      animators.addAll(cameraAnimators.map { it as CameraAnimator<*> })
-      if (debugMode) {
-        logI(TAG, "Registered ${cameraAnimators.size} animators. Currently, ${animators.size} animators registered.")
-      }
+    }
+    animators.addAll(cameraAnimators.map { it as CameraAnimator<*> })
+    if (debugMode) {
+      logI(TAG, "Registered ${cameraAnimators.size} animators. Currently, ${animators.size} animators registered.")
     }
   }
 
@@ -547,24 +581,22 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
   override fun unregisterAnimators(
     vararg cameraAnimators: ValueAnimator,
     cancelAnimators: Boolean
-  ) {
-    postOnMainThread {
-      for (animator in cameraAnimators) {
-        if (animator is CameraAnimator<*>) {
-          postOnAnimatorThread {
-            if (cancelAnimators) {
-              animator.cancel()
-            }
-            animator.removeInternalListener()
-            animator.removeInternalUpdateListener()
+  ) = onMapboxThread {
+    for (animator in cameraAnimators) {
+      if (animator is CameraAnimator<*>) {
+        jumpToAnimatorThreadIfNeeded {
+          if (cancelAnimators) {
+            animator.cancel()
           }
-        } else {
-          logW(TAG, "All animators must be CameraAnimator's to be unregistered!")
-          return@postOnMainThread
+          animator.removeInternalListener()
+          animator.removeInternalUpdateListener()
         }
+      } else {
+        logW(TAG, "All animators must be CameraAnimator's to be unregistered!")
+        return@onMapboxThread
       }
-      animators.removeAll(cameraAnimators.map { it as CameraAnimator<*> })
     }
+    animators.removeAll(cameraAnimators.map { it as CameraAnimator<*> })
   }
 
   /**
@@ -577,11 +609,11 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
   /**
    * Cancel all animators except ones owned by [exceptOwnerList] list.
    */
-  override fun cancelAllAnimators(exceptOwnerList: List<String>) {
+  override fun cancelAllAnimators(exceptOwnerList: List<String>) = onMapboxThread {
     // Safely iterate over new set because of the possible changes of "this.animators" in Animator callbacks
     HashSet(animators).forEach {
       if (!exceptOwnerList.contains(it.owner)) {
-        postOnAnimatorThread {
+        jumpToAnimatorThreadIfNeeded {
           it.cancel()
         }
       }
@@ -972,6 +1004,10 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
       )
       return
     }
+    onMapboxThread { playTogether(animators) }
+  }
+
+  private fun playTogether(animators: Array<out ValueAnimator>) {
     val cameraAnimators = mutableListOf<CameraAnimator<*>>()
     for (cameraAnimator in animators) {
       if (cameraAnimator is CameraAnimator<*>) {
@@ -987,7 +1023,9 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
     registerAnimators(*cameraAnimators.toTypedArray())
     AnimatorSet().apply {
       playTogether(*cameraAnimators.toTypedArray())
-      postOnAnimatorThread { start() }
+      jumpToAnimatorThreadIfNeeded {
+        start()
+      }
     }
   }
 
@@ -1004,6 +1042,10 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
       )
       return
     }
+    onMapboxThread { playSequentially(animators) }
+  }
+
+  private fun playSequentially(animators: Array<out ValueAnimator>) {
     val cameraAnimators = mutableListOf<CameraAnimator<*>>()
     for (cameraAnimator in animators) {
       if (cameraAnimator is CameraAnimator<*>) {
@@ -1019,7 +1061,9 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
     registerAnimators(*cameraAnimators.toTypedArray())
     AnimatorSet().apply {
       playSequentially(*cameraAnimators.toTypedArray())
-      postOnAnimatorThread { start() }
+      jumpToAnimatorThreadIfNeeded {
+        start()
+      }
     }
   }
 
@@ -1041,6 +1085,10 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
     animationOptions: MapAnimationOptions?,
     animatorListener: Animator.AnimatorListener?
   ): Cancelable {
+    // Check before cancelAnimatorSet(), so a wrong-thread call throws before it touches the running set.
+    if (!isOnBackgroundAnimationThread()) {
+      animatorMapThreadChecker.throwIfNotMainThread()
+    }
     if (animators.isEmpty()) {
       logW(
         TAG,
@@ -1066,7 +1114,7 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
         interpolator = it
       }
       // listeners in Android SDK use non thread safe lists
-      postOnAnimatorThread {
+      jumpToAnimatorThreadIfNeeded {
         addListener(clearHighLevelAnimatorSetListener)
         animatorListener?.let {
           addListener(it)
@@ -1079,9 +1127,9 @@ internal class CameraAnimationsPluginImpl : CameraAnimationsPlugin, MapCameraPlu
       mapTransformDelegate.setCameraAnimationHint(it)
     }
 
-    return HighLevelAnimatorSet(animationOptions?.owner, animatorSet).also {
+    return HighLevelAnimatorSet(animationOptions?.owner, animatorSet, animatorMapThreadChecker).also {
       highLevelAnimatorSet = it
-      postOnAnimatorThread { it.animatorSet.start() }
+      jumpToAnimatorThreadIfNeeded { it.animatorSet.start() }
     }
   }
 

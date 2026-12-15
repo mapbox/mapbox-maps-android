@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.annotation.RestrictTo
 import com.mapbox.common.Cancelable
+import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.plugin.animation.CameraAnimationsLifecycleListener
 import com.mapbox.maps.plugin.animation.CameraAnimationsPlugin
 import com.mapbox.maps.plugin.animation.CameraAnimatorType
@@ -41,9 +42,15 @@ import java.util.concurrent.CopyOnWriteArraySet
  *  - transitioning (camera is being managed by a ViewportTransition)
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY)
-internal class ViewportPluginImpl(private val handler: Handler = Handler(Looper.getMainLooper())) :
-  ViewportPlugin {
+internal class ViewportPluginImpl(
+  private val createHandler: (Looper) -> Handler = { looper -> Handler(looper) }
+) : ViewportPlugin {
   private val registeredStatusObservers = CopyOnWriteArraySet<ViewportStatusObserver>()
+
+  /**
+   * Posts status observer notifications to the Mapbox thread.
+   */
+  private lateinit var handler: Handler
   private var currentCancelable: Cancelable? = null
   private lateinit var delegateProvider: MapDelegateProvider
   private lateinit var cameraPlugin: CameraAnimationsPlugin
@@ -273,8 +280,10 @@ internal class ViewportPluginImpl(private val handler: Handler = Handler(Looper.
   /**
    * Provides all map delegate instances.
    */
+  @OptIn(MapboxExperimental::class)
   override fun onDelegateProvider(delegateProvider: MapDelegateProvider) {
     this.delegateProvider = delegateProvider
+    this.handler = createHandler(delegateProvider.mapThreadDelegate.looper)
     this.cameraPlugin = delegateProvider.mapPluginProviderDelegate.camera
     cameraPlugin.addCameraAnimationsLifecycleListener(cameraAnimationsLifecycleListener)
     this.defaultTransition = DefaultViewportTransitionImpl(

@@ -19,7 +19,7 @@ import com.mapbox.maps.plugin.viewport.DEFAULT_STATE_ANIMATION_DURATION_MS
 import com.mapbox.maps.plugin.viewport.data.DefaultViewportTransitionOptions
 import com.mapbox.maps.plugin.viewport.state.OverviewViewportState
 import com.mapbox.maps.plugin.viewport.state.ViewportState
-import com.mapbox.maps.threading.AnimationThreadController
+import com.mapbox.maps.threading.AnimationThreadController.jumpToAnimatorThreadIfNeeded
 import com.mapbox.maps.util.MathUtils
 
 /**
@@ -47,7 +47,7 @@ internal class DefaultViewportTransitionImpl(
    * The completion block contains a Bool that is true if the transition is cancelled and false
    * if it ran to completion. Implementations must be sure to invoke the completion block with false if
    * the returned Cancelable is invoked prior to completion. the completion block must be invoked
-   * on the main queue. Transitions must handle the possibility that the "to" state might fail to
+   * on the Mapbox thread. Transitions must handle the possibility that the "to" state might fail to
    * provide a target camera in a timely manner or might update the target camera multiple times
    * during the transition (a "moving target").
    *
@@ -167,7 +167,7 @@ internal class DefaultViewportTransitionImpl(
   @OptIn(MapboxExperimental::class)
   private fun cancelAnimation() {
     runningAnimation?.apply {
-      AnimationThreadController.postOnAnimatorThread {
+      jumpToAnimatorThreadIfNeeded {
         cancel()
         childAnimations.forEach {
           cameraPlugin.unregisterAnimators(it as ValueAnimator)
@@ -194,7 +194,7 @@ internal class DefaultViewportTransitionImpl(
     if (instant) {
       animatorSet.duration = 0
     }
-    AnimationThreadController.postOnAnimatorThread {
+    jumpToAnimatorThreadIfNeeded {
       animatorSet.start()
       runningAnimation = animatorSet
     }

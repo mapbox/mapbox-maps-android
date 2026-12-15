@@ -4065,9 +4065,12 @@ public abstract interface class com/mapbox/maps/plugin/viewport/transition/Viewp
 
 public final class com/mapbox/maps/threading/AnimationThreadController {
 	public static final field INSTANCE Lcom/mapbox/maps/threading/AnimationThreadController;
+	public static final field TAG Ljava/lang/String;
+	public final fun getBackgroundAnimationHandler ()Landroid/os/Handler;
+	public final fun getBackgroundAnimationThread ()Landroid/os/HandlerThread;
 	public final fun getUsingBackgroundThread ()Z
-	public final fun postOnAnimatorThread (Lkotlin/jvm/functions/Function0;)V
-	public final fun postOnMainThread (Lkotlin/jvm/functions/Function0;)V
+	public final fun isOnBackgroundAnimationThread ()Z
+	public final fun jumpToAnimatorThreadIfNeeded (Lkotlin/jvm/functions/Function0;)V
 	public final fun useBackgroundThread ()V
 	public final fun useMainThread ()V
 }

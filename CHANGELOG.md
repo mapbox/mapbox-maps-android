@@ -5,6 +5,11 @@ Mapbox welcomes participation and contributions from everyone.
 > **16 KB Page Size Support:** Starting with version 11.7.0 and 10.19.0, **NDK 27 is supported** with dedicated artifacts that include [support for 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes). If your app does not require 16 KB page size support, you can keep using our default artifacts without `-ndk27` suffix. For more information about our NDK support, see https://docs.mapbox.com/android/maps/guides/#ndk-support
 
 # main
+## Breaking changes ⚠️
+* Camera animation APIs (`registerAnimators`, `unregisterAnimators`, `cancelAllAnimators`, `playAnimatorsTogether`, `playAnimatorsSequentially`, `flyTo`, `easeTo` and the other high-level animations, `cancel` on the `Cancelable` they return, and `start`, `cancel`, `end`, `setObjectValues` and the listener methods on registered `CameraAnimator`s) must now be called on the main thread. Calls from other threads are no longer posted to the main thread, and throw `WorkerThreadException` in debug builds.
+
+## Bug fixes 🐞
+* Fix races when camera animation APIs were called from a thread other than main: only part of each call was posted to the main thread, so animations could be dropped or fail to cancel the running one. These calls must now be made on the main thread, see the breaking change above.
 
 # 11.38.0-rc.1 December 14, 2026
 

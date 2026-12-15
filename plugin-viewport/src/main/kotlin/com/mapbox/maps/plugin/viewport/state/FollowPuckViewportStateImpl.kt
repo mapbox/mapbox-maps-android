@@ -19,7 +19,7 @@ import com.mapbox.maps.plugin.locationcomponent.location
 import com.mapbox.maps.plugin.viewport.data.FollowPuckViewportStateBearing
 import com.mapbox.maps.plugin.viewport.data.FollowPuckViewportStateOptions
 import com.mapbox.maps.plugin.viewport.transition.MapboxViewportTransitionFactory
-import com.mapbox.maps.threading.AnimationThreadController
+import com.mapbox.maps.threading.AnimationThreadController.jumpToAnimatorThreadIfNeeded
 import java.util.concurrent.*
 
 /**
@@ -187,7 +187,7 @@ internal class FollowPuckViewportStateImpl(
 
   @OptIn(MapboxExperimental::class)
   private fun cancelAnimation() {
-    AnimationThreadController.postOnAnimatorThread {
+    jumpToAnimatorThreadIfNeeded {
       runningAnimation?.apply {
         // cancel will take care of calling unregisterRunningAnimationAnimators through
         // the cleanUpAnimatorListener
@@ -203,7 +203,7 @@ internal class FollowPuckViewportStateImpl(
       cameraPlugin.registerAnimators(it as ValueAnimator)
     }
     animatorSet.duration = 0
-    AnimationThreadController.postOnAnimatorThread {
+    jumpToAnimatorThreadIfNeeded {
       animatorSet.start()
       runningAnimation = animatorSet
     }

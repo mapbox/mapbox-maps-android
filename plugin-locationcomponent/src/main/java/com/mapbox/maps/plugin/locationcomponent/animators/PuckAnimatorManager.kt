@@ -5,6 +5,8 @@ import androidx.annotation.RestrictTo
 import androidx.annotation.VisibleForTesting
 import androidx.annotation.VisibleForTesting.Companion.PRIVATE
 import com.mapbox.geojson.Point
+import com.mapbox.maps.MapboxExperimental
+import com.mapbox.maps.plugin.delegates.MapThreadDelegate
 import com.mapbox.maps.plugin.locationcomponent.LocationLayerRenderer
 import com.mapbox.maps.plugin.locationcomponent.OnIndicatorAccuracyRadiusChangedListener
 import com.mapbox.maps.plugin.locationcomponent.OnIndicatorBearingChangedListener
@@ -12,18 +14,20 @@ import com.mapbox.maps.plugin.locationcomponent.OnIndicatorPositionChangedListen
 import com.mapbox.maps.plugin.locationcomponent.generated.LocationComponentSettings
 import com.mapbox.maps.util.MathUtils
 
+@OptIn(MapboxExperimental::class)
 @RestrictTo(RestrictTo.Scope.LIBRARY)
 internal class PuckAnimatorManager(
   indicatorPositionChangedListener: OnIndicatorPositionChangedListener,
   indicatorBearingChangedListener: OnIndicatorBearingChangedListener,
   indicatorAccuracyRadiusChangedListener: OnIndicatorAccuracyRadiusChangedListener,
-  pixelRatio: Float
+  pixelRatio: Float,
+  mapThreadDelegate: MapThreadDelegate,
 ) {
-  private var bearingAnimator = PuckBearingAnimator(indicatorBearingChangedListener)
-  private var positionAnimator = PuckPositionAnimator(indicatorPositionChangedListener)
+  private var bearingAnimator = PuckBearingAnimator(indicatorBearingChangedListener, mapThreadDelegate)
+  private var positionAnimator = PuckPositionAnimator(indicatorPositionChangedListener, mapThreadDelegate)
   private var accuracyRadiusAnimator =
-    PuckAccuracyRadiusAnimator(indicatorAccuracyRadiusChangedListener)
-  private var pulsingAnimator = PuckPulsingAnimator(pixelRatio)
+    PuckAccuracyRadiusAnimator(indicatorAccuracyRadiusChangedListener, mapThreadDelegate)
+  private var pulsingAnimator = PuckPulsingAnimator(pixelRatio, mapThreadDelegate)
 
   private var isStarted = false
   private var isPuckVisible = false
@@ -43,12 +47,14 @@ internal class PuckAnimatorManager(
     positionAnimator: PuckPositionAnimator,
     pulsingAnimator: PuckPulsingAnimator,
     radiusAnimator: PuckAccuracyRadiusAnimator,
-    pixelRatio: Float
+    pixelRatio: Float,
+    mapThreadDelegate: MapThreadDelegate
   ) : this(
     indicatorPositionChangedListener,
     indicatorBearingChangedListener,
     indicatorAccuracyRadiusChangedListener,
-    pixelRatio
+    pixelRatio,
+    mapThreadDelegate
   ) {
     this.bearingAnimator = bearingAnimator
     this.positionAnimator = positionAnimator

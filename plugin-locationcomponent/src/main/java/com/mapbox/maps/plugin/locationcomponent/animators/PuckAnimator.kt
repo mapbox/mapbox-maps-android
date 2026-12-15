@@ -8,7 +8,9 @@ import android.annotation.SuppressLint
 import android.view.animation.LinearInterpolator
 import androidx.annotation.VisibleForTesting
 import androidx.annotation.VisibleForTesting.Companion.PRIVATE
+import com.mapbox.common.runOrDispatch
 import com.mapbox.maps.MapboxExperimental
+import com.mapbox.maps.plugin.delegates.MapThreadDelegate
 import com.mapbox.maps.plugin.locationcomponent.LocationComponentConstants
 import com.mapbox.maps.plugin.locationcomponent.LocationLayerRenderer
 import com.mapbox.maps.threading.AnimationThreadController
@@ -16,7 +18,8 @@ import com.mapbox.maps.threading.AnimationThreadController
 @OptIn(MapboxExperimental::class)
 @SuppressLint("Recycle")
 internal abstract class PuckAnimator<T>(
-  evaluator: TypeEvaluator<T>
+  evaluator: TypeEvaluator<T>,
+  private val mapThreadDelegate: MapThreadDelegate
 ) : ValueAnimator() {
 
   @VisibleForTesting(otherwise = PRIVATE)
@@ -32,7 +35,9 @@ internal abstract class PuckAnimator<T>(
     setObjectValues(emptyArray<Any>())
     setEvaluator(evaluator)
     addUpdateListener {
-      AnimationThreadController.postOnMainThread {
+      // Fires on the background animation thread when usingBackgroundThread, otherwise on the
+      // Mapbox thread.
+      mapThreadDelegate.dispatcher.runOrDispatch {
         @Suppress("UNCHECKED_CAST")
         val updatedValue = it.animatedValue as T
         updateLayer(it.animatedFraction, updatedValue)
@@ -96,12 +101,12 @@ internal abstract class PuckAnimator<T>(
   ) {
     cancelRunning()
     if (options == null) {
-      AnimationThreadController.postOnAnimatorThread {
+      AnimationThreadController.jumpToAnimatorThreadIfNeeded {
         setObjectValues(*targets)
         start()
       }
     } else {
-      AnimationThreadController.postOnAnimatorThread {
+      AnimationThreadController.jumpToAnimatorThreadIfNeeded {
         options.invoke(userConfiguredAnimator)
         userConfiguredAnimator.setObjectValues(*targets)
         userConfiguredAnimator.start()
@@ -125,7 +130,7 @@ internal abstract class PuckAnimator<T>(
   }
 
   fun cancelRunning() {
-    AnimationThreadController.postOnAnimatorThread {
+    AnimationThreadController.jumpToAnimatorThreadIfNeeded {
       if (isRunning) {
         cancel()
       }

@@ -20,10 +20,11 @@ class PuckBearingAnimatorTest {
   private lateinit var userConfiguredAnimator: ValueAnimator
 
   private val bearingChangeListener = mockk<OnIndicatorBearingChangedListener>(relaxed = true)
+  private val mapThreadDelegate = FakeMapThreadDelegate()
 
   @Before
   fun setUp() {
-    val animator = PuckBearingAnimator(bearingChangeListener)
+    val animator = PuckBearingAnimator(bearingChangeListener, mapThreadDelegate)
     userConfiguredAnimator = spyk(animator.clone())
     animator.userConfiguredAnimator = userConfiguredAnimator
     bearingAnimator = spyk(animator)

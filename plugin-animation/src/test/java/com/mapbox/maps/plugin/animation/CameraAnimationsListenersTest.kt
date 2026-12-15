@@ -10,8 +10,10 @@ import com.mapbox.maps.plugin.animation.CameraAnimatorOptions.Companion.cameraAn
 import com.mapbox.maps.plugin.animation.animator.CameraBearingAnimator
 import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider
+import com.mapbox.maps.plugin.delegates.MapThreadDelegate
 import com.mapbox.maps.plugin.delegates.MapTransformDelegate
 import io.mockk.*
+import kotlinx.coroutines.Dispatchers
 import org.junit.After
 import org.junit.Assert
 import org.junit.Before
@@ -51,6 +53,10 @@ class CameraAnimationsListenersTest {
     mockkObject(CameraTransform)
     every { delegateProvider.mapCameraManagerDelegate } returns mapCameraManagerDelegate
     every { delegateProvider.mapTransformDelegate } returns mapTransformDelegate
+    val mapThreadDelegate = mockk<MapThreadDelegate>(relaxed = true)
+    every { mapThreadDelegate.looper } returns Looper.getMainLooper()
+    every { mapThreadDelegate.dispatcher } returns Dispatchers.Main
+    every { delegateProvider.mapThreadDelegate } returns mapThreadDelegate
     cameraAnimationsPluginImpl = CameraAnimationsPluginImpl().apply {
       onDelegateProvider(delegateProvider)
     }

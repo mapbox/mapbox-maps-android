@@ -7,12 +7,15 @@ import androidx.annotation.ColorInt
 import androidx.annotation.RestrictTo
 import androidx.core.view.animation.PathInterpolatorCompat
 import com.mapbox.maps.MapboxExperimental
+import com.mapbox.maps.plugin.delegates.MapThreadDelegate
 import com.mapbox.maps.threading.AnimationThreadController
 
 @OptIn(MapboxExperimental::class)
 @RestrictTo(RestrictTo.Scope.LIBRARY)
-internal class PuckPulsingAnimator(private val pixelRatio: Float = 1.0f) :
-  PuckAnimator<Double>(Evaluators.DOUBLE) {
+internal class PuckPulsingAnimator(
+  private val pixelRatio: Float = 1.0f,
+  mapThreadDelegate: MapThreadDelegate,
+) : PuckAnimator<Double>(Evaluators.DOUBLE, mapThreadDelegate) {
   var maxRadius: Double = DEFAULT_RADIUS_DP * pixelRatio
 
   @ColorInt
@@ -37,7 +40,7 @@ internal class PuckPulsingAnimator(private val pixelRatio: Float = 1.0f) :
       maxRadius = DEFAULT_RADIUS_DP * pixelRatio
     }
     // Check on the animator thread, so cancels already posted there run first.
-    AnimationThreadController.postOnAnimatorThread {
+    AnimationThreadController.jumpToAnimatorThreadIfNeeded {
       if (!isRunning) {
         animate(0.0, maxRadius)
       }

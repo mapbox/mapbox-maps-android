@@ -32,7 +32,7 @@ fun interface ViewportTransition {
    * manner or might update the target camera multiple times during the transition(i.e. a 'moving target').
    *
    * @param to The target [ViewportState]
-   * @param completionListener The listener to observe the completion state, it must be invoked on the main queue.
+   * @param completionListener The listener to observe the completion state, it must be invoked on the Mapbox thread.
    * @return a handle that can be used to cancel the current [ViewportTransition]
    */
   fun run(

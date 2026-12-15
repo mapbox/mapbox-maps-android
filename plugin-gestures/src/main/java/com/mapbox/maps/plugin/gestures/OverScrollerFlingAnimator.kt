@@ -4,6 +4,8 @@ import android.content.Context
 import android.view.Choreographer
 import android.widget.OverScroller
 import androidx.annotation.VisibleForTesting
+import com.mapbox.common.MapboxTracing
+import com.mapbox.maps.MAPS_SDK_TRACE_PREFIX
 import com.mapbox.maps.ScreenCoordinate
 import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
 
@@ -45,44 +47,46 @@ internal class OverScrollerFlingAnimator(
   @VisibleForTesting
   val frameCallback = object : Choreographer.FrameCallback {
     override fun doFrame(frameTimeNanos: Long) {
-      val maxFps = maxFpsProvider()
-      val periodNanos = if (maxFps != null && maxFps > 0) ONE_SECOND_NANOS / maxFps else null
-      if (periodNanos != null && lastProcessedFrameTimeNanos >= 0L) {
-        val elapsedNanos = frameTimeNanos - lastProcessedFrameTimeNanos
-        if (elapsedNanos < periodNanos) {
-          // Delay to the next expected frame instead of firing on every vsync; if the scheduler
-          // wakes us up early, the elapsed check above catches it and delays the remainder.
-          postFrame(periodNanos - elapsedNanos)
-          return
+      MapboxTracing.traceSync("$MAPS_SDK_TRACE_PREFIX FlingAnimator#doFrame") {
+        val maxFps = maxFpsProvider()
+        val periodNanos = if (maxFps != null && maxFps > 0) ONE_SECOND_NANOS / maxFps else null
+        if (periodNanos != null && lastProcessedFrameTimeNanos >= 0L) {
+          val elapsedNanos = frameTimeNanos - lastProcessedFrameTimeNanos
+          if (elapsedNanos < periodNanos) {
+            // Delay to the next expected frame instead of firing on every vsync; if the scheduler
+            // wakes us up early, the elapsed check above catches it and delays the remainder.
+            postFrame(periodNanos - elapsedNanos)
+            return@traceSync
+          }
         }
-      }
-      lastProcessedFrameTimeNanos = frameTimeNanos
+        lastProcessedFrameTimeNanos = frameTimeNanos
 
-      if (!overScroller.computeScrollOffset()) {
-        if (isRunning) {
-          choreographer.removeFrameCallback(this)
-          isRunning = false
-          onAnimationEnd?.invoke()
+        if (!overScroller.computeScrollOffset()) {
+          if (isRunning) {
+            choreographer.removeFrameCallback(this)
+            isRunning = false
+            onAnimationEnd?.invoke()
+          }
+          return@traceSync
         }
-        return
-      }
-      val currentX = overScroller.currX
-      val currentY = overScroller.currY
-      val deltaX = if (limitHorizontal) 0 else (currentX - prevX)
-      val deltaY = if (limitVertical) 0 else (currentY - prevY)
-      prevX = currentX
-      prevY = currentY
+        val currentX = overScroller.currX
+        val currentY = overScroller.currY
+        val deltaX = if (limitHorizontal) 0 else (currentX - prevX)
+        val deltaY = if (limitVertical) 0 else (currentY - prevY)
+        prevX = currentX
+        prevY = currentY
 
-      if (deltaX != 0 || deltaY != 0) {
-        val toPoint = ScreenCoordinate(
-          fromPoint.x + deltaX.toDouble(),
-          fromPoint.y + deltaY.toDouble()
-        )
-        val cameraOptions = mapCameraManagerDelegate.cameraForDrag(fromPoint, toPoint)
-        mapCameraManagerDelegate.setCamera(cameraOptions)
-      }
+        if (deltaX != 0 || deltaY != 0) {
+          val toPoint = ScreenCoordinate(
+            fromPoint.x + deltaX.toDouble(),
+            fromPoint.y + deltaY.toDouble()
+          )
+          val cameraOptions = mapCameraManagerDelegate.cameraForDrag(fromPoint, toPoint)
+          mapCameraManagerDelegate.setCamera(cameraOptions)
+        }
 
-      postFrame(periodNanos ?: 0L)
+        postFrame(periodNanos ?: 0L)
+      }
     }
   }
 

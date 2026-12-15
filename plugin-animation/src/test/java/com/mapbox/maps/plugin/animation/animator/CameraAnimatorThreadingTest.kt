@@ -1,65 +1,67 @@
 package com.mapbox.maps.plugin.animation.animator
 
+import com.mapbox.common.MainMapboxThreadProvider
+import com.mapbox.common.mapboxThreadProvider
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.plugin.animation.CameraAnimatorOptions.Companion.cameraAnimatorOptions
 import com.mapbox.maps.threading.AnimationThreadController
-import io.mockk.every
-import io.mockk.just
-import io.mockk.mockkObject
-import io.mockk.runs
-import io.mockk.unmockkObject
-import io.mockk.verify
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * Guards the threading contract of [CameraAnimator.setObjectValues]: writes must go through
- * [AnimationThreadController.postOnAnimatorThread] so they never race with the animator thread.
- * The device test `CameraAnimatorThreadRaceTest` covers the real thread; this one runs in CI.
+ * [AnimationThreadController.jumpToAnimatorThreadIfNeeded] so they never race with the animator
+ * thread. The device test `CameraAnimatorThreadRaceTest` covers the race itself; this one runs in CI.
  */
-@OptIn(MapboxExperimental::class)
+@OptIn(MapboxExperimental::class, com.mapbox.annotation.MapboxExperimental::class)
 @RunWith(RobolectricTestRunner::class)
 class CameraAnimatorThreadingTest {
 
-  private val posted = mutableListOf<() -> Unit>()
-
-  @Before
-  fun setUp() {
-    mockkObject(AnimationThreadController)
-    every { AnimationThreadController.postOnAnimatorThread(capture(posted)) } just runs
-  }
-
   @After
   fun tearDown() {
-    unmockkObject(AnimationThreadController)
+    AnimationThreadController.useMainThread()
   }
 
   @Test
-  fun `setObjectValues posts the write to the animator thread`() {
+  fun `setObjectValues posts the write to the background animator thread`() {
+    // useBackgroundThread only starts the thread when the Mapbox thread is main.
+    mapboxThreadProvider = MainMapboxThreadProvider()
+    AnimationThreadController.useBackgroundThread()
     val animator = CameraZoomAnimator(cameraAnimatorOptions(SEED))
+    val release = CountDownLatch(1)
+    // Keep the animator thread busy so the write stays queued behind this block.
+    AnimationThreadController.jumpToAnimatorThreadIfNeeded { release.await() }
 
     animator.setObjectValues(START, TARGET)
 
-    verify(exactly = 1) { AnimationThreadController.postOnAnimatorThread(any()) }
     assertEquals("values must not change before the posted write runs", SEED, animator.endValue(), 0.0)
 
-    posted.single().invoke()
+    release.countDown()
+    awaitAnimatorThread()
 
     assertEquals("posted write must install the new values", TARGET, animator.endValue(), 0.0)
   }
 
   @Test
-  fun `setObjectValues is synchronous when the controller runs the block inline`() {
-    every { AnimationThreadController.postOnAnimatorThread(any()) } answers { firstArg<() -> Unit>().invoke() }
+  fun `setObjectValues is synchronous when animators run on the Mapbox thread`() {
     val animator = CameraZoomAnimator(cameraAnimatorOptions(SEED))
 
     animator.setObjectValues(START, TARGET)
 
     assertEquals(TARGET, animator.endValue(), 0.0)
+  }
+
+  /** Waits until everything posted to the animator thread so far has run. */
+  private fun awaitAnimatorThread() {
+    val drained = CountDownLatch(1)
+    AnimationThreadController.jumpToAnimatorThreadIfNeeded { drained.countDown() }
+    assertTrue("animator thread did not drain", drained.await(5, TimeUnit.SECONDS))
   }
 
   /** Evaluates the animator at the end of its range, which reads the real keyframes. */

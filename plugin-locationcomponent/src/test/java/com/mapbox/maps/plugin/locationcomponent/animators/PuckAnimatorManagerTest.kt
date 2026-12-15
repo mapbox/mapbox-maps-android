@@ -27,11 +27,13 @@ class PuckAnimatorManagerTest {
 
   private lateinit var puckAnimatorManager: PuckAnimatorManager
 
-  private val bearingAnimator: PuckBearingAnimator = PuckBearingAnimator(mockk(relaxUnitFun = true))
+  private val mapThreadDelegate = FakeMapThreadDelegate()
+  private val bearingAnimator: PuckBearingAnimator =
+    PuckBearingAnimator(mockk(relaxUnitFun = true), mapThreadDelegate)
   private val positionAnimator: PuckPositionAnimator =
-    PuckPositionAnimator(mockk(relaxUnitFun = true))
+    PuckPositionAnimator(mockk(relaxUnitFun = true), mapThreadDelegate)
   private val accuracyRadiusAnimator: PuckAccuracyRadiusAnimator =
-    PuckAccuracyRadiusAnimator(mockk(relaxUnitFun = true))
+    PuckAccuracyRadiusAnimator(mockk(relaxUnitFun = true), mapThreadDelegate)
   private val pulsingAnimator: PuckPulsingAnimator = mockk(relaxed = true)
   private val pixelRatio: Float = 1.0f
 
@@ -48,7 +50,8 @@ class PuckAnimatorManagerTest {
       positionAnimator,
       pulsingAnimator,
       accuracyRadiusAnimator,
-      pixelRatio
+      pixelRatio,
+      mapThreadDelegate
     )
   }
 

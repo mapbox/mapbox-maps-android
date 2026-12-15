@@ -21,7 +21,7 @@ import com.mapbox.maps.plugin.animation.camera
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider
 import com.mapbox.maps.plugin.viewport.data.OverviewViewportStateOptions
 import com.mapbox.maps.plugin.viewport.transition.MapboxViewportTransitionFactory
-import com.mapbox.maps.threading.AnimationThreadController
+import com.mapbox.maps.threading.AnimationThreadController.jumpToAnimatorThreadIfNeeded
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
@@ -156,7 +156,7 @@ internal class OverviewViewportStateImpl(
   @OptIn(MapboxExperimental::class)
   private fun cancelAnimation() {
     runningAnimation?.apply {
-      AnimationThreadController.postOnAnimatorThread {
+      jumpToAnimatorThreadIfNeeded {
         cancel()
         childAnimations.forEach {
           cameraPlugin.unregisterAnimators(it as ValueAnimator)
@@ -178,7 +178,7 @@ internal class OverviewViewportStateImpl(
     if (instant) {
       animatorSet.duration = 0
     }
-    AnimationThreadController.postOnAnimatorThread {
+    jumpToAnimatorThreadIfNeeded {
       animatorSet.start()
       runningAnimation = animatorSet
     }

@@ -531,7 +531,7 @@ class CameraAnimatorsFactoryTest {
     }
 
     animators.forEach {
-      it.addInternalListener(emptyListener)
+      it.addInternalListener(emptyListener, mockk(relaxed = true))
       it.start()
     }
 

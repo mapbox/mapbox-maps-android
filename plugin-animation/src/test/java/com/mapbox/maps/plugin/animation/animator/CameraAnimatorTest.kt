@@ -1,8 +1,11 @@
 package com.mapbox.maps.plugin.animation.animator
 
 import android.animation.Animator
+import android.animation.ValueAnimator
 import android.view.animation.Interpolator
 import androidx.core.view.animation.PathInterpolatorCompat
+import com.mapbox.common.MainMapboxThreadProvider
+import com.mapbox.common.mapboxThreadProvider
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraPositionPoint
 import com.mapbox.maps.CameraState
@@ -10,16 +13,22 @@ import com.mapbox.maps.CameraViewPoint
 import com.mapbox.maps.CameraViewPointFollowsPositionPoint
 import com.mapbox.maps.CameraViewPointState
 import com.mapbox.maps.EdgeInsets
+import com.mapbox.maps.MapThreadChecker
+import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.ScreenCoordinate
 import com.mapbox.maps.plugin.animation.CameraAnimatorOptions
+import com.mapbox.maps.threading.AnimationThreadController
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class CameraAnimatorTest {
@@ -508,7 +517,7 @@ class CameraAnimatorTest {
 
     // Register internal listener to allow animation to run
     val mockListener = mockk<Animator.AnimatorListener>(relaxed = true)
-    animator.addInternalListener(mockListener)
+    animator.addInternalListener(mockListener, mockk(relaxed = true))
 
     // Initially endedNormally should be false
     assertEquals(false, animator.endedManually)
@@ -532,7 +541,7 @@ class CameraAnimatorTest {
 
     // Register internal listener
     val mockListener = mockk<Animator.AnimatorListener>(relaxed = true)
-    animator.addInternalListener(mockListener)
+    animator.addInternalListener(mockListener, mockk(relaxed = true))
 
     // Initially canceled should be false
     assertEquals(false, animator.canceled)
@@ -556,7 +565,7 @@ class CameraAnimatorTest {
 
     // Register internal listener
     val mockListener = mockk<Animator.AnimatorListener>(relaxed = true)
-    animator.addInternalListener(mockListener)
+    animator.addInternalListener(mockListener, mockk(relaxed = true))
 
     // Call cancel
     animator.cancel()
@@ -577,7 +586,7 @@ class CameraAnimatorTest {
 
     // Register internal listener to allow animation
     val mockListener = mockk<Animator.AnimatorListener>(relaxed = true)
-    animator.addInternalListener(mockListener)
+    animator.addInternalListener(mockListener, mockk(relaxed = true))
 
     // Set flags by ending and canceling
     animator.end()
@@ -605,7 +614,7 @@ class CameraAnimatorTest {
 
     // Register internal listener
     val mockListener = mockk<Animator.AnimatorListener>(relaxed = true)
-    animator.addInternalListener(mockListener)
+    animator.addInternalListener(mockListener, mockk(relaxed = true))
 
     // Start, then end
     animator.start()
@@ -618,5 +627,86 @@ class CameraAnimatorTest {
     assertEquals(true, animator.canceled)
     // endedNormally remains true from previous end()
     assertEquals(true, animator.endedManually)
+  }
+
+  @Test
+  fun `control and listener methods check the thread once registered`() {
+    val animator = registeredZoomAnimator()
+
+    animator.start()
+    animator.cancel()
+    animator.end()
+    animator.setObjectValues(1.0, 5.0)
+    callListenerMethods(animator)
+
+    verify(exactly = 10) { threadChecker.throwIfNotMainThread() }
+  }
+
+  @Test
+  fun `control and listener methods don't check the thread once unregistered`() {
+    val animator = registeredZoomAnimator()
+    animator.removeInternalListener()
+
+    animator.start()
+    animator.cancel()
+    animator.end()
+    animator.setObjectValues(1.0, 5.0)
+    callListenerMethods(animator)
+
+    verify(exactly = 0) { threadChecker.throwIfNotMainThread() }
+  }
+
+  @Test
+  @OptIn(MapboxExperimental::class, com.mapbox.annotation.MapboxExperimental::class)
+  fun `control and listener methods don't check the thread on the background animation thread`() {
+    val animator = registeredZoomAnimator()
+    // useBackgroundThread only starts the thread when the Mapbox thread is main.
+    mapboxThreadProvider = MainMapboxThreadProvider()
+    AnimationThreadController.useBackgroundThread()
+    try {
+      var error: Throwable? = null
+      val done = CountDownLatch(1)
+      AnimationThreadController.jumpToAnimatorThreadIfNeeded {
+        try {
+          animator.cancel()
+          animator.end()
+          animator.setObjectValues(1.0, 5.0)
+          callListenerMethods(animator)
+        } catch (t: Throwable) {
+          error = t
+        }
+        done.countDown()
+      }
+      assertTrue(done.await(5, TimeUnit.SECONDS))
+      error?.let { throw it }
+    } finally {
+      AnimationThreadController.useMainThread()
+    }
+
+    verify(exactly = 0) { threadChecker.throwIfNotMainThread() }
+  }
+
+  private val threadChecker = mockk<MapThreadChecker>(relaxed = true)
+
+  private fun callListenerMethods(animator: CameraAnimator<*>) {
+    val listener = mockk<Animator.AnimatorListener>(relaxed = true)
+    val updateListener = mockk<ValueAnimator.AnimatorUpdateListener>(relaxed = true)
+    animator.addListener(listener)
+    animator.addUpdateListener(updateListener)
+    animator.removeListener(listener)
+    animator.removeUpdateListener(updateListener)
+    animator.removeAllListeners()
+    animator.removeAllUpdateListeners()
+  }
+
+  private fun registeredZoomAnimator(): CameraZoomAnimator {
+    val options = CameraAnimatorOptions.Builder<Double>(
+      targets = arrayOf(10.0),
+    )
+      .startValue(1.0)
+      .build()
+    return CameraZoomAnimator(options).apply {
+      addInternalListener(mockk(relaxed = true), this@CameraAnimatorTest.threadChecker)
+    }
   }
 }

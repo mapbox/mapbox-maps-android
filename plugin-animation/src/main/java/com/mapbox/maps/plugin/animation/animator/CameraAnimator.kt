@@ -5,6 +5,7 @@ import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.CameraState
+import com.mapbox.maps.MapThreadChecker
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.ScreenCoordinate
 import com.mapbox.maps.logD
@@ -22,11 +23,18 @@ import com.mapbox.maps.plugin.animation.CameraAnimatorType.POSITION_POINT
 import com.mapbox.maps.plugin.animation.CameraAnimatorType.VERTICAL_FOV
 import com.mapbox.maps.plugin.animation.CameraAnimatorType.VIEW_POINT
 import com.mapbox.maps.plugin.animation.CameraAnimatorType.ZOOM
-import com.mapbox.maps.threading.AnimationThreadController.postOnAnimatorThread
+import com.mapbox.maps.threading.AnimationThreadController.isOnBackgroundAnimationThread
+import com.mapbox.maps.threading.AnimationThreadController.jumpToAnimatorThreadIfNeeded
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
  * Base generic class for all camera animators.
+ *
+ * Use it on the Mapbox thread, which is the main thread by default. Once the animator is registered with
+ * [com.mapbox.maps.plugin.animation.CameraAnimationsPlugin.registerAnimators], [start], [cancel], [end],
+ * [setObjectValues] and the listener methods throw `WorkerThreadException` in debug builds when called from another
+ * thread. Animator listeners called on the background thread of
+ * [com.mapbox.maps.threading.AnimationThreadController.useBackgroundThread] can call them from there too.
  */
 @OptIn(MapboxExperimental::class)
 @SuppressLint("Recycle")
@@ -58,6 +66,11 @@ abstract class CameraAnimator<out T>(
   val targets = cameraAnimatorOptions.targets
 
   private var registered = false
+
+  /**
+   * Set while the animator is registered. Asserts that [start], [cancel] and [end] are called on the Mapbox thread.
+   */
+  private var threadChecker: MapThreadChecker? = null
   private var internalUpdateListener: AnimatorUpdateListener? = null
   private var internalListener: AnimatorListener? = null
 
@@ -86,19 +99,17 @@ abstract class CameraAnimator<out T>(
   abstract val type: CameraAnimatorType
 
   /**
-   * Set the animator values on the animator thread.
+   * Set the animator values. Call it on the Mapbox thread, see [CameraAnimator].
    *
-   * When animations run on the background animator thread, changing values from another
-   * thread can race with Android's internal animation state and crash in `KeyframeSet.getValue`.
-   * Routing all writes through the animator thread keeps those updates ordered and safe.
-   *
-   * All writes go through the animator thread.
-   * If we're already on that thread, the write runs immediately; otherwise it is posted.
+   * With [com.mapbox.maps.threading.AnimationThreadController.useBackgroundThread], the write is posted to the
+   * background animation thread unless it's already there: changing values from another thread can race with
+   * Android's internal animation state and crash in `KeyframeSet.getValue`.
    *
    * @param values vararg object values
    */
   final override fun setObjectValues(vararg values: Any?) {
-    postOnAnimatorThread {
+    checkThread()
+    jumpToAnimatorThreadIfNeeded {
       super.setObjectValues(*values)
     }
   }
@@ -187,13 +198,14 @@ abstract class CameraAnimator<out T>(
    * Start the animator
    */
   final override fun start() {
-    postOnAnimatorThread {
+    checkThread()
+    jumpToAnimatorThreadIfNeeded {
       if (registered) {
         canceled = false
         endedManually = false
         if (immediate) {
           handleImmediateAnimation()
-          return@postOnAnimatorThread
+          return@jumpToAnimatorThreadIfNeeded
         }
         super.start()
       } else {
@@ -282,7 +294,8 @@ abstract class CameraAnimator<out T>(
    * @param listener the listener to be invoked when animation state changes
    */
   final override fun addListener(listener: AnimatorListener?) {
-    postOnAnimatorThread {
+    checkThread()
+    jumpToAnimatorThreadIfNeeded {
       if (internalListener != null) {
         super.addListener(listener)
       }
@@ -296,7 +309,8 @@ abstract class CameraAnimator<out T>(
    * @param listener the listener to be invoked when animation update changes
    */
   final override fun addUpdateListener(listener: AnimatorUpdateListener?) {
-    postOnAnimatorThread {
+    checkThread()
+    jumpToAnimatorThreadIfNeeded {
       if (internalUpdateListener != null) {
         super.addUpdateListener(listener)
       }
@@ -310,7 +324,8 @@ abstract class CameraAnimator<out T>(
    * @param listener the listener to be removed
    */
   final override fun removeUpdateListener(listener: AnimatorUpdateListener?) {
-    postOnAnimatorThread {
+    checkThread()
+    jumpToAnimatorThreadIfNeeded {
       if (listener != internalUpdateListener) {
         super.removeUpdateListener(listener)
       }
@@ -324,7 +339,8 @@ abstract class CameraAnimator<out T>(
    * Remove all update listeners
    */
   final override fun removeAllUpdateListeners() {
-    postOnAnimatorThread {
+    checkThread()
+    jumpToAnimatorThreadIfNeeded {
       super.removeAllUpdateListeners()
       if (internalUpdateListener != null) {
         super.addUpdateListener(internalUpdateListener)
@@ -339,7 +355,8 @@ abstract class CameraAnimator<out T>(
    * @param listener the listener to be removed
    */
   final override fun removeListener(listener: AnimatorListener?) {
-    postOnAnimatorThread {
+    checkThread()
+    jumpToAnimatorThreadIfNeeded {
       if (listener != internalListener) {
         super.removeListener(listener)
       }
@@ -353,7 +370,8 @@ abstract class CameraAnimator<out T>(
    * Remove all animator listeners
    */
   final override fun removeAllListeners() {
-    postOnAnimatorThread {
+    checkThread()
+    jumpToAnimatorThreadIfNeeded {
       super.removeAllListeners()
       if (internalListener != null) {
         super.addListener(internalListener)
@@ -370,7 +388,8 @@ abstract class CameraAnimator<out T>(
    * This method must be called on the thread that is running the animation.
    */
   final override fun cancel() {
-    postOnAnimatorThread {
+    checkThread()
+    jumpToAnimatorThreadIfNeeded {
       canceled = true
       super.cancel()
     }
@@ -383,7 +402,8 @@ abstract class CameraAnimator<out T>(
    * This method must be called on the thread that is running the animation.
    */
   override fun end() {
-    postOnAnimatorThread {
+    checkThread()
+    jumpToAnimatorThreadIfNeeded {
       endedManually = true
       super.end()
     }
@@ -409,9 +429,10 @@ abstract class CameraAnimator<out T>(
     internalUpdateListener = null
   }
 
-  internal fun addInternalListener(listener: AnimatorListener) {
+  internal fun addInternalListener(listener: AnimatorListener, threadChecker: MapThreadChecker) {
     super.removeAllListeners()
     registered = true
+    this.threadChecker = threadChecker
     internalListener = listener
     super.addListener(internalListener)
     userListeners.forEach {
@@ -423,6 +444,15 @@ abstract class CameraAnimator<out T>(
     super.removeListener(internalListener)
     internalListener = null
     registered = false
+    threadChecker = null
+  }
+
+  // The background animation thread is allowed too: with AnimationThreadController.useBackgroundThread,
+  // animator listeners and the viewport plugin start and cancel animators from there.
+  private fun checkThread() {
+    if (!isOnBackgroundAnimationThread()) {
+      threadChecker?.throwIfNotMainThread()
+    }
   }
 
   internal fun getTargetValues(): Array<out T> {

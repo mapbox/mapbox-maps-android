@@ -6,10 +6,12 @@ import android.content.res.TypedArray
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.hardware.SensorManager
+import android.os.Looper.getMainLooper
 import android.util.AttributeSet
 import android.view.WindowManager
 import com.mapbox.bindgen.ExpectedFactory
 import com.mapbox.common.location.DeviceLocationProvider
+import com.mapbox.common.location.LocationError
 import com.mapbox.geojson.Point
 import com.mapbox.maps.MapboxStyleManager
 import com.mapbox.maps.logE
@@ -17,6 +19,7 @@ import com.mapbox.maps.logW
 import com.mapbox.maps.plugin.LocationPuck2D
 import com.mapbox.maps.plugin.delegates.MapCameraManagerDelegate
 import com.mapbox.maps.plugin.delegates.MapDelegateProvider
+import com.mapbox.maps.plugin.locationcomponent.animators.FakeMapThreadDelegate
 import com.mapbox.maps.plugin.locationcomponent.generated.LocationComponentAttributeParser
 import com.mapbox.maps.plugin.locationcomponent.generated.LocationComponentSettings
 import io.mockk.Runs
@@ -39,7 +42,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.LooperMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -90,6 +95,7 @@ class LocationComponentPluginImplTest {
     every { typedArray.recycle() } returns Unit
     every { delegateProvider.mapStyleManagerDelegate } returns style
     every { delegateProvider.mapCameraManagerDelegate } returns cameraDelegate
+    every { delegateProvider.mapThreadDelegate } returns FakeMapThreadDelegate()
 
     locationComponentPlugin = LocationComponentPluginImpl()
   }
@@ -350,6 +356,49 @@ class LocationComponentPluginImplTest {
     preparePluginInitialisationWithEnabled()
     locationComponentPlugin.onPuckBearingAnimatorDefaultOptionsUpdated(valueAnimator)
     verify { locationPuckManager.updateBearingAnimator(valueAnimator) }
+  }
+
+  @Test
+  @LooperMode(LooperMode.Mode.PAUSED)
+  fun `LocationConsumer calls from a thread without a Looper run on the Mapbox thread`() {
+    preparePluginInitialisationWithEnabled()
+    val options = mockk<ValueAnimator.() -> Unit>(relaxed = true)
+    val point = Point.fromLngLat(1.0, 2.0)
+    val error = mockk<LocationError>()
+    val calledOn = mutableListOf<Thread>()
+    fun record() {
+      calledOn.add(Thread.currentThread())
+    }
+    every { locationPuckManager.updateCurrentPosition(point, options = options) } answers { record() }
+    every { locationPuckManager.updateCurrentBearing(3.0, options = options) } answers { record() }
+    every { locationPuckManager.updateHorizontalAccuracyRadius(4.0, options = options) } answers { record() }
+    every { locationPuckManager.updateLocationAnimator(options) } answers { record() }
+    every { locationPuckManager.updateBearingAnimator(options) } answers { record() }
+    every { locationPuckManager.updateAccuracyRadiusAnimator(options) } answers { record() }
+    every { locationPuckManager.onLocationError(error) } answers { record() }
+
+    var failure: Throwable? = null
+    // A provider thread with no Looper, like a coroutine on Dispatchers.Default.
+    val providerThread = Thread {
+      try {
+        locationComponentPlugin.onLocationUpdated(point, options = options)
+        locationComponentPlugin.onBearingUpdated(3.0, options = options)
+        locationComponentPlugin.onHorizontalAccuracyRadiusUpdated(4.0, options = options)
+        locationComponentPlugin.onPuckLocationAnimatorDefaultOptionsUpdated(options)
+        locationComponentPlugin.onPuckBearingAnimatorDefaultOptionsUpdated(options)
+        locationComponentPlugin.onPuckAccuracyRadiusAnimatorDefaultOptionsUpdated(options)
+        locationComponentPlugin.onError(error)
+      } catch (t: Throwable) {
+        failure = t
+      }
+    }
+    providerThread.start()
+    providerThread.join(5_000)
+    failure?.let { throw it }
+
+    assertEquals(emptyList<Thread>(), calledOn)
+    shadowOf(getMainLooper()).idle()
+    assertEquals(List(7) { getMainLooper().thread }, calledOn)
   }
 
   @Test

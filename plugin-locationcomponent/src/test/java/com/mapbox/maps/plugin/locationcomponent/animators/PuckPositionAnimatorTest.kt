@@ -21,10 +21,11 @@ class PuckPositionAnimatorTest {
   private lateinit var userConfiguredAnimator: ValueAnimator
 
   private val positionChangeListener = mockk<OnIndicatorPositionChangedListener>(relaxed = true)
+  private val mapThreadDelegate = FakeMapThreadDelegate()
 
   @Before
   fun setUp() {
-    val animator = PuckPositionAnimator(positionChangeListener)
+    val animator = PuckPositionAnimator(positionChangeListener, mapThreadDelegate)
     userConfiguredAnimator = spyk(animator.clone())
     animator.userConfiguredAnimator = userConfiguredAnimator
     positionAnimator = spyk(animator)
