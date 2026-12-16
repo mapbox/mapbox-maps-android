@@ -101,6 +101,7 @@ package com.mapbox.maps {
     method public <T extends com.mapbox.maps.plugin.MapPlugin> T? getPlugin(String id);
     method public com.mapbox.maps.renderer.RenderThreadStatsRecorder getRenderThreadStatsRecorder();
     method public android.view.Surface getSurface();
+    method @RestrictTo(androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP_PREFIX) public boolean isRenderable();
     method public void onDestroy();
     method public boolean onGenericMotionEvent(android.view.MotionEvent event);
     method public void onLowMemory();
@@ -118,11 +119,13 @@ package com.mapbox.maps {
     method public void setOnFpsChangedListener(com.mapbox.maps.renderer.OnFpsChangedListener listener);
     method public android.graphics.Bitmap? snapshot();
     method public void snapshot(com.mapbox.maps.MapView.OnSnapshotReady listener);
+    method @RestrictTo(androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP_PREFIX) public com.mapbox.common.Cancelable subscribeRenderableChanged(com.mapbox.maps.OnRenderableChangedListener listener);
     method public void surfaceChanged(int width, int height);
     method public void surfaceCreated();
     method public void surfaceDestroyed();
     property public final android.content.Context context;
     property public final kotlinx.coroutines.MainCoroutineDispatcher dispatcher;
+    property @RestrictTo(androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP_PREFIX) public final boolean isRenderable;
     property public final kotlinx.coroutines.CoroutineScope mapImmediateScope;
     property public final kotlinx.coroutines.CoroutineScope mapScope;
     property public com.mapbox.maps.MapboxMap mapboxMap;
@@ -152,6 +155,7 @@ package com.mapbox.maps {
     method public com.mapbox.maps.renderer.RenderThreadStatsRecorder getRenderThreadStatsRecorder();
     method @RestrictTo(androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP_PREFIX) public final android.view.SurfaceView? getRendererSurfaceView();
     method public final com.mapbox.maps.viewannotation.ViewAnnotationManager getViewAnnotationManager();
+    method @RestrictTo(androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP_PREFIX) public final boolean isRenderable();
     method public static final boolean isRenderingSupported();
     method public static final boolean isTerrainRenderingSupported();
     method public void onDestroy();
@@ -173,8 +177,10 @@ package com.mapbox.maps {
     method @com.mapbox.maps.MapboxExperimental public final void setSnapshotLegacyMode(boolean enabled);
     method public android.graphics.Bitmap? snapshot();
     method public void snapshot(com.mapbox.maps.MapView.OnSnapshotReady listener);
+    method @RestrictTo(androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP_PREFIX) public final com.mapbox.common.Cancelable subscribeRenderableChanged(com.mapbox.maps.OnRenderableChangedListener listener);
     property public final java.util.Set<com.mapbox.maps.debugoptions.MapViewDebugOptions> debugOptions;
     property public final kotlinx.coroutines.MainCoroutineDispatcher dispatcher;
+    property @RestrictTo(androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP_PREFIX) public final boolean isRenderable;
     property public final kotlinx.coroutines.CoroutineScope mapImmediateScope;
     property public final kotlinx.coroutines.CoroutineScope mapScope;
     property public com.mapbox.maps.MapboxMap mapboxMap;
@@ -456,6 +462,10 @@ package com.mapbox.maps {
     field @Deprecated public static final com.mapbox.maps.MapboxTracing INSTANCE;
   }
 
+  @RestrictTo(androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP_PREFIX) public fun interface OnRenderableChangedListener {
+    method public void onRenderableChanged(boolean renderable);
+  }
+
   @com.mapbox.maps.MapboxExperimental public final class SnapshotException extends java.lang.RuntimeException {
     ctor public SnapshotException(String message, Throwable? cause = null);
     ctor public SnapshotException(String message);
@@ -640,14 +650,6 @@ package com.mapbox.maps.coroutine {
     method @kotlin.jvm.JvmSynthetic public static suspend com.mapbox.bindgen.Expected<java.lang.String,java.util.List<? extends com.mapbox.maps.QueriedRenderedFeature>>! queryRenderedFeatures(com.mapbox.maps.plugin.delegates.MapFeatureQueryDelegate, com.mapbox.maps.RenderedQueryGeometry geometry, com.mapbox.maps.RenderedQueryOptions options);
     method @com.mapbox.maps.MapboxExperimental @kotlin.jvm.JvmSynthetic public static suspend com.mapbox.bindgen.Expected<java.lang.String,com.mapbox.maps.QueriedRasterValues>! queryRenderedRasterValues(com.mapbox.maps.plugin.delegates.MapFeatureQueryDelegate, com.mapbox.maps.ScreenCoordinate coordinate, com.mapbox.maps.RenderedRasterQueryOptions options);
     method @kotlin.jvm.JvmSynthetic public static suspend com.mapbox.bindgen.Expected<java.lang.String,java.util.List<? extends com.mapbox.maps.QueriedSourceFeature>>! querySourceFeatures(com.mapbox.maps.plugin.delegates.MapFeatureQueryDelegate, String sourceId, com.mapbox.maps.SourceQueryOptions options);
-  }
-
-  public final class MapSurfaceExtKt {
-    method @RestrictTo(androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP_PREFIX) @kotlin.jvm.JvmSynthetic public static kotlinx.coroutines.flow.StateFlow<java.lang.Boolean> isRenderable(com.mapbox.maps.MapSurface);
-  }
-
-  public final class MapViewExtKt {
-    method @RestrictTo(androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP_PREFIX) @kotlin.jvm.JvmSynthetic public static kotlinx.coroutines.flow.StateFlow<java.lang.Boolean> isRenderable(com.mapbox.maps.MapView);
   }
 
   public final class MapboxMapExtKt {

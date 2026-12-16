@@ -1,6 +1,7 @@
 package com.mapbox.maps.renderer
 
 import android.graphics.SurfaceTexture
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Assert.assertEquals
@@ -46,5 +47,16 @@ internal class MapboxTextureViewRendererTest : MapboxRendererTest() {
     textureViewRenderer.onSurfaceTextureDestroyed(mockk(relaxUnitFun = true))
 
     assertEquals(listOf(true, false), reported)
+  }
+
+  @Test
+  fun surfaceAvailabilityReportedBeforeSurfaceIsHandedToRenderThread() {
+    val events = mutableListOf<String>()
+    every { renderThread.onSurfaceCreated(any(), 1, 1) } answers { events += "onSurfaceCreated" }
+    textureViewRenderer.setSurfaceAvailabilityListener { events += "available=$it" }
+
+    textureViewRenderer.onSurfaceTextureAvailable(mockk(relaxed = true), 1, 1)
+
+    assertEquals(listOf("available=true", "onSurfaceCreated"), events)
   }
 }

@@ -186,6 +186,18 @@ internal abstract class MapboxRenderThread : Choreographer.FrameCallback {
   internal var paused = false
 
   /**
+   * Number of times the map became renderable without its renderable listeners having run yet, see
+   * [beginRenderablePublish]. No frame is drawn while it is above zero, so the first frame after the
+   * map becomes renderable, including the one [processAndroidSurface] books by itself on a new
+   * surface, has the map changes those listeners made.
+   *
+   * A count, not a flag: with a background Mapbox thread, a surface can be destroyed and recreated
+   * while the publish for the old one is still queued there. Running that publish must not release
+   * frames on the new surface before the new surface's own publish ran.
+   */
+  private val pendingRenderablePublishes = AtomicInteger(0)
+
+  /**
    * Uptime (ms) at which the currently pending frame was requested, i.e. when [awaitingNextVsync]
    * flipped to true. Read by the render-loop watchdog on mapboxThread.
    */
@@ -711,7 +723,17 @@ internal abstract class MapboxRenderThread : Choreographer.FrameCallback {
       }
       // it makes sense to draw not only when EGL config is prepared but when native renderer is created
       if (renderThreadPrepared && !paused) {
-        draw(frameTimeNanos)
+        val pendingPublishes = pendingRenderablePublishes.get()
+        if (pendingPublishes == 0) {
+          draw(frameTimeNanos)
+        } else {
+          // A count stuck above zero would leave the map blank, and the watchdog would not notice.
+          logI(
+            TAG,
+            "Skip render frame - $pendingPublishes renderable publish(es) pending on the Mapbox thread",
+            logThrottler
+          )
+        }
       }
       frameCount++
       awaitingNextVsync = false
@@ -834,6 +856,27 @@ internal abstract class MapboxRenderThread : Choreographer.FrameCallback {
     paused = true
     stopRenderLoopWatchdog()
     logI(TAG, "Renderer paused")
+  }
+
+  /**
+   * Holds frames back until the matching [endRenderablePublish]: the map just became renderable and
+   * its renderable listeners are about to run on the Mapbox thread.
+   */
+  @AnyThread
+  fun beginRenderablePublish() {
+    pendingRenderablePublishes.incrementAndGet()
+  }
+
+  /**
+   * The renderable listeners ran. Once none is pending, books a frame: one skipped meanwhile is not
+   * booked again by the native map when it has no pending update. While the surface is not prepared
+   * yet, [processAndroidSurface] books the frame itself, so this must not set the surface up again.
+   */
+  @AnyThread
+  fun endRenderablePublish() {
+    if (pendingRenderablePublishes.decrementAndGet() == 0 && renderThreadPrepared) {
+      postPrepareRenderFrame()
+    }
   }
 
   fun resume() {

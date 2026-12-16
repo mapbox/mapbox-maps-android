@@ -84,11 +84,6 @@ internal class MapboxTextureViewRenderer : MapboxRenderer, TextureView.SurfaceTe
   }
 
   override fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture, width: Int, height: Int) {
-    renderThread.onSurfaceCreated(
-      surface = Surface(surfaceTexture),
-      width = width,
-      height = height
-    )
-    notifySurfaceAvailability(true)
+    onNewAndroidSurface(Surface(surfaceTexture), width, height)
   }
 }

@@ -10,6 +10,7 @@ import android.view.WindowManager
 import androidx.annotation.RestrictTo
 import androidx.annotation.VisibleForTesting
 import androidx.annotation.VisibleForTesting.Companion.PRIVATE
+import com.mapbox.common.Cancelable
 import com.mapbox.common.MapboxThread
 import com.mapbox.common.mapboxThreadProvider
 import com.mapbox.maps.plugin.MapPlugin
@@ -382,6 +383,25 @@ class MapSurface : MapPluginProviderDelegate, MapControllable {
   fun removeOnMaximumFpsChangedListener(listener: OnMaximumFpsChangedListener) {
     mapController.removeOnMaximumFpsChangedListener(listener)
   }
+
+  /**
+   * True while the map is started and has a surface to draw on.
+   * Read it on the Mapbox thread, and use [subscribeRenderableChanged] to follow its changes.
+   */
+  @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
+  val isRenderable: Boolean
+    get() = mapController.isRenderable
+
+  /**
+   * Subscribes [listener] to changes of [isRenderable]. Call it on the Mapbox thread, where
+   * [isRenderable] changes, so a read in the same step misses no change.
+   * See [OnRenderableChangedListener].
+   *
+   * @return a [Cancelable] that unsubscribes [listener].
+   */
+  @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
+  fun subscribeRenderableChanged(listener: OnRenderableChangedListener): Cancelable =
+    mapController.subscribeRenderableChanged(listener)
 
   /**
    * Set [OnFpsChangedListener] to get map rendering FPS.

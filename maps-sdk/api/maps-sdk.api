@@ -96,6 +96,7 @@ public final class com/mapbox/maps/MapSurface : com/mapbox/maps/MapControllable,
 	public fun getPlugin (Ljava/lang/String;)Lcom/mapbox/maps/plugin/MapPlugin;
 	public fun getRenderThreadStatsRecorder ()Lcom/mapbox/maps/renderer/RenderThreadStatsRecorder;
 	public final fun getSurface ()Landroid/view/Surface;
+	public final fun isRenderable ()Z
 	public fun onDestroy ()V
 	public fun onGenericMotionEvent (Landroid/view/MotionEvent;)Z
 	public fun onLowMemory ()V
@@ -113,6 +114,7 @@ public final class com/mapbox/maps/MapSurface : com/mapbox/maps/MapControllable,
 	public fun setOnFpsChangedListener (Lcom/mapbox/maps/renderer/OnFpsChangedListener;)V
 	public fun snapshot ()Landroid/graphics/Bitmap;
 	public fun snapshot (Lcom/mapbox/maps/MapView$OnSnapshotReady;)V
+	public final fun subscribeRenderableChanged (Lcom/mapbox/maps/OnRenderableChangedListener;)Lcom/mapbox/common/Cancelable;
 	public final fun surfaceChanged (II)V
 	public final fun surfaceCreated ()V
 	public final fun surfaceDestroyed ()V
@@ -142,6 +144,7 @@ public class com/mapbox/maps/MapView : android/widget/FrameLayout, com/mapbox/ma
 	public fun getRenderThreadStatsRecorder ()Lcom/mapbox/maps/renderer/RenderThreadStatsRecorder;
 	public final fun getRendererSurfaceView ()Landroid/view/SurfaceView;
 	public final fun getViewAnnotationManager ()Lcom/mapbox/maps/viewannotation/ViewAnnotationManager;
+	public final fun isRenderable ()Z
 	public static final fun isRenderingSupported ()Z
 	public static final fun isTerrainRenderingSupported ()Z
 	protected fun onAttachedToWindow ()V
@@ -169,6 +172,7 @@ public class com/mapbox/maps/MapView : android/widget/FrameLayout, com/mapbox/ma
 	public final fun setSnapshotLegacyMode (Z)V
 	public fun snapshot ()Landroid/graphics/Bitmap;
 	public fun snapshot (Lcom/mapbox/maps/MapView$OnSnapshotReady;)V
+	public final fun subscribeRenderableChanged (Lcom/mapbox/maps/OnRenderableChangedListener;)Lcom/mapbox/common/Cancelable;
 }
 
 public final class com/mapbox/maps/MapView$Companion {
@@ -425,6 +429,10 @@ public final class com/mapbox/maps/MapboxTracing {
 	public final fun enableAll ()V
 	public final fun enableCore ()V
 	public final fun enablePlatform ()V
+}
+
+public abstract interface class com/mapbox/maps/OnRenderableChangedListener {
+	public abstract fun onRenderableChanged (Z)V
 }
 
 public final class com/mapbox/maps/SnapshotException : java/lang/RuntimeException {
@@ -694,14 +702,6 @@ public final class com/mapbox/maps/coroutine/MapFeatureQueryDelegateExtKt {
 	public static final synthetic fun queryRenderedFeatures (Lcom/mapbox/maps/plugin/delegates/MapFeatureQueryDelegate;Lcom/mapbox/maps/RenderedQueryGeometry;Lcom/mapbox/maps/RenderedQueryOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final synthetic fun queryRenderedRasterValues (Lcom/mapbox/maps/plugin/delegates/MapFeatureQueryDelegate;Lcom/mapbox/maps/ScreenCoordinate;Lcom/mapbox/maps/RenderedRasterQueryOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final synthetic fun querySourceFeatures (Lcom/mapbox/maps/plugin/delegates/MapFeatureQueryDelegate;Ljava/lang/String;Lcom/mapbox/maps/SourceQueryOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class com/mapbox/maps/coroutine/MapSurfaceExtKt {
-	public static final synthetic fun isRenderable (Lcom/mapbox/maps/MapSurface;)Lkotlinx/coroutines/flow/StateFlow;
-}
-
-public final class com/mapbox/maps/coroutine/MapViewExtKt {
-	public static final synthetic fun isRenderable (Lcom/mapbox/maps/MapView;)Lkotlinx/coroutines/flow/StateFlow;
 }
 
 public final class com/mapbox/maps/coroutine/MapboxMapExtKt {

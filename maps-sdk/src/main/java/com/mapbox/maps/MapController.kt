@@ -51,9 +51,6 @@ import com.mapbox.maps.renderer.OnMaximumFpsChangedListener
 import com.mapbox.maps.renderer.RenderThreadStatsRecorder
 import com.mapbox.maps.renderer.RendererSetupErrorListener
 import com.mapbox.maps.renderer.widget.Widget
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CopyOnWriteArraySet
 
@@ -78,15 +75,35 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
     CopyOnWriteArrayList<OnMaximumFpsChangedListener>()
 
   // Main-thread only: the host view, the renderer surface callbacks and the lifecycle methods
-  // update these there.
+  // update these there. renderableOnMainThread is their last result, so unchanged inputs don't hop
+  // again.
+  @get:MainThread @set:MainThread
   private var hostVisible = true
+
+  @get:MainThread @set:MainThread
   private var surfaceAvailable = false
-  private val _isRenderable = MutableStateFlow(false)
+
+  @get:MainThread @set:MainThread
+  private var renderableOnMainThread = false
+  private val renderableListeners = CopyOnWriteArrayList<OnRenderableChangedListener>()
 
   /**
    * True while the map is started, has a surface to draw on and its host reports it as visible.
+   * Mapbox thread only: it changes there, in the same step that notifies the listeners of
+   * [subscribeRenderableChanged].
    */
-  internal val isRenderable: StateFlow<Boolean> = _isRenderable.asStateFlow()
+  internal var isRenderable: Boolean = false
+    get() {
+      mapboxMap.threadChecker.throwIfNotMainThread()
+      return field
+    }
+    private set
+
+  internal fun subscribeRenderableChanged(listener: OnRenderableChangedListener): Cancelable {
+    mapboxMap.threadChecker.throwIfNotMainThread()
+    renderableListeners.add(listener)
+    return Cancelable { renderableListeners.remove(listener) }
+  }
 
   /**
    * Called by the host view when its aggregated visibility changes. Hosts that cannot tell
@@ -104,9 +121,42 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
     updateRenderable()
   }
 
+  @MainThread
   private fun updateRenderable() {
-    _isRenderable.value =
+    val renderable =
       lifecycleState == LifecycleState.STATE_STARTED && surfaceAvailable && hostVisible
+    if (renderable == renderableOnMainThread) {
+      return
+    }
+    renderableOnMainThread = renderable
+    // The native map, the listeners and isRenderable belong to the Mapbox thread; with the default
+    // provider this runs inline. No need to wait: when becoming renderable, the renderer draws nothing
+    // until publishRenderable ends.
+    if (renderable) {
+      // Only becoming renderable holds frames back: a hidden map must keep drawing, because size
+      // changes, map loaded and idle events, and snapshots all need rendered frames.
+      renderer.beginRenderablePublish()
+    }
+    mapboxThread.dispatcher.runOrDispatch { publishRenderable(renderable) }
+  }
+
+  private fun publishRenderable(renderable: Boolean) {
+    try {
+      isRenderable = renderable
+      // Listeners run synchronously, so map changes they make when the map becomes renderable are
+      // pending in the native map once this loop returns.
+      renderableListeners.forEach { it.onRenderableChanged(renderable) }
+      if (renderable) {
+        // Build the render state from those pending changes now instead of on the next loop
+        // iteration, so the first frame drawn after this does not show the state from before.
+        nativeMap.scheduleRepaint()
+      }
+    } finally {
+      // Even if a listener throws, so the renderer does not stay held back.
+      if (renderable) {
+        renderer.endRenderablePublish()
+      }
+    }
   }
 
   @OptIn(com.mapbox.annotation.MapboxExperimental::class)
@@ -299,6 +349,9 @@ internal class MapController : MapPluginProviderDelegate, MapControllable {
     // destroyed when it returns, as they were before the Mapbox thread existed.
     @OptIn(com.mapbox.annotation.MapboxExperimental::class)
     mapboxThread.runAndWait {
+      // FIFO after the final update posted above. A destroyed map reports nothing more, so drop the
+      // listeners instead of retaining their owners.
+      renderableListeners.clear()
       styleRequest?.cancel()
       styleRequest = null
       pluginRegistry.onDestroy()

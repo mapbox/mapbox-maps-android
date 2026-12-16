@@ -57,6 +57,16 @@ internal abstract class MapboxRendererTest {
   }
 
   @Test
+  fun renderablePublishTest() {
+    mapboxRenderer.beginRenderablePublish()
+    mapboxRenderer.endRenderablePublish()
+    verifyOrder {
+      renderThread.beginRenderablePublish()
+      renderThread.endRenderablePublish()
+    }
+  }
+
+  @Test
   fun onStartTest() {
     mapboxRenderer.onStart()
     verify { renderThread.resume() }

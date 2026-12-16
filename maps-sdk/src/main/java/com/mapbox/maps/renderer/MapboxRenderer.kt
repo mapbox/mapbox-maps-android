@@ -2,6 +2,7 @@ package com.mapbox.maps.renderer
 
 import android.graphics.Bitmap
 import android.graphics.Matrix
+import android.view.Surface
 import androidx.annotation.AnyThread
 import androidx.annotation.MainThread
 import androidx.annotation.UiThread
@@ -77,6 +78,21 @@ internal abstract class MapboxRenderer(
     surfaceAvailabilityListener?.invoke(available)
   }
 
+  /**
+   * Hands a new Android surface to the render thread. If the map becomes renderable with it, the
+   * render thread prepares the surface right away but draws only once the renderable listeners ran,
+   * see [beginRenderablePublish].
+   */
+  @UiThread
+  protected fun onNewAndroidSurface(surface: Surface, width: Int, height: Int) {
+    notifySurfaceAvailability(true)
+    renderThread.onSurfaceCreated(
+      surface = surface,
+      width = width,
+      height = height
+    )
+  }
+
   fun onDestroy() {
     widgetRenderer.cleanUpAllWidgets()
     renderThread.destroy()
@@ -88,6 +104,19 @@ internal abstract class MapboxRenderer(
   fun setMap(map: NativeMapImpl) {
     this.map = map
     renderThread.onMapSet()
+  }
+
+  /**
+   * Called when the map becomes renderable, before its renderable listeners run on the Mapbox
+   * thread. No frame is drawn until the matching [endRenderablePublish].
+   */
+  fun beginRenderablePublish() {
+    renderThread.beginRenderablePublish()
+  }
+
+  /** Called on the Mapbox thread once the renderable listeners ran. */
+  fun endRenderablePublish() {
+    renderThread.endRenderablePublish()
   }
 
   @AnyThread

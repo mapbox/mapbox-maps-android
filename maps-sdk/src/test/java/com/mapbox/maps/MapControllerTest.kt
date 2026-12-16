@@ -81,6 +81,9 @@ class MapControllerTest {
     every { logI(any(), any()) } just Runs
 
     every { cancelable.cancel() } just runs
+    every { mockNativeMap.scheduleRepaint() } just Runs
+    every { mockRenderer.beginRenderablePublish() } just Runs
+    every { mockRenderer.endRenderablePublish() } just Runs
   }
 
   @After
@@ -644,18 +647,18 @@ class MapControllerTest {
     testMapController.setSurfaceAvailable(true)
     testMapController.setHostVisible(true)
 
-    assertFalse(testMapController.isRenderable.value)
+    assertFalse(testMapController.isRenderable)
   }
 
   @Test
   fun isRenderableNeedsSurface() {
     startMap()
 
-    assertFalse(testMapController.isRenderable.value)
+    assertFalse(testMapController.isRenderable)
     testMapController.setSurfaceAvailable(true)
-    assertTrue(testMapController.isRenderable.value)
+    assertTrue(testMapController.isRenderable)
     testMapController.setSurfaceAvailable(false)
-    assertFalse(testMapController.isRenderable.value)
+    assertFalse(testMapController.isRenderable)
   }
 
   @Test
@@ -664,9 +667,9 @@ class MapControllerTest {
     testMapController.setSurfaceAvailable(true)
 
     testMapController.setHostVisible(false)
-    assertFalse(testMapController.isRenderable.value)
+    assertFalse(testMapController.isRenderable)
     testMapController.setHostVisible(true)
-    assertTrue(testMapController.isRenderable.value)
+    assertTrue(testMapController.isRenderable)
   }
 
   @Test
@@ -678,7 +681,7 @@ class MapControllerTest {
 
     testMapController.onStop()
 
-    assertFalse(testMapController.isRenderable.value)
+    assertFalse(testMapController.isRenderable)
   }
 
   @Test
@@ -693,7 +696,101 @@ class MapControllerTest {
 
     testMapController.onDestroy()
 
-    assertFalse(testMapController.isRenderable.value)
+    assertFalse(testMapController.isRenderable)
+  }
+
+  @Test
+  fun becomingRenderableHoldsFramesUntilListenersAndRepaintRan() {
+    val events = mutableListOf<String>()
+    every { mockNativeMap.scheduleRepaint() } answers { events += "scheduleRepaint" }
+    every { mockRenderer.beginRenderablePublish() } answers { events += "beginRenderablePublish" }
+    every { mockRenderer.endRenderablePublish() } answers { events += "endRenderablePublish" }
+    testMapController.subscribeRenderableChanged {
+      events += "renderable=$it, isRenderable=${testMapController.isRenderable}"
+    }
+    startMap()
+
+    testMapController.setSurfaceAvailable(true)
+    testMapController.setSurfaceAvailable(false)
+
+    assertEquals(
+      listOf(
+        "beginRenderablePublish",
+        "renderable=true, isRenderable=true",
+        "scheduleRepaint",
+        "endRenderablePublish",
+        // Becoming not renderable holds nothing back.
+        "renderable=false, isRenderable=false",
+      ),
+      events
+    )
+  }
+
+  @Test
+  fun throwingListenerStillEndsRenderablePublish() {
+    testMapController.subscribeRenderableChanged { if (it) throw IllegalStateException("boom") }
+    startMap()
+
+    assertThrows(IllegalStateException::class.java) { testMapController.setSurfaceAvailable(true) }
+
+    verifyOnce { mockRenderer.endRenderablePublish() }
+  }
+
+  @Test
+  fun destroyReportsNotRenderableThenRemovesListeners() {
+    val events = mutableListOf<Boolean>()
+    testMapController.subscribeRenderableChanged { events += it }
+    startMap()
+    testMapController.setSurfaceAvailable(true)
+    every { mockMapboxMap.onDestroy() } just Runs
+    every { mockPluginRegistry.onDestroy() } just Runs
+    every { mockNativeObserver.onDestroy() } just Runs
+    every { mockRenderer.onDestroy() } just Runs
+    every { mockRenderer.setSurfaceAvailabilityListener(null) } just Runs
+
+    testMapController.onDestroy()
+    // Not a real lifecycle step: only a way to make the map renderable again, which would
+    // notify any listener still registered.
+    startMap()
+
+    assertEquals(listOf(true, false), events)
+  }
+
+  @Test
+  fun renderableStateIsCheckedForTheMapboxThread() {
+    val threadChecker = mockk<MapThreadChecker>(relaxed = true)
+    every { mockMapboxMap.threadChecker } returns threadChecker
+
+    testMapController.isRenderable
+    testMapController.subscribeRenderableChanged { }
+
+    verify(exactly = 2) { threadChecker.throwIfNotMainThread() }
+  }
+
+  @Test
+  fun cancelledRenderableListenerIsNotCalled() {
+    val listener = mockk<OnRenderableChangedListener>(relaxed = true)
+    testMapController.subscribeRenderableChanged(listener).cancel()
+    startMap()
+
+    testMapController.setSurfaceAvailable(true)
+
+    verify(exactly = 0) { listener.onRenderableChanged(any()) }
+  }
+
+  @Test
+  fun repaintIsScheduledOnlyWhenBecomingRenderable() {
+    startMap()
+
+    testMapController.setSurfaceAvailable(true)
+    testMapController.setHostVisible(true)
+    verify(exactly = 1) { mockNativeMap.scheduleRepaint() }
+
+    testMapController.setSurfaceAvailable(false)
+    verify(exactly = 1) { mockNativeMap.scheduleRepaint() }
+
+    testMapController.setSurfaceAvailable(true)
+    verify(exactly = 2) { mockNativeMap.scheduleRepaint() }
   }
 
   private fun startMap() {

@@ -981,6 +981,58 @@ class GLMapboxRenderThreadTest {
   }
 
   @Test
+  fun doesNotDrawWhileRenderablePublishIsPending() {
+    initRenderThread()
+    every { fpsManager.preRender(any(), any()) } returns true
+    // As in MapController: begun before the surface is handed over, so its own frame is held too.
+    mapboxRenderThread.beginRenderablePublish()
+    provideValidSurface()
+
+    mapboxRenderThread.doFrame(0L)
+    verifyNo { mapboxRenderer.render() }
+
+    pauseHandler()
+    mapboxRenderThread.endRenderablePublish()
+    // The skipped frame is booked again, without a request from the native map.
+    assertTrue(
+      renderHandlerThread.handler!!.hasMessages(MapboxRenderThread.MSG_PREPARE_RENDER_FRAME)
+    )
+    mapboxRenderThread.doFrame(0L)
+    verifyOnce { mapboxRenderer.render() }
+  }
+
+  @Test
+  fun renderablePublishEndingBeforeSurfaceIsPreparedDoesNotSetItUp() {
+    initRenderThread()
+    mapboxRenderThread.beginRenderablePublish()
+    mapboxRenderThread.endRenderablePublish()
+    idleHandler()
+
+    // Nothing to set up or book yet: processAndroidSurface books the first frame itself.
+    verifyNo { eglCore.createWindowSurface(any()) }
+    provideValidSurface()
+    verifyOnce { eglCore.createWindowSurface(any()) }
+  }
+
+  @Test
+  fun drawsOnlyAfterTheLastPendingRenderablePublishEnds() {
+    initRenderThread()
+    every { fpsManager.preRender(any(), any()) } returns true
+    mapboxRenderThread.beginRenderablePublish()
+    mapboxRenderThread.beginRenderablePublish()
+    provideValidSurface()
+
+    mapboxRenderThread.endRenderablePublish()
+    mapboxRenderThread.doFrame(0L)
+    verifyNo { mapboxRenderer.render() }
+
+    pauseHandler()
+    mapboxRenderThread.endRenderablePublish()
+    mapboxRenderThread.doFrame(0L)
+    verifyOnce { mapboxRenderer.render() }
+  }
+
+  @Test
   fun surfaceCreatedAfterSurfaceDestroyedRecovers() {
     initRenderThread(mockk<MapboxSurfaceRenderer>(relaxUnitFun = true))
     provideValidSurface()

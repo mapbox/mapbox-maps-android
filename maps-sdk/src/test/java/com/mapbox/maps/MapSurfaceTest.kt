@@ -9,8 +9,8 @@ import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.WindowManager
+import com.mapbox.common.Cancelable
 import com.mapbox.common.mapboxThreadProvider
-import com.mapbox.maps.coroutine.isRenderable
 import com.mapbox.maps.plugin.MapPlugin
 import com.mapbox.maps.plugin.Plugin
 import com.mapbox.maps.renderer.MapboxSurfaceRenderer
@@ -26,7 +26,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -203,10 +202,18 @@ class MapSurfaceTest {
 
   @Test
   fun isRenderableComesFromController() {
-    val isRenderable = MutableStateFlow(true)
-    every { mapController.isRenderable } returns isRenderable
+    every { mapController.isRenderable } returns true
 
-    assertSame(isRenderable, mapSurface.isRenderable)
+    assertTrue(mapSurface.isRenderable)
+  }
+
+  @Test
+  fun subscribeRenderableChangedComesFromController() {
+    val listener = OnRenderableChangedListener { }
+    val cancelable = mockk<Cancelable>()
+    every { mapController.subscribeRenderableChanged(listener) } returns cancelable
+
+    assertSame(cancelable, mapSurface.subscribeRenderableChanged(listener))
   }
 
   @Test

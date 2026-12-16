@@ -62,13 +62,8 @@ internal open class MapboxSurfaceRenderer : MapboxRenderer {
 
   fun surfaceChanged(surface: Surface, width: Int, height: Int) {
     if (createSurface) {
-      renderThread.onSurfaceCreated(
-        surface = surface,
-        width = width,
-        height = height
-      )
       createSurface = false
-      notifySurfaceAvailability(true)
+      onNewAndroidSurface(surface, width, height)
     }
     renderThread.onSurfaceSizeChanged(
       width = width,

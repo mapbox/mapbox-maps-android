@@ -309,6 +309,14 @@ internal class NativeMapImpl(
     map.triggerRepaint()
   }
 
+  /**
+   * Builds the render state from the pending map update now, on the main thread, and asks the
+   * renderer to repaint. Unlike [triggerRepaint], it does not wait for the next main loop iteration.
+   */
+  fun scheduleRepaint() {
+    map.scheduleRepaint()
+  }
+
   fun setStyleLayerProperty(
     layerId: String,
     property: String,
