@@ -24,6 +24,7 @@ Working examples of the Compose extension can be found in our [compose test appl
   - [Configure Map ornaments(Compass, ScaleBar, Attribution, Logo)](#configure-map-ornamentscompass-scalebar-attribution-logo)
   - [Gestures settings](#gestures-settings)
     - [Per-gesture listeners with `GestureInput`](#per-gesture-listeners-with-gestureinput)
+  - [Take map snapshots](#take-map-snapshots)
   - [Work with runtime styling](#work-with-runtime-styling)
     - [Runtime styling with layers and sources](#runtime-styling-with-layers-and-sources)
 - [Compatibility with Maps SDK v11](#compatibility-with-maps-sdk-v11)
@@ -486,6 +487,72 @@ mapState.gesturesState.GestureInput {
 
 A non-composable `gestureInput` suspend variant is also available for use inside `LaunchedEffect` or ViewModel scopes.
 
+### Take map snapshots
+
+The snapshot APIs are marked as `@MapboxExperimental` and are subject to change.
+
+Standalone off-screen snapshots use a `Snapshotter` created with `rememberSnapshotter`. No map composable is needed in the composition. Configure the style and camera with the `Snapshotter` methods in the `init` block, and take the snapshot with the suspend function `awaitSnapshot()`:
+
+```kotlin
+val snapshotter = rememberSnapshotter(
+  size = Size(512f, 512f),
+) {
+  setStyleUri(Style.MAPBOX_STREETS)
+  setCamera(
+    cameraOptions {
+      center(Point.fromLngLat(24.9384, 60.1699))
+      zoom(11.0)
+    }
+  )
+}
+var bitmap by remember { mutableStateOf<Bitmap?>(null) }
+LaunchedEffect(snapshotter) {
+  bitmap = try {
+    snapshotter.awaitSnapshot()
+  } catch (e: SnapshotException) {
+    // no style set, snapshotter destroyed, cancelled by a newer call, or the engine reported an error
+    null
+  }
+}
+```
+
+The `Snapshotter` is destroyed automatically when the composable leaves the composition, and it is not retained across configuration changes. Because it is the regular `Snapshotter`, all its methods are available, for example `cameraForCoordinates` and `setStyleListener`.
+
+The optional `options` block configures the `MapSnapshotOptions` the `Snapshotter` is created with, for example the scale factor of icons and text or the glyph rasterization options. The pixel ratio defaults to the display density, and the block can change it. Because the `init` block is the trailing lambda, pass `options` by name:
+
+```kotlin
+val snapshotter = rememberSnapshotter(
+  size = Size(512f, 512f),
+  options = { scaleFactor(1.5f) },
+  init = { setStyleUri(Style.STANDARD) },
+)
+```
+
+A new `awaitSnapshot()` call cancels the snapshot that is still running, and the earlier call fails with `SnapshotException`. To take several snapshots, wait for each call to finish before starting the next one.
+
+Custom content can be drawn directly over the snapshot image through the optional overlay callback:
+
+```kotlin
+val bitmap = snapshotter.awaitSnapshot { overlay ->
+  val center = overlay.screenCoordinate(cameraCenter)
+  overlay.canvas.drawCircle(center.x.toFloat(), center.y.toFloat(), 40f, paint)
+}
+```
+
+A snapshot of the current viewport of a live map is available on `MapState`. The call suspends until the state is attached to a `MapboxMap` composable. It does not wait for the map to render: until the map has rendered its first full frame, and while the map is stopped (for example when the app is in the background), the call fails right away with `SnapshotException`:
+
+```kotlin
+val mapState = rememberMapState()
+MapboxMap(
+  modifier = Modifier.fillMaxSize(),
+  mapState = mapState
+)
+// e.g. in a coroutine launched from a button click handler
+val bitmap = mapState.snapshot()
+```
+
+Both paths throw `SnapshotException` if the snapshot could not be taken.
+
 ### Work with runtime styling
 
 The map style can be set through `MapboxStyleComposable`, currently we expose following Style composable functions:
@@ -583,6 +650,7 @@ ViewAnnotation support | ✅ | v11.0.0+
 MapViewportState support | ✅ | v11.0.0+
 Gestures settings support | ✅ | v11.0.0+
 Per-gesture listeners (GestureInput) | ✅ | v11.26.0+
+Snapshot support (rememberSnapshotter, MapState.snapshot) | ✅ | v11.39.0+
 Access to raw MapView using MapEffect | ✅ | v11.0.0+
 Map ornament(Compass, ScaleBar, Attribution, Logo) support | ✅ | v11.3.0+
 Style composable function support | ✅ | v11.3.0+

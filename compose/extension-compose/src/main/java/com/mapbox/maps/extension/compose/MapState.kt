@@ -1,5 +1,6 @@
 package com.mapbox.maps.extension.compose
 
+import android.graphics.Bitmap
 import android.os.Parcelable
 import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import com.mapbox.maps.CameraChangedCoalesced
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.CoordinateInfo
 import com.mapbox.maps.GenericEvent
+import com.mapbox.maps.MapControllable
 import com.mapbox.maps.MapIdle
 import com.mapbox.maps.MapLoaded
 import com.mapbox.maps.MapLoadingError
@@ -37,6 +39,7 @@ import com.mapbox.maps.RenderedRasterQueryOptions
 import com.mapbox.maps.ResourceRequest
 import com.mapbox.maps.ScreenBox
 import com.mapbox.maps.ScreenCoordinate
+import com.mapbox.maps.SnapshotException
 import com.mapbox.maps.SourceAdded
 import com.mapbox.maps.SourceDataLoaded
 import com.mapbox.maps.SourceRemoved
@@ -78,9 +81,11 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.parcelize.Parcelize
 import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /**
  * Create and [rememberSaveable] a [MapState] using [MapState.Saver].
@@ -108,9 +113,15 @@ public class MapState internal constructor(initialGesturesState: GesturesState) 
   public constructor() : this(initialGesturesState = GesturesState())
 
   /**
-   * A flow used to indicate the [MapState] is attached to the map.
+   * A flow holding the [MapControllable] the [MapState] is attached to, needed for view-level
+   * operations like [snapshot]. This is the single source of truth for the attachment state.
    */
-  private val mapboxMapFlow: MutableStateFlow<MapboxMap?> = MutableStateFlow(null)
+  private val mapControllableFlow: MutableStateFlow<MapControllable?> = MutableStateFlow(null)
+
+  /**
+   * A flow used to indicate the [MapState] is attached to the map, derived from [mapControllableFlow].
+   */
+  private val mapboxMapFlow: Flow<MapboxMap?> = mapControllableFlow.map { it?.mapboxMap }
 
   /**
    * State holder for gesture configuration and per-gesture event observation.
@@ -579,24 +590,68 @@ public class MapState internal constructor(initialGesturesState: GesturesState) 
     mapboxMapFlow.filterNotNull().first().tileCover(tileCoverOptions, cameraOptions)
 
   /**
-   * Attach the [MapState] to the [MapboxMap].
+   * Takes a snapshot of the current state of the live map.
+   *
+   * It will suspend until current [MapState] is set to the
+   * [MapboxMap][com.mapbox.maps.extension.compose.MapboxMap] composable function.
+   *
+   * The map can only be captured after it has rendered a full frame. Before the first full
+   * frame, and after the map is stopped (for example when the app goes to the background) until
+   * it renders a full frame again, this call fails right away with [SnapshotException] instead
+   * of waiting. This is the same as [MapView.snapshot], which returns `null` in these cases.
+   *
+   * The snapshot is taken asynchronously without blocking the map rendering. There is no way to
+   * cancel an in-flight snapshot request: cancelling the calling coroutine simply drops the result.
+   *
+   * Note that the result is delivered by the map render thread: if the map composable leaves
+   * the composition (destroying its render surface) while a snapshot request is in flight, the
+   * result may never be delivered and this call may suspend indefinitely. Consider wrapping the
+   * call in [kotlinx.coroutines.withTimeout] when calling it from a scope that outlives the
+   * composition.
+   *
+   * @return the snapshot [Bitmap] of the current map viewport.
+   *
+   * @throws SnapshotException if the snapshot could not be taken, e.g. the map is not ready
+   * or the renderer is unavailable.
+   */
+  @MapboxExperimental
+  public suspend fun snapshot(): Bitmap {
+    val mapControllable = mapControllableFlow.filterNotNull().first()
+    return suspendCancellableCoroutine { continuation ->
+      mapControllable.snapshot { bitmap ->
+        // the listener fires off the UI thread and has no cancel hook: a result delivered
+        // after the calling coroutine was cancelled is dropped implicitly, as resuming a
+        // cancelled continuation is a documented no-op
+        if (bitmap != null) {
+          continuation.resume(bitmap)
+        } else {
+          continuation.resumeWithException(
+            SnapshotException("Live map snapshot failed: map not ready or renderer unavailable")
+          )
+        }
+      }
+    }
+  }
+
+  /**
+   * Attach the [MapState] to the map.
    */
   @Composable
-  internal fun BindToMap(mapboxMap: MapboxMap) {
+  internal fun BindToMap(mapControllable: MapControllable) {
     key(gesturesState) {
-      gesturesState.BindToMap(mapboxMap = mapboxMap)
+      gesturesState.BindToMap(mapboxMap = mapControllable.mapboxMap)
     }
     DisposableEffect(Unit) {
-      updateMap(mapboxMap)
+      updateMapControllable(mapControllable)
       onDispose {
-        updateMap(null)
+        updateMapControllable(null)
       }
     }
   }
 
   @VisibleForTesting
-  internal fun updateMap(mapboxMap: MapboxMap?) {
-    mapboxMapFlow.value = mapboxMap
+  internal fun updateMapControllable(mapControllable: MapControllable?) {
+    mapControllableFlow.value = mapControllable
   }
 
   /**

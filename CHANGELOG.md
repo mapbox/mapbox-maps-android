@@ -11,6 +11,10 @@ Mapbox welcomes participation and contributions from everyone.
 ## Bug fixes 🐞
 * Fix races when camera animation APIs were called from a thread other than main: only part of each call was posted to the main thread, so animations could be dropped or fail to cancel the running one. These calls must now be made on the main thread, see the breaking change above.
 
+## Features ✨ and improvements 🏁
+* Add experimental suspend `Snapshotter.awaitSnapshot()`, which takes a snapshot with an optional overlay callback and can be called from any thread. Failures are reported as `SnapshotException`.
+* [compose] Add experimental `rememberSnapshotter` for standalone off-screen snapshots, and suspend `MapState.snapshot()` for capturing the live map.
+
 # 11.38.0-rc.1 December 14, 2026
 
 ## Features ✨ and improvements 🏁

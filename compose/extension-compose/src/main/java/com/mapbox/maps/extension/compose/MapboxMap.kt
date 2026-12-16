@@ -220,7 +220,7 @@ public fun MapboxMap(
         mapViewportState.BindToMap(mapView = mapView)
       }
       key(mapState) {
-        mapState.BindToMap(mapboxMap = mapView.mapboxMap)
+        mapState.BindToMap(mapControllable = mapView)
       }
 
       val parentComposition = rememberCompositionContext()

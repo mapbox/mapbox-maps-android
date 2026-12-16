@@ -107,6 +107,7 @@ public final class com/mapbox/maps/extension/compose/MapState {
 	public final fun setFeatureState (Lcom/mapbox/maps/interactions/FeaturesetFeature;Lcom/mapbox/maps/interactions/FeatureState;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setGesturesSettings (Lcom/mapbox/maps/plugin/gestures/generated/GesturesSettings;)V
 	public final fun setGesturesState (Lcom/mapbox/maps/extension/compose/gestures/GesturesState;)V
+	public final fun snapshot (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun tileCover (Lcom/mapbox/maps/TileCoverOptions;Lcom/mapbox/maps/CameraOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun tileCover (Lcom/mapbox/maps/TileCoverOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun tileCover$default (Lcom/mapbox/maps/extension/compose/MapState;Lcom/mapbox/maps/TileCoverOptions;Lcom/mapbox/maps/CameraOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
@@ -1132,6 +1133,10 @@ public final class com/mapbox/maps/extension/compose/ornaments/logo/MapLogoScope
 public final class com/mapbox/maps/extension/compose/ornaments/scalebar/MapScaleBarScope {
 	public final fun ScaleBar-vLKV3eY (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/Alignment;JJJFFFFJLcom/mapbox/maps/plugin/DistanceUnits;JZFZLandroidx/compose/runtime/Composer;III)V
 	public final fun ScaleBar-vLKV3eY (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/Alignment;JJJFFFFJZJZFZLandroidx/compose/runtime/Composer;III)V
+}
+
+public final class com/mapbox/maps/extension/compose/snapshotter/RememberSnapshotterKt {
+	public static final fun rememberSnapshotter (Lcom/mapbox/maps/Size;Lcom/mapbox/maps/SnapshotOverlayOptions;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lcom/mapbox/maps/Snapshotter;
 }
 
 public final class com/mapbox/maps/extension/compose/style/BooleanValue : com/mapbox/maps/extension/compose/style/HoldsValue {

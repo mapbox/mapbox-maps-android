@@ -456,6 +456,11 @@ package com.mapbox.maps {
     field @Deprecated public static final com.mapbox.maps.MapboxTracing INSTANCE;
   }
 
+  @com.mapbox.maps.MapboxExperimental public final class SnapshotException extends java.lang.RuntimeException {
+    ctor public SnapshotException(String message, Throwable? cause = null);
+    ctor public SnapshotException(String message);
+  }
+
   public abstract class SnapshotOverlay {
     method public abstract com.mapbox.geojson.Point coordinate(com.mapbox.maps.ScreenCoordinate screenCoordinate);
     method public abstract java.util.List<java.lang.String> getAttributions();
@@ -673,6 +678,10 @@ package com.mapbox.maps.coroutine {
     method @kotlin.jvm.JvmSynthetic public static suspend com.mapbox.bindgen.Expected<java.lang.String,com.mapbox.bindgen.None>! removeFeatureState(com.mapbox.maps.MapboxMap, String sourceId, String sourceLayerId = null, String featureId, String stateKey = null);
     method @kotlin.jvm.JvmSynthetic public static suspend com.mapbox.bindgen.Expected<java.lang.String,com.mapbox.bindgen.None>! resetFeatureStates(com.mapbox.maps.MapboxMap, String sourceId, String sourceLayerId = null);
     method @kotlin.jvm.JvmSynthetic public static suspend com.mapbox.bindgen.Expected<java.lang.String,com.mapbox.bindgen.None>! setFeatureState(com.mapbox.maps.MapboxMap, String sourceId, String sourceLayerId = null, String featureId, com.mapbox.bindgen.Value state);
+  }
+
+  public final class SnapshotterExtKt {
+    method @AnyThread @com.mapbox.maps.MapboxExperimental @kotlin.jvm.JvmSynthetic public static suspend android.graphics.Bitmap! awaitSnapshot(com.mapbox.maps.Snapshotter, com.mapbox.maps.SnapshotOverlayCallback? overlay = null);
   }
 
 }
