@@ -6,6 +6,14 @@ Mapbox welcomes participation and contributions from everyone.
 
 # main
 
+# 11.32.7 December 18, 2026
+## Dependencies
+* Update gl-native to [v11.32.7](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.7), common to [v24.32.7](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.7).
+
+
+## Bug fixes 🐞
+* Fix a rare renderer crash when an image-provider icon, such as a landmark icon, is dropped while it is being decoded.
+
 # 11.32.6 December 03, 2026
 ## Bug fixes 🐞
 * Fix GPU page fault errors flooding the system log on some devices with Adreno GPUs (seen on Adreno 610 and 640).
