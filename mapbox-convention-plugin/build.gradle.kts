@@ -54,6 +54,8 @@ dependencies {
   compileOnly(libs.plugin.gradle)
   implementation(libs.plugin.dokka)
   implementation(libs.plugin.japicmp)
+  implementation(libs.kotlinxMetadataJvm)
+  testImplementation(libs.junit)
   implementation(libs.plugin.jacoco)
   implementation(libs.plugin.mapbox.accessToken)
   implementation(libs.plugin.mapbox.sdkRegistry)

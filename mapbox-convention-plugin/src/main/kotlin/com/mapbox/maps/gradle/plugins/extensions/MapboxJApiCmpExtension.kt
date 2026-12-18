@@ -5,6 +5,7 @@ import japicmp.model.JApiAnnotation
 import japicmp.model.JApiClass
 import japicmp.model.JApiCompatibility
 import japicmp.model.JApiCompatibilityChangeType
+import japicmp.model.JApiConstructor
 import japicmp.model.JApiField
 import japicmp.model.JApiMethod
 import javassist.CtMethod
@@ -256,6 +257,8 @@ public class InternalFilterRule : AbstractRecordingSeenMembers() {
   override fun maybeAddViolation(member: JApiCompatibility): Violation? {
     return if (member.containsInternallyVisibleFunctionOrVariableChanges()) {
       Violation.accept(member, "Kotlin internal visibility")
+    } else if (member.isKotlinInternalDeclaration()) {
+      Violation.accept(member, "Kotlin internal declaration")
     } else if (member.hasOnlyKotlinMetadataModification()) {
       Violation.accept(member, "Kotlin metadata change")
     } else if(member.classContainsOnlyMethodChangesWithExcludedAnnotations()) {
@@ -279,6 +282,31 @@ public class InternalFilterRule : AbstractRecordingSeenMembers() {
       "public", ignoreCase = true
     )
   }
+
+  /**
+   * Kotlin compiles `internal` declarations to public JVM ones and does not mangle the names of
+   * internal types, their members, internal constructors or top-level internal functions and
+   * properties, so japicmp sees their changes as public API changes. The visibility is only recorded
+   * in `@kotlin.Metadata`. A change is internal when its declaring type is internal (or nested in an
+   * internal type), or when the member itself is internal. The old jar is checked, so a public
+   * declaration that became internal is still reported.
+   */
+  private fun JApiCompatibility.isKotlinInternalDeclaration(): Boolean {
+    if (this.isBinaryCompatible) return false
+    return when (this) {
+      is JApiClass -> oldClass.orElse(null)?.isInKotlinInternalScope()
+      is JApiConstructor -> getjApiClass().isOldInKotlinInternalScope() ||
+        oldConstructor.orElse(null)?.isKotlinInternalMember() == true
+      is JApiMethod -> getjApiClass().isOldInKotlinInternalScope() ||
+        oldMethod.orElse(null)?.isKotlinInternalMember() == true
+      is JApiField -> getjApiClass().isOldInKotlinInternalScope() ||
+        oldFieldOptional.orElse(null)?.isKotlinInternalMember() == true
+      else -> null
+    } == true
+  }
+
+  private fun JApiClass.isOldInKotlinInternalScope(): Boolean =
+    oldClass.orElse(null)?.isInKotlinInternalScope() == true
 
   /**
    * This function checks if the given JApiCompatibility object has a modification to the Kotlin metadata.

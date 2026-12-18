@@ -33,6 +33,8 @@ pluginBinaryCompatibilityValidator = "0.13.2"
 dokka = "1.7.20"
 kotlin = "1.7.20"
 japicmp = "0.4.6"
+# Must read the metadata of the Kotlin version above; bump it with kotlin, or japicmp reports Kotlin internal declarations.
+kotlinxMetadata = "0.6.2"
 
 # Dependencies
 
@@ -91,6 +93,7 @@ plugin-jacoco = { module = "org.jacoco:org.jacoco.core", version.ref = "pluginJa
 plugin-license = { module = "com.jaredsburrows:gradle-license-plugin", version.ref = "pluginLicense" }
 plugin-dokka = { module = "org.jetbrains.dokka:dokka-gradle-plugin", version.ref = "dokka" }
 plugin-japicmp = { module = "me.champeau.gradle:japicmp-gradle-plugin", version.ref = "japicmp" }
+kotlinxMetadataJvm = { module = "org.jetbrains.kotlinx:kotlinx-metadata-jvm", version.ref = "kotlinxMetadata" }
 
 plugin-mapbox-accessToken = { module = "com.mapbox.gradle.plugins:access-token", version.ref = "pluginMapboxAccessToken" }
 plugin-mapbox-sdkRegistry = { module = "com.mapbox.gradle.plugins:sdk-registry", version.ref = "pluginMapboxSdkRegistry" }
