@@ -107,6 +107,8 @@ class NavigationSimulator(
           }
         }
       )
+      // Draw the route in the Standard style's top slot, so the puck (no slot) always stays above it.
+      slot("top")
       lineCap(LineCap.ROUND)
       lineJoin(LineJoin.ROUND)
       lineGradient(
@@ -169,6 +171,7 @@ class NavigationSimulator(
           }
         }
       )
+      slot("top")
       lineCap(LineCap.ROUND)
       lineJoin(LineJoin.ROUND)
       lineGradient(
