@@ -39,8 +39,8 @@ kotlinxMetadata = "0.6.2"
 # Dependencies
 
 # GlNative and Common are used by the convention plugin
-mapboxGlNative = "11.39.0-SNAPSHOT-12-22--06-35.git-086829f"
-mapboxCommon = "24.39.0-SNAPSHOT-12-22--06-35.git-086829f"
+mapboxGlNative = "11.39.0-SNAPSHOT-12-22--15-42.git-b75948c"
+mapboxCommon = "24.39.0-SNAPSHOT-12-22--15-42.git-b75948c"
 
 mapboxBase = "0.12.0"
 mapboxGestures = "0.10.0"
