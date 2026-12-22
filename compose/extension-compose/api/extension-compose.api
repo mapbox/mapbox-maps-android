@@ -4736,7 +4736,19 @@ public final class com/mapbox/maps/extension/compose/style/standard/StandardSate
 	public final fun getColorRoadLabels ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
 	public final fun getColorRoads ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
 	public final fun getColorTrunks ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
+	public final fun getDensityArtsPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityAutomotivePointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityEducationPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityFoodPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityLodgingPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityMedicalPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityModePointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/StringValue;
+	public final fun getDensityOtherPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityParkPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
 	public final fun getDensityPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityServicePointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityShopPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensitySportPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
 	public final fun getFuelingStationModePointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/StringValue;
 	public final fun getRoadsBrightness ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
 	public final fun getShowAdminBoundaries ()Lcom/mapbox/maps/extension/compose/style/BooleanValue;
@@ -4753,7 +4765,19 @@ public final class com/mapbox/maps/extension/compose/style/standard/StandardSate
 	public final fun setColorRoadLabels (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
 	public final fun setColorRoads (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
 	public final fun setColorTrunks (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
+	public final fun setDensityArtsPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityAutomotivePointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityEducationPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityFoodPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityLodgingPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityMedicalPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityModePointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/StringValue;)V
+	public final fun setDensityOtherPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityParkPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
 	public final fun setDensityPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityServicePointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityShopPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensitySportPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
 	public final fun setFuelingStationModePointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/StringValue;)V
 	public final fun setRoadsBrightness (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
 	public final fun setShowAdminBoundaries (Lcom/mapbox/maps/extension/compose/style/BooleanValue;)V
@@ -4776,6 +4800,9 @@ public final class com/mapbox/maps/extension/compose/style/standard/StandardSate
 public final class com/mapbox/maps/extension/compose/style/standard/StandardStyleConfigurationState : com/mapbox/maps/extension/compose/style/standard/BaseStyleConfigurationState {
 	public fun <init> ()V
 	public final fun getBackgroundPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/standard/BackgroundPointOfInterestLabelsValue;
+	public final fun getColor3dLandmarkRoofs ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
+	public final fun getColor3dLandmarkWalls ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
+	public final fun getColor3dLandmarkWindows ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
 	public final fun getColorAdminBoundaries ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
 	public final fun getColorBuildingHighlight ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
 	public final fun getColorBuildingSelect ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
@@ -4790,6 +4817,7 @@ public final class com/mapbox/maps/extension/compose/style/standard/StandardStyl
 	public final fun getColorLand ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
 	public final fun getColorMedical ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
 	public final fun getColorMix3dLandmarks ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getColorMode3dLandmarks ()Lcom/mapbox/maps/extension/compose/style/StringValue;
 	public final fun getColorModePointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/standard/ColorModePointOfInterestLabelsValue;
 	public final fun getColorMotorways ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
 	public final fun getColorPlaceLabelHighlight ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
@@ -4800,7 +4828,19 @@ public final class com/mapbox/maps/extension/compose/style/standard/StandardStyl
 	public final fun getColorRoads ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
 	public final fun getColorTrunks ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
 	public final fun getColorWater ()Lcom/mapbox/maps/extension/compose/style/ColorValue;
+	public final fun getDensityArtsPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityAutomotivePointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityEducationPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityFoodPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityLodgingPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityMedicalPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityModePointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/StringValue;
+	public final fun getDensityOtherPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityParkPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
 	public final fun getDensityPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityServicePointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensityShopPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
+	public final fun getDensitySportPointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
 	public final fun getFuelingStationModePointOfInterestLabels ()Lcom/mapbox/maps/extension/compose/style/StringValue;
 	public final fun getRoadsBrightness ()Lcom/mapbox/maps/extension/compose/style/DoubleValue;
 	public final fun getShow3dBuildings ()Lcom/mapbox/maps/extension/compose/style/BooleanValue;
@@ -4818,6 +4858,9 @@ public final class com/mapbox/maps/extension/compose/style/standard/StandardStyl
 	public final fun getTheme ()Lcom/mapbox/maps/extension/compose/style/standard/ThemeValue;
 	public final fun getThemeData ()Lcom/mapbox/maps/extension/compose/style/StringValue;
 	public final fun setBackgroundPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/standard/BackgroundPointOfInterestLabelsValue;)V
+	public final fun setColor3dLandmarkRoofs (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
+	public final fun setColor3dLandmarkWalls (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
+	public final fun setColor3dLandmarkWindows (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
 	public final fun setColorAdminBoundaries (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
 	public final fun setColorBuildingHighlight (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
 	public final fun setColorBuildingSelect (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
@@ -4832,6 +4875,7 @@ public final class com/mapbox/maps/extension/compose/style/standard/StandardStyl
 	public final fun setColorLand (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
 	public final fun setColorMedical (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
 	public final fun setColorMix3dLandmarks (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setColorMode3dLandmarks (Lcom/mapbox/maps/extension/compose/style/StringValue;)V
 	public final fun setColorModePointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/standard/ColorModePointOfInterestLabelsValue;)V
 	public final fun setColorMotorways (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
 	public final fun setColorPlaceLabelHighlight (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
@@ -4842,7 +4886,19 @@ public final class com/mapbox/maps/extension/compose/style/standard/StandardStyl
 	public final fun setColorRoads (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
 	public final fun setColorTrunks (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
 	public final fun setColorWater (Lcom/mapbox/maps/extension/compose/style/ColorValue;)V
+	public final fun setDensityArtsPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityAutomotivePointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityEducationPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityFoodPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityLodgingPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityMedicalPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityModePointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/StringValue;)V
+	public final fun setDensityOtherPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityParkPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
 	public final fun setDensityPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityServicePointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensityShopPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
+	public final fun setDensitySportPointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
 	public final fun setFuelingStationModePointOfInterestLabels (Lcom/mapbox/maps/extension/compose/style/StringValue;)V
 	public final fun setRoadsBrightness (Lcom/mapbox/maps/extension/compose/style/DoubleValue;)V
 	public final fun setShow3dBuildings (Lcom/mapbox/maps/extension/compose/style/BooleanValue;)V

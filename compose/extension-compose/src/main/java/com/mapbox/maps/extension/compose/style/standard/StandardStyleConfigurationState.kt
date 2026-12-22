@@ -20,6 +20,9 @@ public class StandardStyleConfigurationState private constructor(
   initialShowPedestrianRoads: BooleanValue,
   initialShow3dObjects: BooleanValue,
   initialBackgroundPointOfInterestLabels: BackgroundPointOfInterestLabelsValue,
+  initialColor3dLandmarkRoofs: ColorValue,
+  initialColor3dLandmarkWalls: ColorValue,
+  initialColor3dLandmarkWindows: ColorValue,
   initialColorAdminBoundaries: ColorValue,
   initialColorBuildingHighlight: ColorValue,
   initialColorBuildings: ColorValue,
@@ -34,6 +37,7 @@ public class StandardStyleConfigurationState private constructor(
   initialColorLand: ColorValue,
   initialColorMedical: ColorValue,
   initialColorMix3dLandmarks: DoubleValue,
+  initialColorMode3dLandmarks: StringValue,
   initialColorModePointOfInterestLabels: ColorModePointOfInterestLabelsValue,
   initialColorMotorways: ColorValue,
   initialColorPlaceLabelHighlight: ColorValue,
@@ -44,7 +48,19 @@ public class StandardStyleConfigurationState private constructor(
   initialColorRoads: ColorValue,
   initialColorTrunks: ColorValue,
   initialColorWater: ColorValue,
+  initialDensityArtsPointOfInterestLabels: DoubleValue,
+  initialDensityAutomotivePointOfInterestLabels: DoubleValue,
+  initialDensityEducationPointOfInterestLabels: DoubleValue,
+  initialDensityFoodPointOfInterestLabels: DoubleValue,
+  initialDensityLodgingPointOfInterestLabels: DoubleValue,
+  initialDensityMedicalPointOfInterestLabels: DoubleValue,
+  initialDensityModePointOfInterestLabels: StringValue,
+  initialDensityOtherPointOfInterestLabels: DoubleValue,
+  initialDensityParkPointOfInterestLabels: DoubleValue,
   initialDensityPointOfInterestLabels: DoubleValue,
+  initialDensityServicePointOfInterestLabels: DoubleValue,
+  initialDensityShopPointOfInterestLabels: DoubleValue,
+  initialDensitySportPointOfInterestLabels: DoubleValue,
   initialFuelingStationModePointOfInterestLabels: StringValue,
   initialRoadsBrightness: DoubleValue,
   initialShow3dBuildings: BooleanValue,
@@ -68,6 +84,9 @@ public class StandardStyleConfigurationState private constructor(
     initialShowPedestrianRoads = BooleanValue.INITIAL,
     initialShow3dObjects = BooleanValue.INITIAL,
     initialBackgroundPointOfInterestLabels = BackgroundPointOfInterestLabelsValue.INITIAL,
+    initialColor3dLandmarkRoofs = ColorValue.INITIAL,
+    initialColor3dLandmarkWalls = ColorValue.INITIAL,
+    initialColor3dLandmarkWindows = ColorValue.INITIAL,
     initialColorAdminBoundaries = ColorValue.INITIAL,
     initialColorBuildingHighlight = ColorValue.INITIAL,
     initialColorBuildings = ColorValue.INITIAL,
@@ -82,6 +101,7 @@ public class StandardStyleConfigurationState private constructor(
     initialColorLand = ColorValue.INITIAL,
     initialColorMedical = ColorValue.INITIAL,
     initialColorMix3dLandmarks = DoubleValue.INITIAL,
+    initialColorMode3dLandmarks = StringValue.INITIAL,
     initialColorModePointOfInterestLabels = ColorModePointOfInterestLabelsValue.INITIAL,
     initialColorMotorways = ColorValue.INITIAL,
     initialColorPlaceLabelHighlight = ColorValue.INITIAL,
@@ -92,7 +112,19 @@ public class StandardStyleConfigurationState private constructor(
     initialColorRoads = ColorValue.INITIAL,
     initialColorTrunks = ColorValue.INITIAL,
     initialColorWater = ColorValue.INITIAL,
+    initialDensityArtsPointOfInterestLabels = DoubleValue.INITIAL,
+    initialDensityAutomotivePointOfInterestLabels = DoubleValue.INITIAL,
+    initialDensityEducationPointOfInterestLabels = DoubleValue.INITIAL,
+    initialDensityFoodPointOfInterestLabels = DoubleValue.INITIAL,
+    initialDensityLodgingPointOfInterestLabels = DoubleValue.INITIAL,
+    initialDensityMedicalPointOfInterestLabels = DoubleValue.INITIAL,
+    initialDensityModePointOfInterestLabels = StringValue.INITIAL,
+    initialDensityOtherPointOfInterestLabels = DoubleValue.INITIAL,
+    initialDensityParkPointOfInterestLabels = DoubleValue.INITIAL,
     initialDensityPointOfInterestLabels = DoubleValue.INITIAL,
+    initialDensityServicePointOfInterestLabels = DoubleValue.INITIAL,
+    initialDensityShopPointOfInterestLabels = DoubleValue.INITIAL,
+    initialDensitySportPointOfInterestLabels = DoubleValue.INITIAL,
     initialFuelingStationModePointOfInterestLabels = StringValue.INITIAL,
     initialRoadsBrightness = DoubleValue.INITIAL,
     initialShow3dBuildings = BooleanValue.INITIAL,
@@ -127,6 +159,21 @@ public class StandardStyleConfigurationState private constructor(
    * Set background shape for POI labels.
    */
   public var backgroundPointOfInterestLabels: BackgroundPointOfInterestLabelsValue by mutableStateOf(initialBackgroundPointOfInterestLabels)
+
+  /**
+   * Set a custom color for 3D landmark roofs.
+   */
+  public var color3dLandmarkRoofs: ColorValue by mutableStateOf(initialColor3dLandmarkRoofs)
+
+  /**
+   * Set a custom color for 3D landmark walls.
+   */
+  public var color3dLandmarkWalls: ColorValue by mutableStateOf(initialColor3dLandmarkWalls)
+
+  /**
+   * Set a custom color for 3D landmark windows.
+   */
+  public var color3dLandmarkWindows: ColorValue by mutableStateOf(initialColor3dLandmarkWindows)
 
   /**
    * Set a custom color for administrative boundaries.
@@ -194,9 +241,14 @@ public class StandardStyleConfigurationState private constructor(
   public var colorMedical: ColorValue by mutableStateOf(initialColorMedical)
 
   /**
-   * Set the color mix level for landmark building models.
+   * Blend landmark colors from a simplified, stylized palette toward their real-world material colors.
    */
   public var colorMix3dLandmarks: DoubleValue by mutableStateOf(initialColorMix3dLandmarks)
+
+  /**
+   * Use the default colors or set custom colors for 3D landmark buildings.
+   */
+  public var colorMode3dLandmarks: StringValue by mutableStateOf(initialColorMode3dLandmarks)
 
   /**
    * Use the default categorical colors or set a single custom color for POI labels.
@@ -249,9 +301,69 @@ public class StandardStyleConfigurationState private constructor(
   public var colorWater: ColorValue by mutableStateOf(initialColorWater)
 
   /**
+   * Set the density of museum, theatre, monument and landmark labels.
+   */
+  public var densityArtsPointOfInterestLabels: DoubleValue by mutableStateOf(initialDensityArtsPointOfInterestLabels)
+
+  /**
+   * Set the density of car park, fuel station and car repair labels.
+   */
+  public var densityAutomotivePointOfInterestLabels: DoubleValue by mutableStateOf(initialDensityAutomotivePointOfInterestLabels)
+
+  /**
+   * Set the density of school, college and university labels.
+   */
+  public var densityEducationPointOfInterestLabels: DoubleValue by mutableStateOf(initialDensityEducationPointOfInterestLabels)
+
+  /**
+   * Set the density of restaurant, cafe and bar labels.
+   */
+  public var densityFoodPointOfInterestLabels: DoubleValue by mutableStateOf(initialDensityFoodPointOfInterestLabels)
+
+  /**
+   * Set the density of hotel, motel and hostel labels.
+   */
+  public var densityLodgingPointOfInterestLabels: DoubleValue by mutableStateOf(initialDensityLodgingPointOfInterestLabels)
+
+  /**
+   * Set the density of doctor, dentist, pharmacy and hospital labels.
+   */
+  public var densityMedicalPointOfInterestLabels: DoubleValue by mutableStateOf(initialDensityMedicalPointOfInterestLabels)
+
+  /**
+   * Use one density for all POIs, or set one per category.
+   */
+  public var densityModePointOfInterestLabels: StringValue by mutableStateOf(initialDensityModePointOfInterestLabels)
+
+  /**
+   * Set the density of town hall, post office, place of worship and other POI labels.
+   */
+  public var densityOtherPointOfInterestLabels: DoubleValue by mutableStateOf(initialDensityOtherPointOfInterestLabels)
+
+  /**
+   * Set the density of park, garden and playground labels.
+   */
+  public var densityParkPointOfInterestLabels: DoubleValue by mutableStateOf(initialDensityParkPointOfInterestLabels)
+
+  /**
    * Set the density of POI labels.
    */
   public var densityPointOfInterestLabels: DoubleValue by mutableStateOf(initialDensityPointOfInterestLabels)
+
+  /**
+   * Set the density of bank, laundry and bicycle rental labels.
+   */
+  public var densityServicePointOfInterestLabels: DoubleValue by mutableStateOf(initialDensityServicePointOfInterestLabels)
+
+  /**
+   * Set the density of clothing store, grocery and convenience store labels.
+   */
+  public var densityShopPointOfInterestLabels: DoubleValue by mutableStateOf(initialDensityShopPointOfInterestLabels)
+
+  /**
+   * Set the density of gym, sports pitch and pool labels.
+   */
+  public var densitySportPointOfInterestLabels: DoubleValue by mutableStateOf(initialDensitySportPointOfInterestLabels)
 
   /**
    * Control the visibility of fuel and electric charging station POI labels. Default displays both types.
@@ -329,6 +441,9 @@ public class StandardStyleConfigurationState private constructor(
     internal const val CONFIG_SHOW_PEDESTRIAN_ROADS = "showPedestrianRoads"
     internal const val CONFIG_SHOW3D_OBJECTS = "show3dObjects"
     internal const val CONFIG_BACKGROUND_POINT_OF_INTEREST_LABELS = "backgroundPointOfInterestLabels"
+    internal const val CONFIG_COLOR3D_LANDMARK_ROOFS = "color3dLandmarkRoofs"
+    internal const val CONFIG_COLOR3D_LANDMARK_WALLS = "color3dLandmarkWalls"
+    internal const val CONFIG_COLOR3D_LANDMARK_WINDOWS = "color3dLandmarkWindows"
     internal const val CONFIG_COLOR_ADMIN_BOUNDARIES = "colorAdminBoundaries"
     internal const val CONFIG_COLOR_BUILDING_HIGHLIGHT = "colorBuildingHighlight"
     internal const val CONFIG_COLOR_BUILDINGS = "colorBuildings"
@@ -343,6 +458,7 @@ public class StandardStyleConfigurationState private constructor(
     internal const val CONFIG_COLOR_LAND = "colorLand"
     internal const val CONFIG_COLOR_MEDICAL = "colorMedical"
     internal const val CONFIG_COLOR_MIX3D_LANDMARKS = "colorMix3dLandmarks"
+    internal const val CONFIG_COLOR_MODE3D_LANDMARKS = "colorMode3dLandmarks"
     internal const val CONFIG_COLOR_MODE_POINT_OF_INTEREST_LABELS = "colorModePointOfInterestLabels"
     internal const val CONFIG_COLOR_MOTORWAYS = "colorMotorways"
     internal const val CONFIG_COLOR_PLACE_LABEL_HIGHLIGHT = "colorPlaceLabelHighlight"
@@ -353,7 +469,19 @@ public class StandardStyleConfigurationState private constructor(
     internal const val CONFIG_COLOR_ROADS = "colorRoads"
     internal const val CONFIG_COLOR_TRUNKS = "colorTrunks"
     internal const val CONFIG_COLOR_WATER = "colorWater"
+    internal const val CONFIG_DENSITY_ARTS_POINT_OF_INTEREST_LABELS = "densityArtsPointOfInterestLabels"
+    internal const val CONFIG_DENSITY_AUTOMOTIVE_POINT_OF_INTEREST_LABELS = "densityAutomotivePointOfInterestLabels"
+    internal const val CONFIG_DENSITY_EDUCATION_POINT_OF_INTEREST_LABELS = "densityEducationPointOfInterestLabels"
+    internal const val CONFIG_DENSITY_FOOD_POINT_OF_INTEREST_LABELS = "densityFoodPointOfInterestLabels"
+    internal const val CONFIG_DENSITY_LODGING_POINT_OF_INTEREST_LABELS = "densityLodgingPointOfInterestLabels"
+    internal const val CONFIG_DENSITY_MEDICAL_POINT_OF_INTEREST_LABELS = "densityMedicalPointOfInterestLabels"
+    internal const val CONFIG_DENSITY_MODE_POINT_OF_INTEREST_LABELS = "densityModePointOfInterestLabels"
+    internal const val CONFIG_DENSITY_OTHER_POINT_OF_INTEREST_LABELS = "densityOtherPointOfInterestLabels"
+    internal const val CONFIG_DENSITY_PARK_POINT_OF_INTEREST_LABELS = "densityParkPointOfInterestLabels"
     internal const val CONFIG_DENSITY_POINT_OF_INTEREST_LABELS = "densityPointOfInterestLabels"
+    internal const val CONFIG_DENSITY_SERVICE_POINT_OF_INTEREST_LABELS = "densityServicePointOfInterestLabels"
+    internal const val CONFIG_DENSITY_SHOP_POINT_OF_INTEREST_LABELS = "densityShopPointOfInterestLabels"
+    internal const val CONFIG_DENSITY_SPORT_POINT_OF_INTEREST_LABELS = "densitySportPointOfInterestLabels"
     internal const val CONFIG_FUELING_STATION_MODE_POINT_OF_INTEREST_LABELS = "fuelingStationModePointOfInterestLabels"
     internal const val CONFIG_ROADS_BRIGHTNESS = "roadsBrightness"
     internal const val CONFIG_SHOW3D_BUILDINGS = "show3dBuildings"

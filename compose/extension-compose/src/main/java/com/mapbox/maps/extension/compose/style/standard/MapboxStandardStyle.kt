@@ -213,6 +213,15 @@ public fun MapboxStandardStyle(
             if (backgroundPointOfInterestLabels.notInitial) {
               config(StandardStyleConfigurationState.CONFIG_BACKGROUND_POINT_OF_INTEREST_LABELS, backgroundPointOfInterestLabels.value)
             }
+            if (color3dLandmarkRoofs.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_COLOR3D_LANDMARK_ROOFS, color3dLandmarkRoofs.value)
+            }
+            if (color3dLandmarkWalls.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_COLOR3D_LANDMARK_WALLS, color3dLandmarkWalls.value)
+            }
+            if (color3dLandmarkWindows.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_COLOR3D_LANDMARK_WINDOWS, color3dLandmarkWindows.value)
+            }
             if (colorAdminBoundaries.isNotInitial()) {
               config(StandardStyleConfigurationState.CONFIG_COLOR_ADMIN_BOUNDARIES, colorAdminBoundaries.value)
             }
@@ -255,6 +264,9 @@ public fun MapboxStandardStyle(
             if (colorMix3dLandmarks.isNotInitial()) {
               config(StandardStyleConfigurationState.CONFIG_COLOR_MIX3D_LANDMARKS, colorMix3dLandmarks.value)
             }
+            if (colorMode3dLandmarks.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_COLOR_MODE3D_LANDMARKS, colorMode3dLandmarks.value)
+            }
             if (colorModePointOfInterestLabels.notInitial) {
               config(StandardStyleConfigurationState.CONFIG_COLOR_MODE_POINT_OF_INTEREST_LABELS, colorModePointOfInterestLabels.value)
             }
@@ -285,8 +297,44 @@ public fun MapboxStandardStyle(
             if (colorWater.isNotInitial()) {
               config(StandardStyleConfigurationState.CONFIG_COLOR_WATER, colorWater.value)
             }
+            if (densityArtsPointOfInterestLabels.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_DENSITY_ARTS_POINT_OF_INTEREST_LABELS, densityArtsPointOfInterestLabels.value)
+            }
+            if (densityAutomotivePointOfInterestLabels.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_DENSITY_AUTOMOTIVE_POINT_OF_INTEREST_LABELS, densityAutomotivePointOfInterestLabels.value)
+            }
+            if (densityEducationPointOfInterestLabels.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_DENSITY_EDUCATION_POINT_OF_INTEREST_LABELS, densityEducationPointOfInterestLabels.value)
+            }
+            if (densityFoodPointOfInterestLabels.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_DENSITY_FOOD_POINT_OF_INTEREST_LABELS, densityFoodPointOfInterestLabels.value)
+            }
+            if (densityLodgingPointOfInterestLabels.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_DENSITY_LODGING_POINT_OF_INTEREST_LABELS, densityLodgingPointOfInterestLabels.value)
+            }
+            if (densityMedicalPointOfInterestLabels.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_DENSITY_MEDICAL_POINT_OF_INTEREST_LABELS, densityMedicalPointOfInterestLabels.value)
+            }
+            if (densityModePointOfInterestLabels.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_DENSITY_MODE_POINT_OF_INTEREST_LABELS, densityModePointOfInterestLabels.value)
+            }
+            if (densityOtherPointOfInterestLabels.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_DENSITY_OTHER_POINT_OF_INTEREST_LABELS, densityOtherPointOfInterestLabels.value)
+            }
+            if (densityParkPointOfInterestLabels.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_DENSITY_PARK_POINT_OF_INTEREST_LABELS, densityParkPointOfInterestLabels.value)
+            }
             if (densityPointOfInterestLabels.isNotInitial()) {
               config(StandardStyleConfigurationState.CONFIG_DENSITY_POINT_OF_INTEREST_LABELS, densityPointOfInterestLabels.value)
+            }
+            if (densityServicePointOfInterestLabels.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_DENSITY_SERVICE_POINT_OF_INTEREST_LABELS, densityServicePointOfInterestLabels.value)
+            }
+            if (densityShopPointOfInterestLabels.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_DENSITY_SHOP_POINT_OF_INTEREST_LABELS, densityShopPointOfInterestLabels.value)
+            }
+            if (densitySportPointOfInterestLabels.isNotInitial()) {
+              config(StandardStyleConfigurationState.CONFIG_DENSITY_SPORT_POINT_OF_INTEREST_LABELS, densitySportPointOfInterestLabels.value)
             }
             if (fuelingStationModePointOfInterestLabels.isNotInitial()) {
               config(StandardStyleConfigurationState.CONFIG_FUELING_STATION_MODE_POINT_OF_INTEREST_LABELS, fuelingStationModePointOfInterestLabels.value)

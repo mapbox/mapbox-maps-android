@@ -391,8 +391,44 @@ public fun MapboxStandardSatelliteStyle(
             if (colorTrunks.isNotInitial()) {
               config(StandardSatelliteStyleConfigurationState.CONFIG_COLOR_TRUNKS, colorTrunks.value)
             }
+            if (densityArtsPointOfInterestLabels.isNotInitial()) {
+              config(StandardSatelliteStyleConfigurationState.CONFIG_DENSITY_ARTS_POINT_OF_INTEREST_LABELS, densityArtsPointOfInterestLabels.value)
+            }
+            if (densityAutomotivePointOfInterestLabels.isNotInitial()) {
+              config(StandardSatelliteStyleConfigurationState.CONFIG_DENSITY_AUTOMOTIVE_POINT_OF_INTEREST_LABELS, densityAutomotivePointOfInterestLabels.value)
+            }
+            if (densityEducationPointOfInterestLabels.isNotInitial()) {
+              config(StandardSatelliteStyleConfigurationState.CONFIG_DENSITY_EDUCATION_POINT_OF_INTEREST_LABELS, densityEducationPointOfInterestLabels.value)
+            }
+            if (densityFoodPointOfInterestLabels.isNotInitial()) {
+              config(StandardSatelliteStyleConfigurationState.CONFIG_DENSITY_FOOD_POINT_OF_INTEREST_LABELS, densityFoodPointOfInterestLabels.value)
+            }
+            if (densityLodgingPointOfInterestLabels.isNotInitial()) {
+              config(StandardSatelliteStyleConfigurationState.CONFIG_DENSITY_LODGING_POINT_OF_INTEREST_LABELS, densityLodgingPointOfInterestLabels.value)
+            }
+            if (densityMedicalPointOfInterestLabels.isNotInitial()) {
+              config(StandardSatelliteStyleConfigurationState.CONFIG_DENSITY_MEDICAL_POINT_OF_INTEREST_LABELS, densityMedicalPointOfInterestLabels.value)
+            }
+            if (densityModePointOfInterestLabels.isNotInitial()) {
+              config(StandardSatelliteStyleConfigurationState.CONFIG_DENSITY_MODE_POINT_OF_INTEREST_LABELS, densityModePointOfInterestLabels.value)
+            }
+            if (densityOtherPointOfInterestLabels.isNotInitial()) {
+              config(StandardSatelliteStyleConfigurationState.CONFIG_DENSITY_OTHER_POINT_OF_INTEREST_LABELS, densityOtherPointOfInterestLabels.value)
+            }
+            if (densityParkPointOfInterestLabels.isNotInitial()) {
+              config(StandardSatelliteStyleConfigurationState.CONFIG_DENSITY_PARK_POINT_OF_INTEREST_LABELS, densityParkPointOfInterestLabels.value)
+            }
             if (densityPointOfInterestLabels.isNotInitial()) {
               config(StandardSatelliteStyleConfigurationState.CONFIG_DENSITY_POINT_OF_INTEREST_LABELS, densityPointOfInterestLabels.value)
+            }
+            if (densityServicePointOfInterestLabels.isNotInitial()) {
+              config(StandardSatelliteStyleConfigurationState.CONFIG_DENSITY_SERVICE_POINT_OF_INTEREST_LABELS, densityServicePointOfInterestLabels.value)
+            }
+            if (densityShopPointOfInterestLabels.isNotInitial()) {
+              config(StandardSatelliteStyleConfigurationState.CONFIG_DENSITY_SHOP_POINT_OF_INTEREST_LABELS, densityShopPointOfInterestLabels.value)
+            }
+            if (densitySportPointOfInterestLabels.isNotInitial()) {
+              config(StandardSatelliteStyleConfigurationState.CONFIG_DENSITY_SPORT_POINT_OF_INTEREST_LABELS, densitySportPointOfInterestLabels.value)
             }
             if (fuelingStationModePointOfInterestLabels.isNotInitial()) {
               config(StandardSatelliteStyleConfigurationState.CONFIG_FUELING_STATION_MODE_POINT_OF_INTEREST_LABELS, fuelingStationModePointOfInterestLabels.value)

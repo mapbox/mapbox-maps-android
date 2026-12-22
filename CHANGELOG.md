@@ -14,6 +14,8 @@ Mapbox welcomes participation and contributions from everyone.
 ## Features ✨ and improvements 🏁
 * Add experimental suspend `Snapshotter.awaitSnapshot()`, which takes a snapshot with an optional overlay callback and can be called from any thread. Failures are reported as `SnapshotException`.
 * [compose] Add experimental `rememberSnapshotter` for standalone off-screen snapshots, and suspend `MapState.snapshot()` for capturing the live map.
+* [compose] Add per-category POI density configuration to `StandardStyleConfigurationState` and `StandardSatelliteStyleConfigurationState`: `densityModePointOfInterestLabels` and `density<Category>PointOfInterestLabels` for arts, automotive, education, food, lodging, medical, park, service, shop, sport and other POIs.
+* [compose] Add 3D landmark color configuration to `StandardStyleConfigurationState`: `colorMode3dLandmarks`, `color3dLandmarkRoofs`, `color3dLandmarkWalls` and `color3dLandmarkWindows`.
 
 # 11.38.0-rc.1 December 14, 2026
 
